@@ -1,0 +1,85 @@
+name: Live data + deploy
+
+# Every 15 minutes: pull the latest LiveBench scores + Artificial Analysis Arena
+# Elo, rebuild data.js / data.json / version.json, commit any change, and deploy
+# the static site to GitHub Pages (if Pages is enabled with Source = GitHub Actions).
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: benchmark-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh scores, Arena Elo and rebuild data
+        id: build
+        run: |
+          set -euo pipefail
+          python scripts/build_data.py
+          if git diff --quiet -- data.js data.json version.json scripts/cache; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No change since the last build."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- data.js data.json version.json scripts/cache
+          fi
+
+      - name: Commit refreshed data
+        if: steps.build.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "benchmark-live[bot]"
+          git config user.email "benchmark-live@users.noreply.github.com"
+          git add data.js data.json version.json scripts/cache
+          git commit -m "chore(live): refresh benchmark scores"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Stage static site
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          cp index.html styles.css app.js data.js data.json version.json preview.png _headers .nojekyll _site/
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
+        uses: actions/deploy-pages@v4
