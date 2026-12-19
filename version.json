@@ -1,0 +1,16 @@
+{
+  "dataHash": "4460d6069505d6a0",
+  "generatedAt": "2026-12-19T21:50:31Z",
+  "livebenchRelease": "20261216",
+  "pricingVerified": "2026-12-19",
+  "counts": {
+    "total": 29,
+    "llms": 23,
+    "rankedLlms": 16,
+    "pendingLlms": 7,
+    "media": 6,
+    "images": 4,
+    "videos": 2,
+    "openLlms": 10
+  }
+}

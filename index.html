@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BENCHMARK — The most capable AI, per dollar.</title>
+  <meta name="description" content="One page comparing 29 AI models from 7 labs on real task performance, true cost per successful task, and media-generation quality.">
+  <meta name="theme-color" content="#F4F5F1">
+  <meta property="og:title" content="BENCHMARK — The most capable AI, per dollar.">
+  <meta property="og:description" content="LiveBench 2.0 scores, cost per successful task, and Arena Elo for image and video models. One page, no tab-hopping.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E5E52'/%3E%3Crect x='7' y='16' width='4.5' height='9' rx='1.5' fill='white'/%3E%3Crect x='13.7' y='11' width='4.5' height='14' rx='1.5' fill='white' opacity='.86'/%3E%3Crect x='20.4' y='7' width='4.5' height='18' rx='1.5' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#insights">Skip to content</a>
+
+  <div class="page">
+    <header class="nav" id="top">
+      <div class="wrap nav-in">
+        <a class="brand" href="#top" aria-label="BENCHMARK — back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <rect x="2" y="9" width="3.2" height="7" rx="1" fill="#fff"/>
+              <rect x="7.4" y="5" width="3.2" height="11" rx="1" fill="#fff" opacity=".85"/>
+              <rect x="12.8" y="2" width="3.2" height="14" rx="1" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-word">BENCHMARK</span>
+          <span class="live" title="Live data. When hosted online, this page checks for new scores every 30 seconds and updates itself automatically."><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+        </a>
+
+        <nav class="nav-links" aria-label="On this page">
+          <a href="#insights" data-nav="insights" class="is-active">Insights</a>
+          <a href="#media" data-nav="media">Media</a>
+          <a href="#models" data-nav="models">Models</a>
+          <a href="#methodology" data-nav="methodology">Methodology</a>
+        </nav>
+
+        <div class="nav-right">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span id="nav-updated">Updated Dec 19, 2026</span>
+        </div>
+
+        <button type="button" class="nav-burger" id="nav-burger" aria-label="Open section menu" aria-expanded="false" aria-controls="mobile-menu">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mobile-menu" id="mobile-menu" hidden>
+        <a href="#insights">Insights</a>
+        <a href="#media">Media generation</a>
+        <a href="#models">Models</a>
+        <a href="#methodology">Methodology</a>
+        <span class="mobile-updated" id="mobile-updated">Updated Dec 19, 2026</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============================================================ INSIGHTS -->
+      <section id="insights" class="wrap hero-section" aria-labelledby="hero-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="kicker">AI model intelligence · December 2026</div>
+            <h1 id="hero-title">The most capable AI, <span>per dollar.</span></h1>
+            <p class="sub">One page. <span id="hero-total">29</span> models from <span id="hero-labs">7</span> labs: <b id="hero-ranked">16</b> LLMs ranked on real task performance and true cost per successful task, <b id="hero-media">6</b> media models judged by human preference, and <b id="hero-pending">7</b> awaiting evaluation.</p>
+          </div>
+          <div class="hero-stats" aria-label="Dataset at a glance">
+            <div class="stat"><b id="stat-total">29</b><small>Models</small></div>
+            <div class="stat"><b id="stat-labs">7</b><small>Labs</small></div>
+            <div class="stat"><b id="stat-domains">7</b><small>Domains</small></div>
+            <div class="stat"><b>≤5</b><small>Per lab</small></div>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Chart controls">
+          <div class="control-row">
+            <span class="control-label">QUALITY VIEW</span>
+            <div class="chips" id="category-chips" role="group" aria-label="Quality view"></div>
+          </div>
+          <div class="control-row control-row-wrap">
+            <span class="control-label">MODELS</span>
+            <div class="seg" id="model-filter" role="group" aria-label="Filter by model type">
+              <button type="button" data-filter="all" class="is-active" aria-pressed="true">All</button>
+              <button type="button" data-filter="open" aria-pressed="false">Open weights</button>
+              <button type="button" data-filter="proprietary" aria-pressed="false">Proprietary</button>
+            </div>
+            <div class="legend" id="provider-legend" aria-label="Labs. Click to show or hide a lab."></div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <article class="card chart-card" aria-labelledby="chart-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="chart-title">Quality vs. cost · All domains</h2>
+                <p class="card-sub" id="chart-sub"></p>
+              </div>
+              <span class="pill-soft">Value frontier</span>
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <div class="scatter-host" id="chart-host"></div>
+              <div class="chart-tip" id="chart-tip" role="status" aria-hidden="true"></div>
+            </div>
+            <div class="chart-foot">
+              <span class="chart-meta" id="chart-meta" aria-live="polite"></span>
+              <button type="button" class="clear-btn" id="clear-selection" hidden>Clear selection</button>
+            </div>
+            <div class="source-bar" id="chart-source"></div>
+          </article>
+
+          <article class="card cost-card" aria-labelledby="cost-title">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="cost-title">Cost, ranked · All domains</h2>
+                <p class="card-sub" id="cost-sub">Cost per successful task. Cheapest first. Click a row to highlight a model.</p>
+              </div>
+            </div>
+            <div class="select-wrap">
+              <label class="sr-only" for="highlight-select">Highlight a model on the chart</label>
+              <select id="highlight-select" class="model-select">
+                <option value="">Highlight a model…</option>
+              </select>
+              <svg class="select-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="rank-head"><span>Model</span><span id="cost-col-label">Cost / successful task</span></div>
+            <div class="rows" id="cost-rows"></div>
+          </article>
+        </div>
+
+        <div class="insights" id="insights-grid" aria-live="polite"></div>
+        <p class="pending-note" id="pending-note"></p>
+      </section>
+
+      <!-- =============================================================== MEDIA -->
+      <section id="media" class="section wrap" aria-labelledby="media-title">
+        <div class="section-head">
+          <div class="section-copy">
+            <div class="section-kicker">Media generation · a separate track</div>
+            <h2 class="section-title" id="media-title">Images and video, judged on their own merit.</h2>
+            <p class="section-sub">Media models do not compete with LLMs. Quality comes from blind pairwise human votes (Elo); cost is the creator's API list price. The same value-frontier logic applies.</p>
+          </div>
+        </div>
+
+        <div class="card media-card">
+          <div class="media-top">
+            <div class="media-tabs" id="media-tabs" role="group" aria-label="Media type">
+              <button type="button" class="media-tab is-active" data-media="image" aria-pressed="true">Image generation <span id="media-count-image">4</span></button>
+              <button type="button" class="media-tab" data-media="video" aria-pressed="false">Video generation <span id="media-count-video">2</span></button>
+            </div>
+            <div class="media-metric" id="media-metric">AA-Image-T2I v2.1 · Elo · list price per 1,000 images</div>
+          </div>
+          <div class="media-grid">
+            <div class="media-left">
+              <h3 class="sub-title" id="media-chart-title">Image generation · Elo vs. cost</h3>
+              <p class="card-sub" id="media-chart-sub"></p>
+              <div class="chart-wrap media-chart-wrap" id="media-chart-wrap">
+                <div class="scatter-host" id="media-host"></div>
+                <div class="chart-tip" id="media-tip" role="status" aria-hidden="true"></div>
+              </div>
+              <div class="media-legend" id="media-legend"></div>
+            </div>
+            <div class="media-right">
+              <h3 class="sub-title" id="media-rank-title">Cost, ranked · Image</h3>
+              <p class="card-sub" id="media-rank-sub">Cost per 1,000 images. Cheapest first.</p>
+              <div class="rank-head"><span>Model · Elo</span><span id="media-col-label">Cost / 1k images</span></div>
+              <div class="rows media-rows" id="media-rows"></div>
+              <div class="pick-box" id="media-pick"></div>
+            </div>
+          </div>
+          <div class="source-bar" id="media-source"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== MODELS -->
+      <section id="models" class="section wrap" aria-labelledby="models-title">
+        <div class="section-head">
+          <div class="section-copy">
+            <div class="section-kicker">Model directory · on this same page</div>
+            <h2 class="section-title" id="models-title">All 29 models. Zero tab-hopping.</h2>
+            <p class="section-sub">Every lab is capped at 5 models. LLM models compete on LiveBench 2.0 task scores; image and video models live in the media track above. Click any model for its full card.</p>
+          </div>
+          <div class="section-tools">
+            <label class="search" for="dir-search">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.5"/><path d="m9.4 9.4 2.8 2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input id="dir-search" type="search" placeholder="Search a model or lab…" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="mini-seg" id="dir-filter" role="group" aria-label="Filter models by type">
+              <button type="button" data-type="all" class="is-active" aria-pressed="true">All <span id="dir-count-all">29</span></button>
+              <button type="button" data-type="llm" aria-pressed="false">LLM <span id="dir-count-llm">23</span></button>
+              <button type="button" data-type="media" aria-pressed="false">Media <span id="dir-count-media">6</span></button>
+              <button type="button" data-type="open" aria-pressed="false">Open LLMs <span id="dir-count-open">10</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="card dir-card" id="dir-card">
+          <div id="dir-rows"></div>
+          <div class="dir-empty" id="dir-empty" hidden>
+            <strong>No models match.</strong>
+            <span>Try another name, or reset the search and filters.</span>
+            <button type="button" class="clear-btn" id="dir-reset">Reset filters</button>
+          </div>
+        </div>
+        <p class="dir-hint"><span id="dir-showing">Showing 29 of 29 models.</span> Click a model chip for its profile, prices, scores and sources.</p>
+      </section>
+
+      <!-- ========================================================== METHODOLOGY -->
+      <section id="methodology" class="section wrap" aria-labelledby="method-title">
+        <div class="section-head">
+          <div class="section-copy">
+            <div class="section-kicker">Methodology · open by default</div>
+            <h2 class="section-title" id="method-title">One score. One true cost. No black box.</h2>
+            <p class="section-sub">Every number on this page can be traced. Change a filter above and the frontier, cost ranking and picks recompute instantly in your browser.</p>
+          </div>
+        </div>
+
+        <div class="method-grid">
+          <article class="card method-card">
+            <div class="method-head">
+              <span class="method-icon ico-green" aria-hidden="true">∑</span>
+              <h3 class="method-title">Quality: LiveBench 2.0</h3>
+            </div>
+            <p class="method-desc">Each model gets a 0–100 score per suite. “All domains” is LiveBench's weighted mean: Long Agentic counts 2×, Coding and Design 1.5×, the others 1×. Missing scores stay blank — never zero.</p>
+            <div class="weights" id="weights-list"></div>
+            <p class="method-note">Suites used: long-horizon agents, reasoning, coding, browser use, data analysis, research reports and document/design work. Benchmark costs are estimated from measured token use at list prices.</p>
+          </article>
+
+          <article class="card method-card">
+            <div class="method-head">
+              <span class="method-icon ico-blue" aria-hidden="true">$</span>
+              <h3 class="method-title">Cost per successful task</h3>
+            </div>
+            <p class="method-desc">What you actually pay to get one task right, instead of a misleading “price per token”.</p>
+            <div class="formula-box">
+              <div class="formula">Cost per successful task = <b>cost per task ÷ success rate</b><small>Same as total spend ÷ tasks solved correctly.</small></div>
+            </div>
+            <ul class="fact-list">
+              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span>Includes input, output, reasoning and cache tokens</span></li>
+              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span>Standard on-demand list prices, in USD</span></li>
+              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span>LLM cost and pass rate come from the same LiveBench 2.0 run</span></li>
+              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span>Open-weight prices use the hosted API, not self-hosted GPUs</span></li>
+            </ul>
+            <p class="method-note">Prices shown in the model directory are list prices per 1M tokens. DeepSeek list prices are peak rates; off-peak is 50% cheaper. LiveBench cost estimates use standard rates.</p>
+          </article>
+
+          <article class="card method-card">
+            <div class="method-head">
+              <span class="method-icon ico-pink" aria-hidden="true">↻</span>
+              <h3 class="method-title">Sources, dates &amp; refresh</h3>
+            </div>
+            <p class="method-desc">Every source is named and linked. Nothing here is paid placement or an affiliate ranking.</p>
+            <div class="update-box">
+              <div>
+                <b id="build-stamp">Data build · Dec 19, 2026</b>
+                <small id="build-detail">LiveBench 2.0 release 2026-12-16 · prices verified 2026-12-19</small>
+              </div>
+              <span class="live" title="Live data: checks version.json every 30 seconds when hosted"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+            </div>
+            <div class="source-rows" id="source-rows"></div>
+            <p class="method-note"><b>Live sync:</b> hosted online, this page checks <code>version.json</code> every 30 s. When LiveBench scores or Arena Elo change, the build produces a new data hash and open pages hot-swap <code>data.json</code> in place — no reload, no lost filters. Provider list prices stay curated in <code>scripts/catalog.py</code> and are re-verified before each update.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <div class="fbrand">
+        <span class="fmark" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 18 18" fill="none"><rect x="2" y="9" width="3.2" height="7" rx="1" fill="#fff"/><rect x="7.4" y="5" width="3.2" height="11" rx="1" fill="#fff" opacity=".85"/><rect x="12.8" y="2" width="3.2" height="14" rx="1" fill="#fff"/></svg>
+        </span>
+        <span>BENCHMARK · One page. All the signal.</span>
+      </div>
+      <div class="footer-sources" id="footer-sources"></div>
+    </footer>
+  </div>
+
+  <!-- Model profile dialog -->
+  <dialog class="model-dialog" id="model-dialog" aria-labelledby="dialog-title">
+    <div class="modal-card" id="modal-card"></div>
+  </dialog>
+
+  <!-- Mobile toast for minor feedback (kept for future actions) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">BENCHMARK is an interactive page and needs JavaScript to draw the charts. Please enable JavaScript and reload.</div>
+  </noscript>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
