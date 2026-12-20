@@ -41,6 +41,75 @@
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LIVE_POLL_MS = 30000;
 
+  /* ======================================================================
+     Language & translations (FR / EN / AR with RTL)
+     ====================================================================== */
+
+  const I18N_ROOT = window.BENCHMARK_I18N || {};
+  const I18N = I18N_ROOT.ui || { en: {}, fr: {}, ar: {} };
+  const I18N_CATS = I18N_ROOT.categories || {};
+  const I18N_MODELS = I18N_ROOT.models || {};
+  const LANGS = ['en', 'fr', 'ar'];
+  const RTL_LANGS = new Set(['ar']);
+  let currentLang = 'en';
+
+  function lookupPath(root, path) {
+    return String(path)
+      .split('.')
+      .reduce((acc, key) => (acc && typeof acc === 'object' ? acc[key] : undefined), root);
+  }
+
+  function t(path, vars) {
+    let out = lookupPath(I18N[currentLang], path);
+    if (out == null) out = lookupPath(I18N.en, path);
+    if (out == null) return path;
+    if (typeof out !== 'string') return out;
+    if (!vars) return out;
+    return out.replace(/\{(\w+)\}/g, (match, key) => (vars[key] != null ? String(vars[key]) : ''));
+  }
+
+  function localeCode() {
+    return currentLang === 'fr' ? 'fr-FR' : currentLang === 'ar' ? 'ar-u-nu-latn' : 'en-US';
+  }
+
+  function categoryText(cat) {
+    if (!cat) return cat;
+    const tr = I18N_CATS[currentLang] && I18N_CATS[currentLang][cat.id];
+    if (!tr) return cat;
+    return {
+      ...cat,
+      label: tr.label || cat.label,
+      short: tr.short || cat.short,
+      description: tr.description || cat.description,
+    };
+  }
+
+  function modelMeta(model) {
+    const byLang = I18N_MODELS[currentLang] || {};
+    return byLang[model.id] || {};
+  }
+
+  function modelRole(model) {
+    const tr = modelMeta(model);
+    return tr.role || model.role || '';
+  }
+
+  function modelNote(model) {
+    const tr = modelMeta(model);
+    return tr.note || model.note || '';
+  }
+
+  function modelPriceNote(model) {
+    const tr = modelMeta(model);
+    return tr.priceNote || (model.price && model.price.note) || '';
+  }
+
+  function categoryLabel(catId) {
+    const cat = categoryText(CATEGORY_BY_ID[catId]);
+    if (!cat) return catId;
+    return cat.id === 'overall' ? t('catAll') : cat.label;
+  }
+
   const state = {
     category: 'overall',
     modelFilter: 'all', // all | open | proprietary
@@ -73,7 +142,11 @@
 
   const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
-  const fmt1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmt1 = {
+    format(value) {
+      return new Intl.NumberFormat(localeCode(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+    },
+  };
 
   function formatScore(value) {
     if (value == null || !Number.isFinite(value)) return '—';
@@ -104,29 +177,29 @@
   }
 
   function formatListPrice(value) {
-    if (value == null || !Number.isFinite(value)) return 'Varies';
+    if (value == null || !Number.isFinite(value)) return t('varies');
     return Number.isInteger(value) ? '$' + value : '$' + value.toFixed(2);
   }
 
   function formatMediaPackPrice(model) {
     const m = model.media;
-    return '$' + m.cost.toFixed(2) + ' / ' + (m.costUnit === '1k images' ? '1k images' : 'min');
+    return '$' + m.cost.toFixed(2) + ' / ' + (m.costUnit === '1k images' ? t('packImages') : t('packMin'));
   }
 
   function mediaCostNoun(model) {
-    return model.kind === 'image' ? '1k images' : 'min of video';
+    return model.kind === 'image' ? t('costNounImage') : t('costNounVideo');
   }
 
   function mediaUnitPriceText(model) {
     const m = model.media;
-    if (model.kind === 'image') return '$' + m.unitCost.toFixed(3).replace(/0$/, '') + ' / image';
-    return formatCostShort(m.cost / 60) + ' / second';
+    if (model.kind === 'image') return t('unitPriceImage', { price: '$' + m.unitCost.toFixed(3).replace(/0$/, '') });
+    return t('unitPriceSecond', { price: formatCostShort(m.cost / 60) });
   }
 
   function formatDateUTC(iso) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso || '');
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat(localeCode(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
   }
 
   function formatTimeUTC(iso) {
@@ -139,7 +212,7 @@
     const s = String(release || '');
     if (!/^\d{8}$/.test(s)) return s;
     const d = new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(4, 6)) - 1, Number(s.slice(6, 8))));
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat(localeCode(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
   }
 
   function formatVerified(date) {
@@ -147,13 +220,28 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
     if (!m) return s;
     const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat(localeCode(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
+  }
+
+  function formatMediaRelease(release) {
+    const s = String(release || '');
+    const m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(s);
+    if (!m) return s;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const idx = months.indexOf(m[1]);
+    if (idx < 0) return s;
+    const d = new Date(Date.UTC(Number(m[2]), idx, 1));
+    return new Intl.DateTimeFormat(localeCode(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
   }
 
   function normalizeSearch(value) {
     return String(value || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
       .toLowerCase()
       .replace(/\s+/g, ' ')
       .trim();
@@ -492,9 +580,9 @@
           `<line x1="${f1(sx)}" y1="${f1(sy)}" x2="${f1(sx)}" y2="${f1(pb)}" stroke="#64748B" stroke-width="1.1" stroke-dasharray="5 5" opacity=".6"/>`
         );
         if (kw > 120 && kh > 36) {
-          const killText = kw > 250 ? 'KILL ZONE · LOWER QUALITY, HIGHER COST' : 'KILL ZONE';
+          const killText = kw > 250 ? t('killZone') : t('killZoneShort');
           parts.push(
-            `<text class="kill-label" x="${f1(pr - 8)}" y="${f1(pb - 8)}" text-anchor="end" opacity=".82">${killText}</text>`
+            `<text class="kill-label" x="${f1(pr - 8)}" y="${f1(pb - 8)}" text-anchor="end" opacity=".82">${esc(killText)}</text>`
           );
         }
       }
@@ -518,7 +606,7 @@
       const r = isSel ? 7.6 : isFront ? 6.6 : 5.8;
       const px = f1(x(p.x));
       const py = f1(y(p.y));
-      const aria = `${p.aria || p.label}. ${isSel ? 'Selected. Activate to clear its kill zone.' : 'Activate to pin its kill zone.'}`;
+      const aria = `${p.aria || p.label}. ${isSel ? t('pointAriaSelected') : t('pointAria')}`;
       let g = `<g class="pt${isSel ? ' is-selected' : ''}" data-id="${esc(p.id)}" transform="translate(${px} ${py})" tabindex="0" role="button" aria-pressed="${Boolean(isSel)}" aria-label="${esc(aria)}">`;
       if (isSel) {
         g += `<circle class="pt-ring" r="11.6" fill="#fff" stroke="${p.color}" stroke-width="2.2"/>`;
@@ -662,8 +750,8 @@
       taskCost: cost.task,
       x: cost.success,
       y: score,
-      calloutSub: `${formatScore(score)} · ${formatCostShort(cost.success)} / successful task`,
-      aria: `${model.name}: ${formatScore(score)} score, ${formatCostShort(cost.success)} per successful task`,
+      calloutSub: t('calloutSub', { score: formatScore(score), cost: formatCostShort(cost.success) }),
+      aria: t('pointAriaLabel', { name: model.name, score: formatScore(score), cost: formatCostShort(cost.success) }),
     };
   }
 
@@ -674,14 +762,15 @@
   }
 
   function updateMainTexts() {
-    const cat = CATEGORY_BY_ID[state.category];
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const isOverall = cat.id === 'overall';
-    els.chartTitle.textContent = `Quality vs. cost · ${isOverall ? 'All domains' : cat.label}`;
-    els.costTitle.textContent = `Cost, ranked · ${isOverall ? 'All domains' : cat.label}`;
+    const catName = isOverall ? t('catAll') : cat.label;
+    els.chartTitle.textContent = t('chartTitle', { cat: catName });
+    els.costTitle.textContent = t('costTitle', { cat: catName });
     els.chartSub.innerHTML = isOverall
-      ? 'Overall quality score vs. <b>estimated API cost per successful task</b> across all seven LiveBench 2.0 suites. The <b>value frontier</b> is the best quality at each price. Click a model to reveal its <b>kill zone</b> — everything that scores lower and costs more.'
-      : `${esc(cat.description)} Score vs. <b>estimated API cost per successful task</b>. The <b>value frontier</b> is the best quality at each price. Click a model to reveal its <b>kill zone</b>.`;
-    els.costSub.textContent = 'Cost per successful task. Cheapest first. Click a row to highlight a model.';
+      ? t('chartSubAll')
+      : t('chartSubCat', { desc: esc(cat.description) });
+    els.costSub.textContent = t('costSub');
   }
 
   function renderMain() {
@@ -712,13 +801,13 @@
     const height = compact ? 362 : width < 660 ? 400 : 438;
 
     if (!visible.length) {
-      host.innerHTML = `<div class="chart-empty" style="height:${height}px"><strong>No ranked LLMs match these filters</strong><span>Turn a lab back on, or switch the model filter to “All”.</span></div>`;
+      host.innerHTML = `<div class="chart-empty" style="height:${height}px"><strong>${esc(t('chartEmptyTitle'))}</strong><span>${esc(t('chartEmptySub'))}</span></div>`;
       ctx.pointsById = new Map();
       ctx.visible = [];
       return;
     }
 
-    const cat = CATEGORY_BY_ID[state.category];
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const res = buildScatterSvg({
       key: 'main',
       points: visible,
@@ -727,13 +816,13 @@
       width,
       height,
       compact,
-      xLabel: 'Cost per successful task (USD, log scale) →',
-      yLabel: cat.id === 'overall' ? 'Quality score (0–100) →' : `${cat.short} score (0–100) →`,
+      xLabel: t('axisCostTask'),
+      yLabel: cat.id === 'overall' ? t('axisQualityOverall') : t('axisQualityCat', { short: cat.short }),
       xTickFormatter: formatCostTick,
       yTickFormatter: (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(1)))),
       yClampMax: 100,
       showKillZone: true,
-      ariaLabel: `Quality versus cost for ${cat.id === 'overall' ? 'all domains' : cat.label}. ${visible.length} models plotted.`,
+      ariaLabel: t('chartAria', { cat: categoryLabel(state.category), n: visible.length }),
     });
 
     host.innerHTML = res.svg;
@@ -743,14 +832,14 @@
   }
 
   function mainTipHtml(p) {
-    const cat = CATEGORY_BY_ID[state.category];
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const selected = state.selected === p.id;
     return `
-      <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(p.name)}</strong>${p.open ? '<span class="tip-chip">Open</span>' : ''}</div>
-      <div class="tip-row"><span>${cat.id === 'overall' ? 'Overall score' : esc(cat.label) + ' score'}</span><b>${formatScore(p.score)} / 100</b></div>
-      <div class="tip-row"><span>Cost per successful task</span><b>${formatCostPrecise(p.cost)}</b></div>
-      <div class="tip-row"><span>Estimated cost per task</span><b>${formatCostPrecise(p.taskCost)}</b></div>
-      <div class="tip-foot">${selected ? 'Click to unpin the kill zone' : 'Click to pin its kill zone'}</div>
+      <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(p.name)}</strong>${p.open ? `<span class="tip-chip">${esc(t('tipOpen'))}</span>` : ''}</div>
+      <div class="tip-row"><span>${cat.id === 'overall' ? esc(t('tipOverallScore')) : esc(t('tipCatScore', { cat: cat.label }))}</span><b>${formatScore(p.score)} / 100</b></div>
+      <div class="tip-row"><span>${esc(t('tipCostSuccess'))}</span><b>${formatCostPrecise(p.cost)}</b></div>
+      <div class="tip-row"><span>${esc(t('tipCostTask'))}</span><b>${formatCostPrecise(p.taskCost)}</b></div>
+      <div class="tip-foot">${selected ? esc(t('tipUnpin')) : esc(t('tipPin'))}</div>
     `;
   }
 
@@ -758,7 +847,7 @@
     const ctx = scatterCtx.main;
     const sorted = [...visible].sort((a, b) => a.cost - b.cost || b.score - a.score || a.name.localeCompare(b.name));
     if (!sorted.length) {
-      els.costRows.innerHTML = '<div class="rows-empty">No ranked LLMs match these filters.</div>';
+      els.costRows.innerHTML = `<div class="rows-empty">${esc(t('rowsEmpty'))}</div>`;
       return;
     }
     const min = sorted[0].cost;
@@ -767,8 +856,9 @@
       .map((p) => {
         const sel = state.selected === p.id;
         const w = barWidth(p.cost, min, max);
+        const title = t('rowTitle', { name: p.name, cost: formatCostShort(p.cost), score: formatScore(p.score) });
         return `
-          <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(p.name)} — ${formatCostShort(p.cost)} per successful task (score ${formatScore(p.score)})">
+          <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(title)}">
             <span class="pd" style="background:${p.color}"></span>
             <span class="name">${esc(p.name)}</span>
             <span class="track" aria-hidden="true"><span class="fill" style="width:${w}%;background:${p.color}"></span></span>
@@ -782,7 +872,7 @@
   function renderHighlightSelect(visible) {
     const sorted = [...visible].sort((a, b) => b.score - a.score || a.cost - b.cost || a.name.localeCompare(b.name));
     els.select.innerHTML =
-      '<option value="">Highlight a model…</option>' +
+      `<option value="">${esc(t('highlightPlaceholder'))}</option>` +
       sorted.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
     els.select.value = state.selected && visible.some((p) => p.id === state.selected) ? state.selected : '';
     els.select.disabled = sorted.length === 0;
@@ -811,15 +901,15 @@
   };
 
   function renderInsights(points, frontier) {
-    const cat = CATEGORY_BY_ID[state.category];
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const picks = pickInsights(points, frontier);
     const defs = [
-      { key: 'top', label: 'Best overall', icon: 'diamond', cls: 'ico-coral', hint: 'Highest score in the current view.' },
-      { key: 'value', label: 'Best value', icon: 'spark', cls: 'ico-blue', hint: 'Knee of the value frontier: the biggest quality jump per extra dollar.' },
-      { key: 'open', label: 'Best open weights', icon: 'hex', cls: 'ico-pink', hint: 'Highest score among open-weight LLMs in the current view.' },
-      { key: 'budget', label: 'Best budget', icon: 'dollar', cls: 'ico-green', hint: 'Cheapest model that is still Pareto-efficient.' },
+      { key: 'top', label: t('insightTop'), icon: 'diamond', cls: 'ico-coral', hint: t('insightTopHint') },
+      { key: 'value', label: t('insightValue'), icon: 'spark', cls: 'ico-blue', hint: t('insightValueHint') },
+      { key: 'open', label: t('insightOpen'), icon: 'hex', cls: 'ico-pink', hint: t('insightOpenHint') },
+      { key: 'budget', label: t('insightBudget'), icon: 'dollar', cls: 'ico-green', hint: t('insightBudgetHint') },
     ];
-    const scoreLabel = cat.id === 'overall' ? 'quality' : `${cat.short.toLowerCase()} score`;
+    const scoreLabel = cat.id === 'overall' ? t('scoreQuality') : t('scoreCat', { short: cat.short });
 
     els.insights.innerHTML = defs
       .map((d) => {
@@ -828,7 +918,7 @@
           return `
             <div class="insight insight-empty">
               <span class="ico ${d.cls}" aria-hidden="true">${ICONS[d.icon]}</span>
-              <span class="insight-text"><small>${d.label}</small><b>No model in view</b><em>Adjust the filters above</em></span>
+              <span class="insight-text"><small>${esc(d.label)}</small><b>${esc(t('insightEmpty'))}</b><em>${esc(t('insightEmptyHint'))}</em></span>
             </div>`;
         }
         const sel = state.selected === p.id;
@@ -836,9 +926,9 @@
           <button type="button" class="insight${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(d.hint)}">
             <span class="ico ${d.cls}" aria-hidden="true">${ICONS[d.icon]}</span>
             <span class="insight-text">
-              <small>${d.label}</small>
+              <small>${esc(d.label)}</small>
               <b>${esc(p.name)}</b>
-              <em>${formatScore(p.score)} ${scoreLabel} · ${formatCostShort(p.cost)} / task</em>
+              <em>${formatScore(p.score)} ${esc(scoreLabel)} · ${formatCostShort(p.cost)} ${esc(t('perTask'))}</em>
             </span>
           </button>`;
       })
@@ -853,14 +943,14 @@
     }
     const parts = [];
     if (!allPoints.length) {
-      parts.push('No ranked LLMs for this view.');
+      parts.push(t('metaNoRanked'));
     } else if (visible.length === allPoints.length) {
-      parts.push(`${visible.length} ranked LLMs`);
+      parts.push(t('metaRanked', { n: visible.length }));
     } else {
-      parts.push(`Showing ${visible.length} of ${allPoints.length} ranked LLMs`);
+      parts.push(t('metaShowing', { n: visible.length, total: allPoints.length }));
     }
-    if (meta.counts.pendingLlms) parts.push(`${meta.counts.pendingLlms} pending LiveBench 2.0`);
-    if (selected) parts.push(`Selected: ${selected.name} · kill zone: ${dominated} dominated`);
+    if (meta.counts.pendingLlms) parts.push(t('metaPending', { n: meta.counts.pendingLlms }));
+    if (selected) parts.push(t('metaSelected', { name: selected.name, n: dominated }));
     els.chartMeta.textContent = parts.join(' · ');
     els.clearBtn.hidden = !selected;
   }
@@ -898,8 +988,7 @@
     state.category = categoryId;
     if (scatterCtx.main && scatterCtx.main.hideTip) scatterCtx.main.hideTip();
     renderMain();
-    const cat = CATEGORY_BY_ID[state.category];
-    els.insights.setAttribute('aria-label', `Best picks for ${cat.id === 'overall' ? 'all domains' : cat.label}`);
+    els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
   }
 
   function toggleMainSelection(id, fromChart = false) {
@@ -939,42 +1028,23 @@
      Media generation section
      ====================================================================== */
 
-  const MEDIA_CONFIG = {
-    image: {
-      key: 'image',
-      modeLabel: 'Image',
-      arenaShort: 'Image Arena',
-      metric: 'AA-Image-T2I v2.1 · Elo · list price per 1,000 images',
-      chartTitle: 'Image generation · Elo vs. cost',
-      chartSub:
-        'Higher Elo is better: blind pairwise human preference votes. The x-axis is the creator’s API list price per 1,000 images (log scale). Click a point to pin its details and kill zone.',
-      rankTitle: 'Cost, ranked · Image',
-      rankSub: 'Cost per 1,000 images. Cheapest first. Click a row to highlight a model.',
-      colLabel: 'Cost / 1k images',
-      xLabel: 'Cost per 1,000 images (USD, log scale) →',
-      yLabel: 'Image Arena Elo (higher is better) →',
-      unitShort: '1k images',
-      sourceHtml: (url) =>
-        `<span><b>Source:</b> <a href="${url}" target="_blank" rel="noopener noreferrer">Artificial Analysis Image Arena</a> · AA-Image-T2I v2.1 (text-to-image Elo from blind human votes) · API list price per 1,000 images at default settings.</span><span class="source-right">Media track · separate from LLM scores</span>`,
-    },
-    video: {
-      key: 'video',
-      modeLabel: 'Video',
-      arenaShort: 'Video Arena',
-      metric: 'AA-Video-T2V v2.1 · Elo · list price per minute',
-      chartTitle: 'Video generation · Elo vs. cost',
-      chartSub:
-        'Higher Elo is better: blind pairwise human preference votes on video with audio. The x-axis is the creator’s API list price per minute of generated video (log scale). Click a point to pin its details and kill zone.',
-      rankTitle: 'Cost, ranked · Video',
-      rankSub: 'Cost per minute of generated video. Cheapest first. Click a row to highlight a model.',
-      colLabel: 'Cost / minute',
-      xLabel: 'Cost per minute of video (USD, log scale) →',
-      yLabel: 'Video Arena Elo (higher is better) →',
-      unitShort: 'min',
-      sourceHtml: (url) =>
-        `<span><b>Source:</b> <a href="${url}" target="_blank" rel="noopener noreferrer">Artificial Analysis Video Arena</a> · AA-Video-T2V v2.1 (text-to-video with audio Elo from blind human votes) · API list price per minute at default settings.</span><span class="source-right">Media track · separate from LLM scores</span>`,
-    },
-  };
+  function mediaConfig(mode) {
+    const base = `mediaCfg.${mode}`;
+    return {
+      key: mode,
+      modeLabel: t(`${base}.modeLabel`),
+      arenaShort: t(`${base}.arenaShort`),
+      metric: t(`${base}.metric`),
+      chartTitle: t(`${base}.chartTitle`),
+      chartSub: t(`${base}.chartSub`),
+      rankTitle: t(`${base}.rankTitle`),
+      rankSub: t(`${base}.rankSub`),
+      colLabel: t(`${base}.colLabel`),
+      xLabel: t(`${base}.xLabel`),
+      yLabel: t(`${base}.yLabel`),
+      sourceHtml: (url) => t(`${base}.sourceHtml`, { url }),
+    };
+  }
 
   function mediaArcUrl(mode) {
     return mode === 'image' ? meta.urls.aa_image : meta.urls.aa_video;
@@ -1002,7 +1072,7 @@
 
   function renderMedia() {
     const mode = state.mediaMode;
-    const cfg = MEDIA_CONFIG[mode];
+    const cfg = mediaConfig(mode);
     const ctx = scatterCtx.media;
     if (ctx.hideTip) ctx.hideTip();
 
@@ -1041,7 +1111,7 @@
     const compact = width < 520;
     const height = compact ? 326 : 352;
     if (!points.length) {
-      host.innerHTML = `<div class="chart-empty" style="height:${height}px"><strong>No media models</strong></div>`;
+      host.innerHTML = `<div class="chart-empty" style="height:${height}px"><strong>${esc(t('mediaEmpty'))}</strong></div>`;
       ctx.pointsById = new Map();
       return;
     }
@@ -1060,7 +1130,7 @@
       yClampMax: Infinity,
       showKillZone: true,
       xMaxTicks: compact ? 4 : 9,
-      ariaLabel: `${cfg.chartTitle}. ${points.length} models plotted.`,
+      ariaLabel: t('mediaChartAria', { title: cfg.chartTitle, n: points.length }),
     });
     host.innerHTML = res.svg;
     ctx.pointsById = new Map(points.map((p) => [p.id, p]));
@@ -1075,17 +1145,17 @@
     const selected = state.mediaSelected === p.id;
     return `
       <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(m.name)}</strong></div>
-      <div class="tip-row"><span>${cfg.arenaShort} Elo</span><b>${media.elo}</b></div>
-      <div class="tip-row"><span>List price</span><b>${formatMediaPackPrice(m)}</b></div>
-      <div class="tip-row"><span>Per ${media.unitLabel}</span><b>${mediaUnitPriceText(m)}</b></div>
-      <div class="tip-foot">${selected ? 'Click to unpin' : 'Click to pin details & kill zone'}</div>
+      <div class="tip-row"><span>${esc(cfg.arenaShort)} Elo</span><b>${media.elo}</b></div>
+      <div class="tip-row"><span>${esc(t('mediaTipListPrice'))}</span><b>${formatMediaPackPrice(m)}</b></div>
+      <div class="tip-row"><span>${m.kind === 'image' ? esc(t('mediaTipPerImage')) : esc(t('mediaTipPerMinute'))}</span><b>${mediaUnitPriceText(m)}</b></div>
+      <div class="tip-foot">${selected ? esc(t('mediaTipUnpin')) : esc(t('mediaTipPin'))}</div>
     `;
   }
 
   function renderMediaRows(points) {
     const sorted = [...points].sort((a, b) => a.x - b.x || b.y - a.y || a.name.localeCompare(b.name));
     if (!sorted.length) {
-      els.mediaRows.innerHTML = '<div class="rows-empty">No models.</div>';
+      els.mediaRows.innerHTML = `<div class="rows-empty">${esc(t('mediaRowsEmpty'))}</div>`;
       return;
     }
     const min = sorted[0].x;
@@ -1094,8 +1164,9 @@
       .map((p) => {
         const sel = state.mediaSelected === p.id;
         const w = barWidth(p.x, min, max);
+        const title = t('mediaRowTitle', { name: p.name, elo: p.elo, price: formatMediaPackPrice(p.model) });
         return `
-          <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(p.name)} — ${p.elo} Elo, ${formatMediaPackPrice(p.model)}">
+          <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(title)}">
             <span class="pd" style="background:${p.color}"></span>
             <span class="name"><strong>${esc(p.name)}</strong><small>${p.elo} Elo</small></span>
             <span class="track" aria-hidden="true"><span class="fill" style="width:${w}%;background:${p.color}"></span></span>
@@ -1114,7 +1185,7 @@
           (pid) =>
             `<span><i class="pd" style="background:${providers[pid].color}"></i>${esc(providers[pid].name)}</span>`
         )
-        .join('') + '<span class="frontier-key"><i aria-hidden="true"></i>Value frontier</span>';
+        .join('') + `<span class="frontier-key"><i aria-hidden="true"></i>${esc(t('valueFrontier'))}</span>`;
   }
 
   function renderMediaPick(points, frontier, cfg) {
@@ -1129,17 +1200,34 @@
     const dominated = points.filter((p) => !front.some((f) => f.id === p.id));
     let text;
     if (value.id === leader.id) {
-      text = `<b>${esc(value.name)}</b> leads both quality and price (${value.elo} Elo at $${value.x.toFixed(2)}).`;
+      text = t('mediaPickLeadsBoth', { name: esc(value.name), elo: value.elo, price: '$' + value.x.toFixed(2) });
     } else if (cfg.key === 'image') {
       const ratio = leader.x / value.x;
-      text = `<b>${esc(value.name)}</b> is the value anchor: ${value.elo} Elo at $${value.x.toFixed(2)} per 1k images, about ${ratio.toFixed(1)}× cheaper than <b>${esc(leader.name)}</b> (${leader.elo} Elo at $${leader.x.toFixed(2)}).`;
+      text = t('mediaPickImage', {
+        name: esc(value.name),
+        elo: value.elo,
+        price: '$' + value.x.toFixed(2),
+        ratio: ratio.toFixed(1),
+        leader: esc(leader.name),
+        leaderElo: leader.elo,
+        leaderPrice: '$' + leader.x.toFixed(2),
+      });
       if (dominated.length) {
-        text += ` The other ${dominated.length} image ${dominated.length === 1 ? 'model costs' : 'models cost'} the same or more and score lower, so ${dominated.length === 1 ? 'it is' : 'they are'} outside the frontier.`;
+        text += dominated.length === 1
+          ? t('mediaPickImageDominatedOne')
+          : t('mediaPickImageDominatedMany', { n: dominated.length });
       }
     } else {
-      text = `<b>${esc(value.name)}</b> is the lower-cost frontier option (${value.elo} Elo at $${value.x.toFixed(2)}/min); <b>${esc(leader.name)}</b> costs more but leads on quality (${leader.elo} Elo at $${leader.x.toFixed(2)}/min). Both sit on the frontier.`;
+      text = t('mediaPickVideo', {
+        name: esc(value.name),
+        elo: value.elo,
+        price: '$' + value.x.toFixed(2),
+        leader: esc(leader.name),
+        leaderElo: leader.elo,
+        leaderPrice: '$' + leader.x.toFixed(2),
+      });
     }
-    els.mediaPick.innerHTML = `<span class="pick-label">Pareto frontier · ${esc(cfg.modeLabel)}</span>${text}`;
+    els.mediaPick.innerHTML = `<span class="pick-label">${esc(t('mediaPickLabel', { mode: cfg.modeLabel }))}</span>${text}`;
   }
 
   function toggleMediaSelection(id, fromChart = false) {
@@ -1153,7 +1241,7 @@
   }
 
   function setMediaMode(mode) {
-    if (!MEDIA_CONFIG[mode] || state.mediaMode === mode) return;
+    if ((mode !== 'image' && mode !== 'video') || state.mediaMode === mode) return;
     state.mediaMode = mode;
     state.mediaSelected = null;
     if (scatterCtx.media && scatterCtx.media.hideTip) scatterCtx.media.hideTip();
@@ -1195,9 +1283,15 @@
     const llms = fullList.filter((m) => m.kind === 'llm').length;
     const media = fullList.filter((m) => m.kind !== 'llm').length;
     const total = fullList.length;
-    if (llms && media) return `${total} models · ${llms} LLM + ${media} media`;
-    if (media) return `${total} models · Media`;
-    return `${total} models · LLM`;
+    if (llms && media) return t('labSummaryBoth', { total, llms, media });
+    if (media) return t('labSummaryMedia', { total });
+    return t('labSummaryLlm', { total });
+  }
+
+  function tagLabel(tag) {
+    const key = `tag.${String(tag).toLowerCase()}`;
+    const label = t(key);
+    return label === key ? tag : label;
   }
 
   function matchesDirType(model) {
@@ -1207,15 +1301,44 @@
     return true;
   }
 
+  const DIR_FLAG_WORDS = {
+    open: 'open weights poids ouverts أوزان مفتوحة',
+    prop: 'proprietary propriétaire ملكية خاصة',
+    ranked: 'ranked مصنف',
+    pending: 'pending en attente قيد الانتظار',
+    media: 'media média وسائط',
+    llm: 'llm لغوي',
+  };
+
   function renderDirectory() {
     const query = normalizeSearch(state.dirQuery);
     const tokens = query ? query.split(' ') : [];
     const matchesQuery = (m) => {
       if (!tokens.length) return true;
-      const haystack = normalizeSearch(
-        [m.name, m.role, providers[m.provider].name, m.kind, m.kind === 'llm' ? 'llm text' : 'media', m.open ? 'open weights' : 'proprietary', m.note || '', m.livebench ? 'ranked' : 'pending'].join(' ')
-      );
-      return tokens.every((t) => haystack.includes(t));
+      const flagWords = normalizeSearch([
+        m.open ? DIR_FLAG_WORDS.open : DIR_FLAG_WORDS.prop,
+        m.kind === 'llm' ? (m.livebench ? DIR_FLAG_WORDS.ranked : DIR_FLAG_WORDS.pending) : '',
+        m.kind === 'llm' ? DIR_FLAG_WORDS.llm : DIR_FLAG_WORDS.media,
+      ].join(' ')).split(' ');
+      const textWords = normalizeSearch(
+        [
+          m.name,
+          m.role,
+          modelRole(m),
+          providers[m.provider].name,
+          m.kind,
+          m.note || '',
+          modelNote(m),
+        ].join(' ')
+      ).split(' ');
+      return tokens.every((tk) => {
+        const match = (w) => {
+          if (tk.length <= 2) return w === tk;
+          if (w.startsWith(tk)) return true;
+          return /[\u0600-\u06FF]/.test(tk) && w.includes(tk);
+        };
+        return flagWords.some(match) || textWords.some(match);
+      });
     };
 
     const visibleModels = models.filter((m) => matchesDirType(m) && matchesQuery(m));
@@ -1225,13 +1348,14 @@
       const list = visibleModels.filter((m) => m.provider === pid);
       if (!list.length) continue;
       const p = providers[pid];
-      const countText = list.length === full.length ? labSummary(pid, full) : `${list.length} of ${full.length} shown`;
+      const countText = list.length === full.length ? labSummary(pid, full) : t('labShown', { n: list.length, total: full.length });
       const chips = list
         .map((m) => {
           const tags = getChipTags(m);
           const pending = m.kind === 'llm' && !m.livebench;
-          const tagHtml = tags.map((t) => `<span class="tag tag-${t}">${t}</span>`).join('');
-          return `<button type="button" class="mchip${pending ? ' is-pending' : ''}" data-model-id="${esc(m.id)}" title="Open the profile for ${esc(m.name)}"><span class="mname">${esc(m.name)}</span>${tagHtml}</button>`;
+          const tagHtml = tags.map((tag) => `<span class="tag tag-${tag}">${esc(tagLabel(tag))}</span>`).join('');
+          const title = t('chipTitle', { name: m.name });
+          return `<button type="button" class="mchip${pending ? ' is-pending' : ''}" data-model-id="${esc(m.id)}" title="${esc(title)}"><span class="mname">${esc(m.name)}</span>${tagHtml}</button>`;
         })
         .join('');
       html.push(`
@@ -1247,7 +1371,8 @@
     els.dirRows.innerHTML = html.join('');
     els.dirRows.hidden = visibleModels.length === 0;
     els.dirEmpty.hidden = visibleModels.length !== 0;
-    els.dirShowing.textContent = `Showing ${visibleModels.length} of ${models.length} models.`;
+    els.dirShowing.textContent = t('dirShowing', { n: visibleModels.length, total: models.length });
+    if (els.modelsTitle) els.modelsTitle.textContent = t('dirTitle', { n: meta.counts.total });
   }
 
   function syncDirControls() {
@@ -1308,35 +1433,38 @@
     const lb = model.livebench;
     const priceMain =
       model.price.in == null || model.price.out == null
-        ? 'Hosted API varies'
-        : `${formatListPrice(model.price.in)} in · ${formatListPrice(model.price.out)} out`;
-    const priceSub = model.price.note || 'USD per 1M tokens, standard list price';
-    const accessMain = model.open ? 'Open weights' : 'Proprietary';
-    const accessSub = model.open ? 'Weights downloadable; prices are hosted APIs.' : 'Available through the provider API.';
-    let scoreMain = 'Pending evaluation';
-    let scoreSub = 'Not yet scored on LiveBench 2.0';
+        ? t('dlgVaries')
+        : t('dlgPriceMain', { in: formatListPrice(model.price.in), out: formatListPrice(model.price.out) });
+    const priceSub = modelPriceNote(model) || t('dlgPriceSubDefault');
+    const accessMain = model.open ? t('dlgOpenWeights') : t('dlgProprietary');
+    const accessSub = model.open ? t('dlgAccessSubOpen') : t('dlgAccessSubProp');
+    let scoreMain = t('dlgPendingEval');
+    let scoreSub = t('dlgNotScored');
     if (lb) {
-      scoreMain = `Overall ${formatScore(lb.scores.overall)} / 100`;
-      scoreSub = `${formatCostShort(lb.costs.overall.success)} per successful task`;
+      scoreMain = t('dlgOverall', { score: formatScore(lb.scores.overall) });
+      scoreSub = t('dlgPerSuccess', { cost: formatCostShort(lb.costs.overall.success) });
     }
     return `
-      <div class="meta-box"><small>List price · per 1M tokens</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
-      <div class="meta-box"><small>Context window</small><b>${model.context ? esc(model.context) + ' tokens' : 'Not stated'}</b><span>${model.open ? 'Open-weight release' : 'Provider-hosted model'}</span></div>
-      <div class="meta-box"><small>Access</small><b>${esc(accessMain)}</b><span>${esc(accessSub)}</span></div>
-      <div class="meta-box"><small>LiveBench 2.0</small><b>${esc(scoreMain)}</b><span>${esc(scoreSub)}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgPriceLabel'))}</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgContext'))}</small><b>${model.context ? esc(t('dlgTokens', { n: model.context })) : esc(t('dlgNotStated'))}</b><span>${esc(model.open ? t('dlgOpenRelease') : t('dlgHostedModel'))}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgAccess'))}</small><b>${esc(accessMain)}</b><span>${esc(accessSub)}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgLivebench'))}</small><b>${esc(scoreMain)}</b><span>${esc(scoreSub)}</span></div>
     `;
   }
 
   function mediaMetaBoxes(model) {
     const m = model.media;
     const priceMain = formatMediaPackPrice(model);
-    const priceSub = model.kind === 'image' ? `$${m.unitCost.toFixed(3)} per image at default settings` : `${formatCostShort(m.cost / 60)} per second of generated video`;
+    const priceSub =
+      model.kind === 'image'
+        ? t('dlgPerImageDefault', { price: '$' + m.unitCost.toFixed(3) })
+        : t('dlgPerSecond', { price: formatCostShort(m.cost / 60) });
     const arenaName = model.kind === 'image' ? 'AA-Image-T2I v2.1' : 'AA-Video-T2V v2.1';
     return `
-      <div class="meta-box"><small>API list price</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
-      <div class="meta-box"><small>Arena Elo</small><b>${m.elo}</b><span>${esc(arenaName)} · blind human votes</span></div>
-      <div class="meta-box"><small>Modality</small><b>${model.kind === 'image' ? 'Image generation' : 'Video generation'}</b><span>${model.kind === 'image' ? 'Text-to-image at 1024×1024' : 'Text-to-video with audio'}</span></div>
-      <div class="meta-box"><small>Released</small><b>${esc(m.release || '—')}</b><span>${model.open ? 'Open weights available' : 'Hosted API'}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgApiListPrice'))}</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgArenaElo'))}</small><b>${m.elo}</b><span>${esc(arenaName)} · ${esc(t('dlgBlindVotes'))}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgModality'))}</small><b>${esc(model.kind === 'image' ? t('dlgImageGen') : t('dlgVideoGen'))}</b><span>${esc(model.kind === 'image' ? t('dlgT2i') : t('dlgT2v'))}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgReleased'))}</small><b>${esc(formatMediaRelease(m.release) || '—')}</b><span>${esc(model.open ? t('dlgOpenAvailable') : t('dlgHostedApi'))}</span></div>
     `;
   }
 
@@ -1345,7 +1473,7 @@
     const rows = [];
     const scopes = ['overall', ...LB_CATEGORIES.map((c) => c.id)];
     for (const scope of scopes) {
-      const label = scope === 'overall' ? 'All domains' : CATEGORY_BY_ID[scope].label;
+      const label = scope === 'overall' ? t('catAll') : categoryText(CATEGORY_BY_ID[scope]).label;
       const score = lb.scores[scope];
       const cost = lb.costs[scope];
       const costText = cost ? formatCostShort(cost.success) : '—';
@@ -1355,25 +1483,28 @@
           <span class="d-label">${esc(label)}</span>
           <span class="d-track" aria-hidden="true"><span class="d-fill" style="width:${score == null ? 0 : Math.max(0, Math.min(100, score))}%"></span></span>
           <span class="d-score">${score == null ? '—' : formatScore(score)}</span>
-          <span class="d-cost">${costText} / task</span>
+          <span class="d-cost">${esc(t('dlgCostPerTask', { cost: costText }))}</span>
         </div>`);
     }
+    const note = modelNote(model);
     return `
       <div class="modal-section-head">
-        <span class="modal-section-title">LiveBench 2.0 · suite scores</span>
-        <span class="modal-section-hint">Score · cost per successful task</span>
+        <span class="modal-section-title">${esc(t('dlgSuiteTitle'))}</span>
+        <span class="modal-section-hint">${esc(t('dlgSuiteHint'))}</span>
       </div>
       <div class="detail-bars">${rows.join('')}</div>
-      <p class="modal-note">Overall weights: Long Agentic 2×; Coding and Design 1.5×; Reasoning, Browser, Data Analysis and Research 1×. Task costs are estimated from measured token use at list prices. <b>LiveBench 2.0 release ${esc(formatRelease(meta.livebenchRelease))}.</b>${model.note ? ' ' + esc(model.note) : ''}</p>
+      <p class="modal-note">${t('dlgSuiteNote', { release: esc(formatRelease(meta.livebenchRelease)) })}${note ? ' ' + esc(note) : ''}</p>
     `;
   }
 
   function modelDialogHtml(model) {
     const p = providers[model.provider];
     const tags = modalTagsFor(model);
-    const tagsHtml = tags.map((t) => `<span class="modal-tag tone-${tagTone(t)}">${esc(t)}</span>`).join('');
-    const typeLabel = model.kind === 'llm' ? 'LLM' : model.kind === 'image' ? 'Image model' : 'Video model';
-    const eyebrow = `${esc(p.name)} · ${typeLabel}${model.kind === 'llm' ? (model.open ? ' · Open weights' : '') : ''}`;
+    const tagsHtml = tags.map((tag) => `<span class="modal-tag tone-${tagTone(tag)}">${esc(tagLabel(tag))}</span>`).join('');
+    const typeLabel = model.kind === 'llm' ? t('dlgTypeLlm') : model.kind === 'image' ? t('dlgTypeImage') : t('dlgTypeVideo');
+    const eyebrow = `${esc(p.name)} · ${esc(typeLabel)}${model.kind === 'llm' && model.open ? ' · ' + esc(t('dlgEyebrowOpen')) : ''}`;
+    const role = modelRole(model);
+    const note = modelNote(model);
 
     let metaHtml = '';
     let bodyHtml = '';
@@ -1383,27 +1514,38 @@
       metaHtml = llmMetaBoxes(model);
       if (model.livebench) {
         bodyHtml = llmDetailBars(model);
-        const pricingLabel = model.pricingUrl && model.pricingUrl.includes('artificialanalysis.ai') ? 'Pricing data ↗' : 'List pricing ↗';
-        actions.push(`<a class="btn" href="${esc(model.pricingUrl || meta.urls.aa_models)}" target="_blank" rel="noopener noreferrer">${pricingLabel}</a>`);
+        const pricingLabel = model.pricingUrl && model.pricingUrl.includes('artificialanalysis.ai') ? t('dlgPricingData') : t('dlgListPricing');
+        actions.push(`<a class="btn" href="${esc(model.pricingUrl || meta.urls.aa_models)}" target="_blank" rel="noopener noreferrer">${esc(pricingLabel)}</a>`);
         actions.push(`<a class="btn" href="${esc(meta.urls.livebench)}" target="_blank" rel="noopener noreferrer">LiveBench 2.0 ↗</a>`);
-        actions.push(`<button type="button" class="btn btn-primary" data-action="show-chart" data-id="${esc(model.id)}">Show on chart ↑</button>`);
+        actions.push(`<button type="button" class="btn btn-primary" data-action="show-chart" data-id="${esc(model.id)}">${esc(t('dlgShowChart'))}</button>`);
       } else {
         bodyHtml = `
-          <div class="modal-section-head"><span class="modal-section-title">Ranking status</span><span class="modal-section-hint">Not plotted</span></div>
-          <p class="modal-note" style="margin-top:0">This model does not have a published LiveBench 2.0 score and task-cost row yet, so it is listed for reference but excluded from the scatter, the cost ranking and the picks. It will appear automatically after the next data refresh once LiveBench publishes a result.</p>`;
-        actions.push(`<a class="btn" href="${esc(model.pricingUrl || meta.urls.aa_models)}" target="_blank" rel="noopener noreferrer">Pricing source ↗</a>`);
-        actions.push(`<button type="button" class="btn btn-primary" data-action="show-directory" data-id="${esc(model.id)}">Back to directory</button>`);
+          <div class="modal-section-head"><span class="modal-section-title">${esc(t('dlgRankingStatus'))}</span><span class="modal-section-hint">${esc(t('dlgNotPlotted'))}</span></div>
+          <p class="modal-note" style="margin-top:0">${esc(t('dlgPendingNote'))}</p>`;
+        actions.push(`<a class="btn" href="${esc(model.pricingUrl || meta.urls.aa_models)}" target="_blank" rel="noopener noreferrer">${esc(t('dlgPricingSource'))}</a>`);
+        actions.push(`<button type="button" class="btn btn-primary" data-action="show-directory" data-id="${esc(model.id)}">${esc(t('dlgBackDir'))}</button>`);
       }
     } else {
       metaHtml = mediaMetaBoxes(model);
       const arenaName = model.kind === 'image' ? 'AA-Image-T2I v2.1' : 'AA-Video-T2V v2.1';
+      const noun = model.kind === 'image' ? t('dlgImagesWord') : t('dlgVideosWord');
+      const mediaNote = t('dlgMediaNote', {
+        arena: esc(arenaName),
+        noun: esc(noun),
+        costNoun: esc(mediaCostNoun(model)),
+      });
       bodyHtml = `
-        <div class="modal-section-head"><span class="modal-section-title">Why it sits on the frontier</span><span class="modal-section-hint">Media track</span></div>
-        <p class="modal-note" style="margin-top:0">Quality is the ${esc(arenaName)} Elo: blind pairwise human votes on generated ${model.kind === 'image' ? 'images' : 'videos with audio'}. Cost is the creator’s API list price per ${esc(mediaCostNoun(model))}. It does not compete with text or coding scores.${model.note ? ' ' + esc(model.note) : ''}</p>`;
-      actions.push(`<a class="btn" href="${esc(model.pricingUrl || mediaArcUrl(model.kind))}" target="_blank" rel="noopener noreferrer">Arena leaderboard ↗</a>`);
-      actions.push(`<a class="btn" href="${esc(meta.urls.livebench)}" target="_blank" rel="noopener noreferrer">About LiveBench ↗</a>`);
-      actions.push(`<button type="button" class="btn btn-primary" data-action="show-media" data-id="${esc(model.id)}">Show in Media ↑</button>`);
+        <div class="modal-section-head"><span class="modal-section-title">${esc(t('dlgFrontierTitle'))}</span><span class="modal-section-hint">${esc(t('dlgMediaTrack'))}</span></div>
+        <p class="modal-note" style="margin-top:0">${mediaNote}${note ? ' ' + esc(note) : ''}</p>`;
+      actions.push(`<a class="btn" href="${esc(model.pricingUrl || mediaArcUrl(model.kind))}" target="_blank" rel="noopener noreferrer">${esc(t('dlgArenaLeaderboard'))}</a>`);
+      actions.push(`<a class="btn" href="${esc(meta.urls.livebench)}" target="_blank" rel="noopener noreferrer">${esc(t('dlgAboutLivebench'))}</a>`);
+      actions.push(`<button type="button" class="btn btn-primary" data-action="show-media" data-id="${esc(model.id)}">${esc(t('dlgShowMedia'))}</button>`);
     }
+
+    const footerNote = t('dlgFooterNote', {
+      verified: esc(formatVerified(meta.pricingVerified)),
+      date: esc(formatDateUTC(meta.generatedAt)),
+    });
 
     return `
       <div class="modal-scroll">
@@ -1411,14 +1553,14 @@
           <div>
             <div class="modal-eyebrow"><span class="pd" style="background:${p.color}"></span>${eyebrow}</div>
             <h2 class="modal-title" id="dialog-title">${esc(model.name)}</h2>
-            <p class="modal-role">${esc(model.role)}</p>
+            <p class="modal-role">${esc(role)}</p>
             ${tagsHtml ? `<div class="modal-tags">${tagsHtml}</div>` : ''}
           </div>
-          <button type="button" class="modal-close" data-action="close" aria-label="Close model profile">×</button>
+          <button type="button" class="modal-close" data-action="close" aria-label="${esc(t('dlgCloseAria'))}">×</button>
         </div>
         <div class="modal-meta">${metaHtml}</div>
         ${bodyHtml}
-        <p class="modal-note">Prices verified ${esc(formatVerified(meta.pricingVerified))}. Data snapshot built ${esc(formatDateUTC(meta.generatedAt))}. Source links open in a new tab.</p>
+        <p class="modal-note">${footerNote}</p>
       </div>
       <div class="modal-actions"><span class="btn-spacer"></span>${actions.join('')}</div>
     `;
@@ -1428,6 +1570,7 @@
     const model = MODEL_BY_ID.get(id);
     if (!model) return;
     state.lastFocus = trigger || document.activeElement;
+    els.modalCard.dataset.modelId = model.id;
     els.modalCard.innerHTML = modelDialogHtml(model);
     if (typeof els.dialog.showModal === 'function') {
       if (!els.dialog.open) els.dialog.showModal();
@@ -1457,85 +1600,102 @@
   function renderHeaderMeta() {
     const built = meta.generatedAt;
     const date = formatDateUTC(built);
-    els.navUpdated.textContent = `Updated ${date}`;
-    els.mobileUpdated.textContent = `Updated ${date} · snapshot v${meta.version}`;
+    els.navUpdated.textContent = t('updated', { date });
+    els.mobileUpdated.textContent = t('mobileUpdated', { date, version: meta.version });
     els.statTotal.textContent = String(meta.counts.total);
     els.statLabs.textContent = String(Object.keys(providers).length);
     els.statDomains.textContent = String(categories.length - 1);
-    const heroTotal = $('hero-total');
-    const heroLabs = $('hero-labs');
-    const heroRanked = $('hero-ranked');
-    const heroMedia = $('hero-media');
-    const heroPending = $('hero-pending');
-    if (heroTotal) heroTotal.textContent = String(meta.counts.total);
-    if (heroLabs) heroLabs.textContent = String(Object.keys(providers).length);
-    if (heroRanked) heroRanked.textContent = String(meta.counts.rankedLlms);
-    if (heroMedia) heroMedia.textContent = String(meta.counts.media);
-    if (heroPending) heroPending.textContent = String(meta.counts.pendingLlms);
+    if (els.heroSub) {
+      els.heroSub.innerHTML = t('heroSubHtml', {
+        total: meta.counts.total,
+        labs: Object.keys(providers).length,
+        ranked: meta.counts.rankedLlms,
+        media: meta.counts.media,
+        pending: meta.counts.pendingLlms,
+      });
+    }
 
-    els.buildStamp.textContent = `Data build · ${date} · ${formatTimeUTC(built)}`;
-    els.buildDetail.textContent = `LiveBench 2.0 release ${formatRelease(meta.livebenchRelease)} · prices verified ${formatVerified(meta.pricingVerified)}`;
+    els.buildStamp.textContent = t('buildStamp', { date, time: formatTimeUTC(built) });
+    els.buildDetail.textContent = t('buildDetail', {
+      release: formatRelease(meta.livebenchRelease),
+      verified: formatVerified(meta.pricingVerified),
+    });
 
     const lb = meta.attribution.livebench;
     els.sourceRows.innerHTML = `
       <a class="source-row" href="${esc(lb.url)}" target="_blank" rel="noopener noreferrer">
-        <span class="left"><span class="pd" style="background:#2A4BD7"></span><span>${esc(lb.name)} · quality &amp; task costs (${esc(lb.license)})</span></span>
-        <span class="status">${meta.counts.rankedLlms} LLMs ranked</span>
+        <span class="left"><span class="pd" style="background:#2A4BD7"></span><span>${esc(t('sourceLb', { name: lb.name, license: lb.license }))}</span></span>
+        <span class="status">${esc(t('sourceLbStatus', { n: meta.counts.rankedLlms }))}</span>
       </a>
       <a class="source-row" href="${esc(meta.urls.aa_image)}" target="_blank" rel="noopener noreferrer">
-        <span class="left"><span class="pd" style="background:#D97757"></span><span>Artificial Analysis Image Arena · image Elo</span></span>
-        <span class="status">${meta.counts.images} models</span>
+        <span class="left"><span class="pd" style="background:#D97757"></span><span>${esc(t('sourceImageArena'))}</span></span>
+        <span class="status">${esc(t('sourceCountModels', { n: meta.counts.images }))}</span>
       </a>
       <a class="source-row" href="${esc(meta.urls.aa_video)}" target="_blank" rel="noopener noreferrer">
-        <span class="left"><span class="pd" style="background:#2F9E6B"></span><span>Artificial Analysis Video Arena · video Elo</span></span>
-        <span class="status">${meta.counts.videos} models</span>
+        <span class="left"><span class="pd" style="background:#2F9E6B"></span><span>${esc(t('sourceVideoArena'))}</span></span>
+        <span class="status">${esc(t('sourceCountModels', { n: meta.counts.videos }))}</span>
       </a>
       <div class="source-row">
-        <span class="left"><span class="pd" style="background:#22C55E"></span><span>Official provider pricing pages</span></span>
-        <span class="status neutral">Verified ${esc(formatVerified(meta.pricingVerified))}</span>
+        <span class="left"><span class="pd" style="background:#22C55E"></span><span>${esc(t('sourcePricing'))}</span></span>
+        <span class="status neutral">${esc(t('sourceVerified', { date: formatVerified(meta.pricingVerified) }))}</span>
       </div>
       <div class="source-row">
-        <span class="left"><span class="pd" style="background:#94A3B8"></span><span>Pending LiveBench 2.0 evaluation</span></span>
-        <span class="status neutral">${meta.counts.pendingLlms} LLMs</span>
+        <span class="left"><span class="pd" style="background:#94A3B8"></span><span>${esc(t('sourcePending'))}</span></span>
+        <span class="status neutral">${esc(t('sourcePendingCount', { n: meta.counts.pendingLlms }))}</span>
       </div>
     `;
 
-    els.footerSources.innerHTML = `Quality &amp; task costs: <a href="${esc(lb.url)}" target="_blank" rel="noopener noreferrer">${esc(lb.name)}</a> (${esc(lb.license)}) · Image &amp; video Elo: Artificial Analysis Arenas · Prices: official provider pages · Snapshot v${esc(meta.version)} · Not affiliated with any provider or benchmark.`;
+    els.footerSources.innerHTML = t('footerSources', {
+      url: esc(lb.url),
+      name: esc(lb.name),
+      license: esc(lb.license),
+      version: esc(meta.version),
+    });
   }
 
   function renderLegend() {
-    els.legend.innerHTML = PROVIDER_IDS.map(
-      (pid) =>
-        `<button type="button" class="legend-item" data-provider="${esc(pid)}" aria-pressed="true" title="Show or hide ${esc(providers[pid].name)} in the chart and cost ranking."><span class="pd" style="background:${providers[pid].color}"></span>${esc(providers[pid].name)}</button>`
-    ).join('');
+    els.legend.innerHTML = PROVIDER_IDS.map((pid) => {
+      const title = t('legendItemTitle', { name: providers[pid].name });
+      return `<button type="button" class="legend-item" data-provider="${esc(pid)}" aria-pressed="true" title="${esc(title)}"><span class="pd" style="background:${providers[pid].color}"></span>${esc(providers[pid].name)}</button>`;
+    }).join('');
   }
 
   function renderCategoryChips() {
     const html = categories
-      .map(
-        (c) =>
-          `<button type="button" class="chip${c.id === state.category ? ' is-active' : ''}" data-cat="${esc(c.id)}" aria-pressed="${c.id === state.category}" title="${esc(c.description)}">${esc(c.label)}</button>`
-      )
+      .map((raw) => {
+        const c = categoryText(raw);
+        return `<button type="button" class="chip${c.id === state.category ? ' is-active' : ''}" data-cat="${esc(c.id)}" aria-pressed="${c.id === state.category}" title="${esc(c.description)}">${esc(c.label)}</button>`;
+      })
       .join('');
-    els.chips.innerHTML = html + '<a class="chip chip-media" href="#media">Media generation <span aria-hidden="true">↓</span></a>';
+    els.chips.innerHTML = html + `<a class="chip chip-media" href="#media">${esc(t('mediaChip'))} <span aria-hidden="true">↓</span></a>`;
   }
 
   function renderWeights() {
     const max = Math.max(...LB_CATEGORIES.map((c) => c.weightPct));
-    els.weights.innerHTML = LB_CATEGORIES.map(
-      (c) =>
-        `<div class="w-row"><span>${esc(c.label)}</span><span class="w-track" aria-hidden="true"><span class="w-fill" style="width:${Math.round((c.weightPct / max) * 100)}%"></span></span><span class="w-val">${c.weightPct}%</span></div>`
-    ).join('');
+    els.weights.innerHTML = LB_CATEGORIES.map((raw) => {
+      const c = categoryText(raw);
+      return `<div class="w-row"><span>${esc(c.label)}</span><span class="w-track" aria-hidden="true"><span class="w-fill" style="width:${Math.round((c.weightPct / max) * 100)}%"></span></span><span class="w-val">${c.weightPct}%</span></div>`;
+    }).join('');
   }
 
   function renderStaticSources() {
     const lb = meta.attribution.livebench;
-    els.chartSource.innerHTML = `<span><b>Source:</b> <a href="${esc(lb.url)}" target="_blank" rel="noopener noreferrer">${esc(lb.name)}</a> (${esc(lb.license)}) · release ${esc(formatRelease(meta.livebenchRelease))} · cost per successful task from its measured task costs. ${meta.counts.rankedLlms} of ${meta.counts.llms} LLMs ranked, ${meta.counts.pendingLlms} pending.</span><a class="source-right" href="#methodology">Methodology ↓</a>`;
+    els.chartSource.innerHTML = t('sourceBar', {
+      url: esc(lb.url),
+      name: esc(lb.name),
+      license: esc(lb.license),
+      release: esc(formatRelease(meta.livebenchRelease)),
+      ranked: meta.counts.rankedLlms,
+      llms: meta.counts.llms,
+      pending: meta.counts.pendingLlms,
+    });
     els.pendingNote.innerHTML = meta.counts.pendingLlms
-      ? `<b>Awaiting LiveBench 2.0 evaluation (not plotted):</b> ${models
-          .filter((m) => m.kind === 'llm' && !m.livebench)
-          .map((m) => esc(m.name))
-          .join(' · ')}.`
+      ? t('pendingNote', {
+          names: models
+            .filter((m) => m.kind === 'llm' && !m.livebench)
+            .map((m) => esc(m.name))
+            .join(' · '),
+        })
       : '';
   }
 
@@ -1597,9 +1757,9 @@
       terms: [
         'donnee', 'donnees', 'data', 'dataset', 'datasets', 'excel', 'tableur', 'tableurs', 'spreadsheet',
         'spreadsheets', 'csv', 'tableau', 'tableaux', 'tableau de bord', 'tableaux de bord', 'dashboard',
-        'dashboards', 'kpi', 'kpis', 'analyse', 'analyser', 'analysis', 'analytics', 'reporting', 'sql',
-        'bi', 'business intelligence', 'financier', 'financiere', 'finance', 'comptabilite', 'comptable',
-        'prevision', 'previsions', 'forecast',
+        'dashboards', 'kpi', 'kpis', 'analyse', 'analyser', 'analysis', 'analytics', 'analyze', 'analyzed',
+        'analyzing', 'reporting', 'sql', 'bi', 'business intelligence', 'financier', 'financiere', 'finance',
+        'financial', 'comptabilite', 'comptable', 'prevision', 'previsions', 'forecast',
       ],
     },
     research: {
@@ -1669,6 +1829,37 @@
     'fiches produit', 'vente en ligne', 'commerce en ligne', 'vendre en ligne',
   ];
 
+  const ADVISOR_NEED_LABELS_AR = {
+    video: 'إنشاء الفيديو',
+    image: 'إنشاء الصور',
+    coding: 'البرمجة والتطوير',
+    agentic: 'الأتمتة والوكلاء',
+    data: 'تحليل البيانات',
+    research: 'البحث والتقارير',
+    design: 'العروض والمستندات',
+    browser: 'أتمتة المتصفح',
+    reasoning: 'الاستدلال والاستراتيجية',
+    text: 'الكتابة والتسويق',
+  };
+
+  const ADVISOR_AR_TERMS = {
+    video: ['فيديو', 'فيديوهات', 'مقطع', 'مقاطع', 'مونتاج', 'تحريك', 'رسوم متحركة', 'إعلان', 'إعلانات', 'يوتيوب', 'تيك توك', 'دبلجة', 'تعليق صوتي', 'ترجمة', 'سينمائي', 'مؤثرات'],
+    image: ['صورة', 'صور', 'تصميم', 'تصاميم', 'شعار', 'شعارات', 'بوستر', 'ملصق', 'رسوم', 'توضيح', 'توضيحات', 'تعديل الصور', 'توليد الصور', 'صور المنتجات', 'صور المنتج', 'جرافيك', 'غلاف', 'أغلفة', 'موك أب'],
+    coding: ['موقع', 'مواقع', 'موقع إلكتروني', 'تطبيق', 'تطبيقات', 'برمجة', 'برمجي', 'كود', 'شيفرة', 'تطوير', 'مطور', 'ويب', 'واجهة برمجية', 'api', 'saas', 'قاعدة بيانات', 'خادم', 'سيرفر', 'إضافة', 'بلوجن', 'سكريبت', 'صفحة هبوط', 'منصة', 'نظام'],
+    agentic: ['أتمتة', 'مهام متكررة', 'وكيل', 'وكلاء', 'سير عمل', 'ربط', 'تكامل', 'خط أنابيب', 'أتمتة المهام', 'عمليات', 'تدفق', 'n8n', 'zapier'],
+    data: ['بيانات', 'تحليل', 'تحليلات', 'جدول', 'جداول', 'إكسل', 'اكسل', 'excel', 'لوحة معلومات', 'لوحات', 'مؤشرات', 'kpi', 'مالي', 'مالية', 'محاسبة', 'توقعات', 'تنبؤ', 'إحصائيات', 'sql', 'csv', 'تقارير'],
+    research: ['بحث', 'أبحاث', 'دراسة', 'دراسات', 'مراجعة', 'تحليل السوق', 'منافسة', 'أطروحة', 'رسالة', 'أكاديمي', 'توثيق', 'ملخص', 'سوق', 'جدوى'],
+    design: ['عرض', 'عروض', 'عرض تقديمي', 'شرائح', 'سلايدات', 'pdf', 'مستند', 'مستندات', 'وثيقة', 'وثائق', 'كتالوج', 'بروشور', 'منشور', 'هوية بصرية', 'قالب', 'قوالب', 'مخطط', 'انفوجرافيك'],
+    browser: ['تصفح', 'متصفح', 'كشط', 'استخراج البيانات', 'جمع البيانات', 'ملء النماذج', 'اختبار الواجهة', 'أتمتة المتصفح', 'scraping', 'playwright', 'selenium'],
+    reasoning: ['استدلال', 'منطق', 'استراتيجية', 'رياضيات', 'مسائل', 'حل المشكلات', 'تحليل نقدي', 'تدقيق', 'استشارة', 'قرار', 'قرارات', 'علوم', 'فيزياء', 'تفكير', 'تخطيط'],
+    text: ['كتابة', 'اكتب', 'محتوى', 'مقال', 'مقالات', 'مدونة', 'نشرة', 'بريد', 'إيميل', 'سوشيال ميديا', 'تواصل اجتماعي', 'سيو', 'seo', 'ترجمة', 'سرد', 'وصف المنتج', 'أوصاف المنتجات', 'إعلان', 'إعلانات', 'تسويق', 'نصوص', 'نسخ', 'كوبي'],
+  };
+
+  const ADVISOR_AR_ECOMMERCE_TERMS = [
+    'التجارة الإلكترونية', 'تجارة إلكترونية', 'متجر', 'متجري', 'متاجر', 'بيع', 'البيع', 'تسوق', 'شوبيفاي', 'shopify',
+    'أمازون', 'دروبشيبينغ', 'بائع', 'منتجات', 'منتج', 'سلعة', 'بضاعة', 'مبيعات',
+  ];
+
   const ADVISOR_TEXT = {
     fr: {
       kicker: 'Conseiller de projet · le bon modèle pour votre usage',
@@ -1676,7 +1867,7 @@
       sub: 'Décrivez votre projet en une phrase. Répondez à deux questions. Obtenez le modèle qui vous apporte le meilleur rapport qualité/prix — à partir des mêmes données que les graphiques ci-dessus.',
       footnote: 'Aucune donnée n’est envoyée : la recommandation est calculée dans votre navigateur à partir des données de la page.',
       step1Title: 'Décrivez votre projet',
-      step1Help: 'Une phrase suffit. Vous pouvez écrire en français ou en anglais.',
+      step1Help: 'Une phrase suffit. Vous pouvez écrire en français, en anglais ou en arabe.',
       inputLabel: 'Votre projet',
       placeholder: "Ex. : mon projet est la création de vidéos professionnelles pour l'e-commerce…",
       examplesLabel: 'Exemples rapides :',
@@ -1738,6 +1929,29 @@
       fallbackOpen: 'Aucun modèle open weights n’est disponible dans notre sélection pour ce besoin ; voici le meilleur choix disponible à la place.',
       summaryContexts: { ecommerce: 'E-commerce' },
       disclaimer: 'Recommandation calculée à partir des scores LiveBench 2.0, des Elo des Arènes Artificial Analysis et des prix listes. Le budget mensuel est une estimation API, pas une facture.',
+      arrow: '→',
+      units: { task: 'tâche réussie', images: '1 000 images', min: 'min', month: 'mois', for: 'pour' },
+      qualitySourceLlm: 'LiveBench 2.0 · pondéré pour votre projet',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      priceSourceLlm: 'LiveBench 2.0 · estimation aux prix listes',
+      priceSourceImage: 'Prix API créateur · 1 000 images',
+      priceSourceVideo: 'Prix API créateur · par minute',
+      explain: {
+        ctxEcommerce: ' pour l’e-commerce',
+        llmQuality: 'Pour « {need}{ctx} », <b>{name}</b> obtient le meilleur score pondéré parmi les modèles comparés pour ce profil : <b>{q}</b>, pour {c}. C’est le choix si la qualité du résultat passe avant le budget.',
+        llmBudget: 'Pour « {need}{ctx} », <b>{name}</b> reste sur la frontière qualité/prix avec le coût le plus bas : <b>{q}</b> pour {c}.',
+        llmOpen: 'Pour « {need}{ctx} », <b>{name}</b> est le meilleur modèle open weights de notre sélection : <b>{q}</b> pour {c}.',
+        llmValue: 'Pour « {need}{ctx} », <b>{name}</b> est le point d’équilibre de la frontière qualité/prix : <b>{q}</b> pour {c}.',
+        mediaQuality: 'Pour « {need}{ctx} », <b>{name}</b> arrive en tête de {leader} avec <b>{q}</b>, à {c}. C’est le meilleur choix si le rendu final compte plus que le coût par {unit}.',
+        mediaBudget: 'Pour « {need}{ctx} », <b>{name}</b> est l’option la moins chère tout en restant sur la frontière qualité/prix : <b>{q}</b> à {c}.',
+        mediaOpen: 'Pour « {need}{ctx} », <b>{name}</b> est l’unique modèle {kindWord} open weights de notre sélection : <b>{q}</b> à {c}.',
+        mediaValue: 'Pour « {need}{ctx} », <b>{name}</b> est le meilleur rapport qualité/prix : <b>{q}</b> à {c}.{savings}',
+        savings: ' Soit environ {pct} % de moins que <b>{alt}</b> ({altElo} Elo).',
+        leaders: { video: 'notre classement vidéo', image: 'notre classement image' },
+        units: { video: 'minute', image: 'image' },
+        kinds: { video: 'vidéo', image: 'image' },
+      },
     },
     en: {
       kicker: 'Project advisor · the right model for your use case',
@@ -1745,7 +1959,7 @@
       sub: 'Describe your project in one sentence. Answer two quick questions. Get the model that gives you the best quality for the price — using the same live data as the charts above.',
       footnote: 'No data leaves your browser: the recommendation is computed locally from the page’s dataset.',
       step1Title: 'Describe your project',
-      step1Help: 'One sentence is enough. You can write in English or French.',
+      step1Help: 'One sentence is enough. You can write in English, French or Arabic.',
       inputLabel: 'Your project',
       placeholder: 'E.g. I need professional videos for my e-commerce store…',
       examplesLabel: 'Quick examples:',
@@ -1807,6 +2021,121 @@
       fallbackOpen: 'No open-weight model is available in our selection for this need; here is the best available option instead.',
       summaryContexts: { ecommerce: 'E-commerce' },
       disclaimer: 'Recommendation computed from LiveBench 2.0 scores, Artificial Analysis Arena Elo and list prices. Monthly budget is an API estimate, not an invoice.',
+      arrow: '→',
+      units: { task: 'successful task', images: '1k images', min: 'min', month: 'month', for: 'for' },
+      qualitySourceLlm: 'LiveBench 2.0 · weighted for your project',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      priceSourceLlm: 'LiveBench 2.0 · list-price estimate',
+      priceSourceImage: 'Creator API list price · 1k images',
+      priceSourceVideo: 'Creator API list price · per minute',
+      explain: {
+        ctxEcommerce: ' for e-commerce',
+        llmQuality: 'For “{need}{ctx}”, <b>{name}</b> gets the highest weighted score among the models compared for this profile: <b>{q}</b>, at {c}. The right pick when output quality matters more than budget.',
+        llmBudget: 'For “{need}{ctx}”, <b>{name}</b> stays on the value frontier at the lowest cost: <b>{q}</b> for {c}.',
+        llmOpen: 'For “{need}{ctx}”, <b>{name}</b> is the highest-scoring open-weight model in our selection: <b>{q}</b> for {c}.',
+        llmValue: 'For “{need}{ctx}”, <b>{name}</b> is the sweet spot on the value frontier: <b>{q}</b> for {c}.',
+        mediaQuality: 'For “{need}{ctx}”, <b>{name}</b> tops {leader} with <b>{q}</b>, at {c}. The best choice when the final output matters more than cost per {unit}.',
+        mediaBudget: 'For “{need}{ctx}”, <b>{name}</b> is the cheapest option that still sits on the value frontier: <b>{q}</b> at {c}.',
+        mediaOpen: 'For “{need}{ctx}”, <b>{name}</b> is the only open-weight {kindWord} model in our selection: <b>{q}</b> at {c}.',
+        mediaValue: 'For “{need}{ctx}”, <b>{name}</b> is the best value: <b>{q}</b> at {c}.{savings}',
+        savings: ' That is about {pct}% less than <b>{alt}</b> ({altElo} Elo).',
+        leaders: { video: 'our video ranking', image: 'our image ranking' },
+        units: { video: 'minute', image: 'image' },
+        kinds: { video: 'video', image: 'image' },
+      },
+    },
+    ar: {
+      kicker: 'مستشار المشروع · النموذج المناسب لاحتياجك',
+      title: 'أي نموذج ذكاء اصطناعي يناسب مشروعك؟',
+      sub: 'صف مشروعك في جملة واحدة. أجب عن سؤالين سريعين. احصل على النموذج الذي يمنحك أفضل جودة مقابل السعر — بالاعتماد على البيانات الحية نفسها المعروضة في الرسوم أعلاه.',
+      footnote: 'لا تُرسل أي بيانات: تُحسب التوصية داخل متصفحك انطلاقًا من بيانات الصفحة.',
+      step1Title: 'صف مشروعك',
+      step1Help: 'جملة واحدة تكفي. يمكنك الكتابة بالعربية أو الفرنسية أو الإنجليزية.',
+      inputLabel: 'مشروعك',
+      placeholder: 'مثال: مشروعي هو إنشاء فيديوهات احترافية لمتجري الإلكتروني…',
+      examplesLabel: 'أمثلة سريعة:',
+      examples: [
+        'مشروعي هو إنشاء فيديوهات احترافية لمتجري الإلكتروني.',
+        'أريد تطوير تطبيق ويب SaaS مع واجهة برمجية ولوحة تحكم.',
+        'أحتاج إلى أتمتة سير العمل وملء النماذج على المواقع الإلكترونية.',
+        'أحتاج إلى تحليل ملفات Excel وإعداد تقرير مالي.',
+        'أريد إنشاء صور ومرئيات للمنتجات لمتجري الإلكتروني.',
+      ],
+      find: 'اعثر على نموذجي',
+      errorEmpty: 'صف مشروعك ببضع كلمات للمتابعة.',
+      step2Title: 'لنُحسّن توصيتك',
+      understood: 'فهمت:',
+      needUnknown: 'مشروعك (يحتاج توضيحًا)',
+      chooseNeed: 'ما هو المخرج الرئيسي؟',
+      chooseNeedHint: 'هناك عدة اتجاهات ممكنة — اختر الأكثر أهمية.',
+      priorityTitle: 'ما الأهم بالنسبة لك؟',
+      priorityHint: 'اختر خيارًا واحدًا.',
+      priorities: {
+        value: { title: 'أفضل قيمة مقابل السعر', sub: 'أفضل توازن لمعظم المشاريع.' },
+        quality: { title: 'أقصى جودة', sub: 'أفضل نتيجة مهما كانت التكلفة.' },
+        budget: { title: 'أقل تكلفة', sub: 'الأرخص مع البقاء على حدّ الجودة/السعر.' },
+        open: { title: 'أوزان مفتوحة فقط', sub: 'نماذج يمكن تنزيلها واستضافتها ذاتيًا.' },
+      },
+      volume: {
+        llm: {
+          title: 'كم مهمة تتوقع شهريًا؟',
+          hint: 'المهمة = طلب ناجح واحد. تقدير تقريبي.',
+          options: ['≈ 10 مهام / شهر', '≈ 100 مهمة / شهر', '≈ 1000 مهمة / شهر', 'لست متأكدًا'],
+          unit: 'مهمة ناجحة',
+        },
+        image: {
+          title: 'كم صورة تخطط لتوليدها شهريًا؟',
+          hint: 'تقدير بناءً على سعر القائمة لكل صورة.',
+          options: ['≈ 20 صورة / شهر', '≈ 100 صورة / شهر', '≈ 1000 صورة / شهر', 'لست متأكدًا'],
+          unit: 'صورة',
+        },
+        video: {
+          title: 'كم دقيقة فيديو تخطط لتوليدها شهريًا؟',
+          hint: 'تقدير بناءً على سعر القائمة لكل دقيقة.',
+          options: ['≈ دقيقتان / شهر', '≈ 10 دقائق / شهر', '≈ 60 دقيقة / شهر', 'لست متأكدًا'],
+          unit: 'دقيقة فيديو',
+        },
+      },
+      back: '→ تعديل مشروعي',
+      recommend: 'عرض توصيتي',
+      resultEyebrow: 'توصيتك',
+      stats: { quality: 'الجودة', price: 'سعر القائمة', monthly: 'الميزانية التقديرية' },
+      monthlyUnknown: 'الحجم غير محدد',
+      altLabels: { value: 'أفضل قيمة مقابل السعر', quality: 'أقصى جودة', budget: 'أقل تكلفة', open: 'أوزان مفتوحة فقط' },
+      proprietaryOk: 'نموذج مملوك (إن كان مقبولًا)',
+      addonText: 'مفيد أيضًا:',
+      forNeed: { text: 'لكتابة النصوص وأوصاف المنتجات والإعلانات', video: 'لإنشاء الفيديو', image: 'لإنشاء الصور' },
+      btnShowChart: 'عرضه في الصفحة ↑',
+      btnProfile: 'عرض البطاقة الكاملة',
+      btnEdit: 'تعديل إجاباتي',
+      btnRestart: 'البدء من جديد',
+      fallbackOpen: 'لا يوجد نموذج مفتوح الأوزان في مجموعتنا لهذا الاحتياج؛ إليك أفضل خيار متاح بدلًا منه.',
+      summaryContexts: { ecommerce: 'التجارة الإلكترونية' },
+      disclaimer: 'التوصية محسوبة من درجات LiveBench 2.0 وElos أرينا Artificial Analysis وأسعار القوائم. الميزانية الشهرية تقدير لواجهة API وليست فاتورة.',
+      arrow: '←',
+      units: { task: 'مهمة ناجحة', images: '1000 صورة', min: 'دقيقة', month: 'شهر', for: 'لـ' },
+      qualitySourceLlm: 'LiveBench 2.0 · موزون لمشروعك',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      priceSourceLlm: 'LiveBench 2.0 · تقدير بأسعار القائمة',
+      priceSourceImage: 'سعر API المطوّر · 1000 صورة',
+      priceSourceVideo: 'سعر API المطوّر · لكل دقيقة',
+      explain: {
+        ctxEcommerce: ' للتجارة الإلكترونية',
+        llmQuality: 'بالنسبة إلى «{need}{ctx}»، يحصل <b>{name}</b> على أعلى درجة موزونة بين النماذج المقارنة لهذا الملف: <b>{q}</b> بتكلفة {c}. الخيار الأنسب إذا كانت جودة النتيجة أهم من الميزانية.',
+        llmBudget: 'بالنسبة إلى «{need}{ctx}»، يبقى <b>{name}</b> على حدّ الجودة/السعر بأقل تكلفة: <b>{q}</b> مقابل {c}.',
+        llmOpen: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو أفضل نموذج مفتوح الأوزان في مجموعتنا: <b>{q}</b> مقابل {c}.',
+        llmValue: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو نقطة التوازن على حدّ الجودة/السعر: <b>{q}</b> مقابل {c}.',
+        mediaQuality: 'بالنسبة إلى «{need}{ctx}»، يتصدّر <b>{name}</b> {leader} بـ<b>{q}</b> بتكلفة {c}. الخيار الأفضل إذا كانت النتيجة النهائية أهم من تكلفة كل {unit}.',
+        mediaBudget: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو الخيار الأرخص مع البقاء على حدّ الجودة/السعر: <b>{q}</b> بتكلفة {c}.',
+        mediaOpen: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو النموذج الوحيد مفتوح الأوزان {kindWord} في مجموعتنا: <b>{q}</b> بتكلفة {c}.',
+        mediaValue: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو أفضل قيمة مقابل السعر: <b>{q}</b> بتكلفة {c}.{savings}',
+        savings: ' أي أقل بنحو {pct}% من <b>{alt}</b> ({altElo} Elo).',
+        leaders: { video: 'في ترتيب الفيديو لدينا', image: 'في ترتيب الصور لدينا' },
+        units: { video: 'دقيقة', image: 'صورة' },
+        kinds: { video: 'لإنشاء الفيديو', image: 'لإنشاء الصور' },
+      },
     },
   };
 
@@ -1816,13 +2145,14 @@
 
   function advisorNeedLabel(need, lang) {
     const def = ADVISOR_NEEDS[need];
+    if (lang === 'ar' && ADVISOR_NEED_LABELS_AR[need]) return ADVISOR_NEED_LABELS_AR[need];
     return def ? def.labels[lang] || def.labels.en : need;
   }
 
   function advisorTokenize(norm) {
     return new Set(
       norm
-        .split(/[^a-z0-9+.#-]+/)
+        .split(/[^a-z0-9\u0600-\u06FF+.#-]+/g)
         .map((t) => t.replace(/^[.#+-]+|[.#+-]+$/g, ''))
         .filter(Boolean)
     );
@@ -1831,6 +2161,9 @@
   function advisorHasTerm(norm, tokens, term) {
     const t = normalizeSearch(term);
     if (!t) return false;
+    if (/[\u0600-\u06FF]/.test(t)) {
+      return t.split(' ').every((word) => word && norm.includes(word));
+    }
     if (t.includes(' ')) {
       const flat = Array.from(tokens).join(' ');
       return (' ' + flat + ' ').includes(' ' + t + ' ');
@@ -1840,6 +2173,7 @@
 
   function advisorDetectLanguage(text) {
     const raw = String(text || '').toLowerCase();
+    if (/[\u0600-\u06FF]/.test(raw)) return 'ar';
     if (/[àâçéèêëîïôûùüÿœ]/.test(raw)) return 'fr';
     const norm = normalizeSearch(raw);
     const tokens = advisorTokenize(norm);
@@ -1860,12 +2194,15 @@
     const scores = {};
     for (const [need, def] of Object.entries(ADVISOR_NEEDS)) {
       let hits = 0;
-      for (const term of def.terms) {
+      const terms = def.terms.concat(ADVISOR_AR_TERMS[need] || []);
+      for (const term of terms) {
         if (advisorHasTerm(norm, tokens, term)) hits += 1;
       }
       if (hits > 0) scores[need] = hits;
     }
-    const ecommerce = ADVISOR_ECOMMERCE_TERMS.some((term) => advisorHasTerm(norm, tokens, term));
+    const ecommerce = ADVISOR_ECOMMERCE_TERMS.concat(ADVISOR_AR_ECOMMERCE_TERMS).some((term) =>
+      advisorHasTerm(norm, tokens, term)
+    );
     const ranked = Object.keys(scores).sort(
       (a, b) => scores[b] - scores[a] || ADVISOR_NEED_ORDER.indexOf(a) - ADVISOR_NEED_ORDER.indexOf(b)
     );
@@ -2107,23 +2444,24 @@
   }
 
   function advisorCostText(point, lang) {
-    const fr = lang === 'fr';
-    if (point.kind === 'llm') return `${formatCostShort(point.cost)} / ${fr ? 'tâche réussie' : 'successful task'}`;
-    if (point.kind === 'image') return `$${point.cost.toFixed(2)} / ${fr ? '1 000 images' : '1k images'}`;
-    return `$${point.cost.toFixed(2)} / min`;
+    const T = advisorT(lang);
+    if (point.kind === 'llm') return `${formatCostShort(point.cost)} / ${T.units.task}`;
+    if (point.kind === 'image') return `$${point.cost.toFixed(2)} / ${T.units.images}`;
+    return `$${point.cost.toFixed(2)} / ${T.units.min}`;
   }
 
   function advisorQualitySource(point, lang) {
-    if (point.kind === 'llm') return lang === 'fr' ? 'LiveBench 2.0 · pondéré pour votre projet' : 'LiveBench 2.0 · weighted for your project';
-    if (point.kind === 'image') return 'AA-Image-T2I v2.1 · Elo';
-    return 'AA-Video-T2V v2.1 · Elo';
+    const T = advisorT(lang);
+    if (point.kind === 'llm') return T.qualitySourceLlm;
+    if (point.kind === 'image') return T.qualitySourceImage;
+    return T.qualitySourceVideo;
   }
 
   function advisorPriceSource(point, lang) {
-    const fr = lang === 'fr';
-    if (point.kind === 'llm') return fr ? 'LiveBench 2.0 · estimation aux prix listes' : 'LiveBench 2.0 · list-price estimate';
-    if (point.kind === 'image') return fr ? 'Prix API créateur · 1 000 images' : 'Creator API list price · 1k images';
-    return fr ? 'Prix API créateur · par minute' : 'Creator API list price · per minute';
+    const T = advisorT(lang);
+    if (point.kind === 'llm') return T.priceSourceLlm;
+    if (point.kind === 'image') return T.priceSourceImage;
+    return T.priceSourceVideo;
   }
 
   function advisorMonthlyEstimate(point, volume, lang) {
@@ -2141,8 +2479,8 @@
     else monthly = point.cost * n;
     const unit = T.volume[point.kind].unit;
     return {
-      value: `≈ ${formatCostShort(monthly)} / ${lang === 'fr' ? 'mois' : 'month'}`,
-      sub: `${lang === 'fr' ? 'pour' : 'for'} ${n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} ${unit}`,
+      value: `≈ ${formatCostShort(monthly)} / ${T.units.month}`,
+      sub: `${T.units.for} ${n.toLocaleString(localeCode())} ${unit}`,
     };
   }
 
@@ -2155,68 +2493,53 @@
     return base;
   }
 
+  function advFormat(template, vars) {
+    return String(template || '').replace(/\{(\w+)\}/g, (match, key) => (vars[key] != null ? String(vars[key]) : ''));
+  }
+
   function advisorExplanation(result, lang) {
-    const fr = lang === 'fr';
+    const T = advisorT(lang);
+    const E = T.explain;
     const p = result.primary;
     const adv = state.advisor;
     const analysis = adv.analysis;
     const rawNeed = advisorNeedLabel(result.need, lang);
     const need = rawNeed.charAt(0).toLowerCase() + rawNeed.slice(1);
-    const ctx = analysis.contexts.ecommerce ? (fr ? ' pour l’e-commerce' : ' for e-commerce') : '';
-    const q = advisorQualityText(p, lang);
-    const c = advisorCostText(p, lang);
+    const ctx = analysis.contexts.ecommerce ? E.ctxEcommerce : '';
+    const base = {
+      need: esc(need),
+      ctx: esc(ctx),
+      name: esc(p.name),
+      q: esc(advisorQualityText(p, lang)),
+      c: esc(advisorCostText(p, lang)),
+    };
     if (p.kind === 'llm') {
-      if (adv.priority === 'quality') {
-        return fr
-          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> obtient le meilleur score pondéré parmi les modèles comparés pour ce profil : <b>${q}</b>, pour ${c}. C’est le choix si la qualité du résultat passe avant le budget.`
-          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> gets the highest weighted score among the models compared for this profile: <b>${q}</b>, at ${c}. The right pick when output quality matters more than budget.`;
-      }
-      if (adv.priority === 'budget') {
-        return fr
-          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> reste sur la frontière qualité/prix avec le coût le plus bas : <b>${q}</b> pour ${c}.`
-          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> stays on the value frontier at the lowest cost: <b>${q}</b> for ${c}.`;
-      }
-      if (adv.priority === 'open') {
-        return fr
-          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le meilleur modèle open weights de notre sélection : <b>${q}</b> pour ${c}.`
-          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the highest-scoring open-weight model in our selection: <b>${q}</b> for ${c}.`;
-      }
-      return fr
-        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le point d’équilibre de la frontière qualité/prix : <b>${q}</b> pour ${c}.`
-        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the sweet spot on the value frontier: <b>${q}</b> for ${c}.`;
+      if (adv.priority === 'quality') return advFormat(E.llmQuality, base);
+      if (adv.priority === 'budget') return advFormat(E.llmBudget, base);
+      if (adv.priority === 'open' && !(result.meta && result.meta.fallbackOpen)) return advFormat(E.llmOpen, base);
+      return advFormat(E.llmValue, base);
     }
 
-    const kindWord = p.kind === 'video' ? (fr ? 'vidéo' : 'video') : 'image';
-    const leaderText = p.kind === 'video' ? (fr ? 'notre classement vidéo' : 'our video ranking') : (fr ? 'notre classement image' : 'our image ranking');
-    const unitWord = p.kind === 'video' ? 'minute' : 'image';
-
-    if (adv.priority === 'quality') {
-      return fr
-        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> arrive en tête de ${leaderText} avec <b>${q}</b>, à ${c}. C’est le meilleur choix si le rendu final compte plus que le coût par ${unitWord}.`
-        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> tops ${leaderText} with <b>${q}</b>, at ${c}. The best choice when the final output matters more than cost per ${unitWord}.`;
-    }
-    if (adv.priority === 'budget') {
-      return fr
-        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est l’option la moins chère tout en restant sur la frontière qualité/prix : <b>${q}</b> à ${c}.`
-        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the cheapest option that still sits on the value frontier: <b>${q}</b> at ${c}.`;
-    }
+    const kind = p.kind === 'video' ? 'video' : 'image';
+    const mediaVars = {
+      ...base,
+      leader: esc(E.leaders[kind]),
+      unit: esc(E.units[kind]),
+      kindWord: esc(E.kinds[kind]),
+    };
+    if (adv.priority === 'quality') return advFormat(E.mediaQuality, mediaVars);
+    if (adv.priority === 'budget') return advFormat(E.mediaBudget, mediaVars);
     if (adv.priority === 'open' && !(result.meta && result.meta.fallbackOpen)) {
-      return fr
-        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est l’unique modèle ${kindWord} open weights de notre sélection : <b>${q}</b> à ${c}.`
-        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the only open-weight ${kindWord} model in our selection: <b>${q}</b> at ${c}.`;
+      return advFormat(E.mediaOpen, mediaVars);
     }
 
     let savings = '';
     const altQuality = result.alternatives.find((alt) => alt.key === 'quality');
     if (altQuality && altQuality.point && altQuality.point.cost > p.cost && p.cost > 0) {
       const pct = Math.round((1 - p.cost / altQuality.point.cost) * 100);
-      savings = fr
-        ? ` Soit environ ${pct} % de moins que <b>${esc(altQuality.point.name)}</b> (${altQuality.point.elo} Elo).`
-        : ` That is about ${pct}% less than <b>${esc(altQuality.point.name)}</b> (${altQuality.point.elo} Elo).`;
+      savings = advFormat(E.savings, { pct, alt: esc(altQuality.point.name), altElo: altQuality.point.elo });
     }
-    return fr
-      ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le meilleur rapport qualité/prix : <b>${q}</b> à ${c}.${savings}`
-      : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the best value: <b>${q}</b> at ${c}.${savings}`;
+    return advFormat(E.mediaValue, { ...mediaVars, savings });
   }
 
   function renderAdvisorStep1(T) {
@@ -2236,10 +2559,10 @@
         </div>
         <form class="advisor-form" id="advisor-form" novalidate>
           <label class="sr-only" for="advisor-input">${esc(T.inputLabel)}</label>
-          <textarea id="advisor-input" class="advisor-input" rows="3" placeholder="${esc(T.placeholder)}" spellcheck="false">${esc(adv.text)}</textarea>
+          <textarea id="advisor-input" class="advisor-input" rows="3" dir="auto" placeholder="${esc(T.placeholder)}" spellcheck="false">${esc(adv.text)}</textarea>
           <div class="advisor-form-foot">
             <div class="advisor-examples"><span class="advisor-examples-label">${esc(T.examplesLabel)}</span>${examples}</div>
-            <button type="submit" class="btn btn-primary advisor-submit">${esc(T.find)} <span aria-hidden="true">→</span></button>
+            <button type="submit" class="btn btn-primary advisor-submit">${esc(T.find)} <span aria-hidden="true">${esc(T.arrow || '→')}</span></button>
           </div>
           ${error}
         </form>
@@ -2322,7 +2645,7 @@
         <div class="advisor-nav">
           <button type="button" class="btn btn-ghost" data-act="edit">${esc(T.back)}</button>
           <div class="advisor-nav-right">
-            <button type="button" class="btn btn-primary" data-act="recommend"${canRecommend ? '' : ' disabled'}>${esc(T.recommend)} <span aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn-primary" data-act="recommend"${canRecommend ? '' : ' disabled'}>${esc(T.recommend)} <span aria-hidden="true">${esc(T.arrow || '→')}</span></button>
           </div>
         </div>
       </div>`;
@@ -2377,7 +2700,7 @@
               <h3>${esc(p.name)}</h3>
               <span class="advisor-provider"><span class="pd" style="background:${provider.color}"></span>${esc(provider.name)}</span>
             </div>
-            <p class="advisor-role">${esc(p.model && p.model.role ? p.model.role : '')}</p>
+            <p class="advisor-role">${esc(p.model ? modelRole(p.model) : '')}</p>
           </div>
           <span class="advisor-badge">${esc(T.priorities[adv.priority].title)}</span>
         </div>
@@ -2403,7 +2726,7 @@
 
   function advisorStoreLang(lang) {
     try {
-      window.localStorage.setItem('benchmark-advisor-lang', lang);
+      window.localStorage.setItem('benchmark-lang', lang);
     } catch (error) {
       // localStorage may be unavailable (private mode, file:// restrictions).
     }
@@ -2412,16 +2735,19 @@
   function renderAdvisor() {
     const adv = state.advisor;
     if (!els.advisorBody) return;
+    adv.lang = currentLang;
     const T = advisorT(adv.lang);
     els.advisorKicker.textContent = T.kicker;
     els.advisorTitle.textContent = T.title;
     els.advisorSub.textContent = T.sub;
     els.advisorFootnote.textContent = T.footnote;
-    els.advisorLang.querySelectorAll('[data-lang]').forEach((btn) => {
-      const on = btn.dataset.lang === adv.lang;
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
+    if (els.advisorLang) {
+      els.advisorLang.querySelectorAll('[data-lang]').forEach((btn) => {
+        const on = btn.dataset.lang === adv.lang;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    }
     const stepNum = adv.step === 'describe' ? 1 : adv.step === 'refine' ? 2 : 3;
     els.advisorProgress.querySelectorAll('[data-step]').forEach((el) => {
       const n = Number(el.dataset.step);
@@ -2445,9 +2771,8 @@
       return;
     }
     const detected = advisorDetectLanguage(text);
-    if (detected && detected !== adv.lang) {
-      adv.lang = detected;
-      advisorStoreLang(detected);
+    if (detected && detected !== currentLang) {
+      setLanguage(detected);
     }
     adv.analysis = analyzeAdvisorProject(text);
     adv.confirmedNeed = null;
@@ -2533,26 +2858,7 @@
     els.advisorCard = $('advisor-card');
     els.advisorProgress = $('advisor-progress');
     els.advisorBody = $('advisor-body');
-
-    let stored = null;
-    try {
-      stored = window.localStorage.getItem('benchmark-advisor-lang');
-    } catch (error) {
-      stored = null;
-    }
-    const browserLang = String(navigator.language || 'en').toLowerCase();
-    state.advisor.lang = stored === 'fr' || stored === 'en' ? stored : browserLang.startsWith('fr') ? 'fr' : 'en';
-
-    els.advisorLang.addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-lang]');
-      if (!btn) return;
-      const lang = btn.dataset.lang;
-      if (lang !== 'fr' && lang !== 'en') return;
-      if (lang === state.advisor.lang) return;
-      state.advisor.lang = lang;
-      advisorStoreLang(lang);
-      renderAdvisor();
-    });
+    state.advisor.lang = currentLang;
 
     els.advisorBody.addEventListener('input', (event) => {
       if (event.target && event.target.id === 'advisor-input') {
@@ -2577,6 +2883,110 @@
 
     els.advisorBody.addEventListener('click', advisorHandleClick);
     renderAdvisor();
+  }
+
+  /* ======================================================================
+     Language switching & static i18n
+     ====================================================================== */
+
+  function applyLanguageAttributes() {
+    const root = document.documentElement;
+    root.lang = currentLang;
+    root.dir = RTL_LANGS.has(currentLang) ? 'rtl' : 'ltr';
+  }
+
+  function initLanguage() {
+    let stored = '';
+    try {
+      stored = String(
+        window.localStorage.getItem('benchmark-lang') || window.localStorage.getItem('benchmark-advisor-lang') || ''
+      ).toLowerCase();
+    } catch (error) {
+      stored = '';
+    }
+    const browserLang = String(navigator.language || 'en').toLowerCase();
+    if (LANGS.includes(stored)) currentLang = stored;
+    else if (browserLang.startsWith('fr')) currentLang = 'fr';
+    else if (browserLang.startsWith('ar')) currentLang = 'ar';
+    else currentLang = 'en';
+    state.advisor.lang = currentLang;
+    applyLanguageAttributes();
+  }
+
+  function applyStaticI18n() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    });
+  }
+
+  function syncLangButtons() {
+    document.querySelectorAll('[data-lang-group] [data-lang]').forEach((btn) => {
+      const on = btn.dataset.lang === currentLang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function refreshLanguage() {
+    const heroVars = {
+      total: meta.counts.total,
+      labs: Object.keys(providers).length,
+      ranked: meta.counts.rankedLlms,
+      media: meta.counts.media,
+      pending: meta.counts.pendingLlms,
+    };
+    document.title = t('metaTitle');
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t('metaDescription'));
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', t('metaTitle'));
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', t('heroSubHtml', heroVars).replace(/<[^>]+>/g, ''));
+
+    applyStaticI18n();
+    syncLangButtons();
+
+    renderHeaderMeta();
+    renderLegend();
+    renderCategoryChips();
+    renderWeights();
+    renderStaticSources();
+    syncDirControls();
+    renderDirectory();
+    renderMain();
+    renderMedia();
+    if (els.advisorBody) renderAdvisor();
+    els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
+    if (els.dialog && els.dialog.open && els.modalCard.dataset.modelId) {
+      const openModel = MODEL_BY_ID.get(els.modalCard.dataset.modelId);
+      if (openModel) els.modalCard.innerHTML = modelDialogHtml(openModel);
+    }
+    if (els.burger) {
+      els.burger.setAttribute('aria-label', t(els.mobileMenu && !els.mobileMenu.hidden ? 'menuClose' : 'menuOpen'));
+    }
+  }
+
+  function setLanguage(lang) {
+    if (!LANGS.includes(lang)) return;
+    const changed = lang !== currentLang;
+    currentLang = lang;
+    state.advisor.lang = lang;
+    advisorStoreLang(lang);
+    applyLanguageAttributes();
+    if (changed) refreshLanguage();
+    else syncLangButtons();
   }
 
   /* ======================================================================
@@ -2639,7 +3049,7 @@
 
     // Keep filter state valid for the new dataset.
     if (!CATEGORY_BY_ID[state.category]) state.category = 'overall';
-    if (!MEDIA_CONFIG[state.mediaMode]) state.mediaMode = 'image';
+    if (state.mediaMode !== 'image' && state.mediaMode !== 'video') state.mediaMode = 'image';
     if (!['all', 'open', 'proprietary'].includes(state.modelFilter)) state.modelFilter = 'all';
     if (!['all', 'llm', 'media', 'open'].includes(state.dirFilter)) state.dirFilter = 'all';
 
@@ -2665,10 +3075,10 @@
     renderMain();
     renderMedia();
     if (els.advisorBody) renderAdvisor();
-    els.insights.setAttribute('aria-label', `Best picks for ${state.category === 'overall' ? 'all domains' : CATEGORY_BY_ID[state.category].label}`);
+    els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
 
     const releaseLabel = formatRelease(meta.livebenchRelease);
-    showToast(`Live update applied · ${meta.counts.rankedLlms} LLMs ranked · LiveBench ${releaseLabel}`, 5600);
+    showToast(t('toastLive', { n: meta.counts.rankedLlms, release: releaseLabel }), 5600);
     return true;
   }
 
@@ -2733,6 +3143,13 @@
      ====================================================================== */
 
   function bindEvents() {
+    // Language switches (header, mobile menu, advisor): one language for the whole page.
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest ? event.target.closest('[data-lang-group] [data-lang]') : null;
+      if (!btn) return;
+      setLanguage(btn.dataset.lang);
+    });
+
     // Category chips (delegated; the media link is a plain anchor).
     els.chips.addEventListener('click', (event) => {
       const btn = event.target.closest('[data-cat]');
@@ -2867,7 +3284,7 @@
       const open = els.mobileMenu.hidden;
       els.mobileMenu.hidden = !open;
       els.burger.setAttribute('aria-expanded', String(open));
-      els.burger.setAttribute('aria-label', open ? 'Close section menu' : 'Open section menu');
+      els.burger.setAttribute('aria-label', t(open ? 'menuClose' : 'menuOpen'));
     });
 
     els.mobileMenu.addEventListener('click', (event) => {
@@ -2899,7 +3316,7 @@
     if (!els.mobileMenu.hidden) {
       els.mobileMenu.hidden = true;
       els.burger.setAttribute('aria-expanded', 'false');
-      els.burger.setAttribute('aria-label', 'Open section menu');
+      els.burger.setAttribute('aria-label', t('menuOpen'));
     }
   }
 
@@ -2997,16 +3414,11 @@
 
     els.burger = $('nav-burger');
     els.mobileMenu = $('mobile-menu');
+    els.heroSub = $('hero-sub');
+    els.modelsTitle = $('models-title');
 
-    // Static renders
-    renderControlCounts();
-    renderHeaderMeta();
-    renderLegend();
-    renderCategoryChips();
-    renderWeights();
-    renderStaticSources();
-    renderDirectory();
-    syncDirControls();
+    // Language: stored preference or browser language, applied before the first paint.
+    initLanguage();
 
     // Scatter contexts and wiring
     scatterCtx.main = {
@@ -3023,7 +3435,7 @@
       wrap: els.mediaChartWrap,
       tip: els.mediaTip,
       pointsById: new Map(),
-      cfg: MEDIA_CONFIG.image,
+      cfg: mediaConfig('image'),
       tipHtml: mediaTipHtml,
       onToggle: (id) => toggleMediaSelection(id, true),
       hideTip: null,
@@ -3034,11 +3446,10 @@
     bindEvents();
     setupNavHighlight();
 
-    // First paints
-    renderMain();
-    renderMedia();
+    // First paints (everything is rendered through the language layer).
+    renderControlCounts();
     initAdvisor();
-    els.insights.setAttribute('aria-label', 'Best picks for all domains');
+    refreshLanguage();
 
     // Live sync: when hosted online, poll version.json and hot-swap data.json.
     startLiveUpdates();

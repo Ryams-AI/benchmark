@@ -5,7 +5,9 @@ Une **page web unique, statique et sans backend** qui compare 29 modèles IA de 
 - **la qualité** : scores LiveBench 2.0 (0–100) sur 7 suites, avec un score global pondéré ;
 - **le coût réel** : coût API estimé par tâche réussie (et non le prix au token) ;
 - **la génération média** : Elo des Arènes Artificial Analysis pour 4 modèles d'image et 2 modèles vidéo ;
-- **un conseiller de projet** : le visiteur décrit son projet (en français ou en anglais), répond à deux questions, et obtient le modèle le plus adapté à son besoin et à son budget.
+- **un conseiller de projet** : le visiteur décrit son projet (en français, en anglais ou en arabe), répond à deux questions, et obtient le modèle le plus adapté à son besoin et à son budget.
+
+La page est disponible en **français, anglais et arabe** (avec mise en page de droite à gauche pour l'arabe) : un sélecteur `FR / EN / AR` dans l'en-tête, dans le menu mobile et dans le conseiller change toute l'interface. Le choix est mémorisé dans le navigateur (`localStorage`) et, dans le conseiller, la langue du texte saisi est détectée automatiquement.
 
 Les amis consultent et manipulent la page (filtres, graphique, kill zone, classements, fiches modèles, conseiller) sans compte ni installation. Une fois hébergée, la page **se met à jour toute seule** dès que les scores LiveBench ou les Elo des Arènes changent : le workflow planifié reconstruit les données, redéploie, et les pages déjà ouvertes remplacent leurs données **sans rechargement**.
 
@@ -36,7 +38,7 @@ python -m http.server 8080
 | Section | Contenu |
 |---|---|
 | **Insights** | Graphique `Qualité vs coût` (échelle log), frontière de valeur, *kill zone* au clic, classement des coûts, 4 cartes « meilleurs choix ». |
-| **Advisor** | Le visiteur décrit son projet, précise sa priorité (rapport qualité/prix, qualité, coût, open weights) et son volume mensuel ; la page recommande le modèle adapté, une alternative, un modèle complémentaire et un budget API estimé. FR / EN. |
+| **Advisor** | Le visiteur décrit son projet, précise sa priorité (rapport qualité/prix, qualité, coût, open weights) et son volume mensuel ; la page recommande le modèle adapté, une alternative, un modèle complémentaire et un budget API estimé. FR / EN / AR. |
 | **Media** | Onglets Image / Vidéo : Elo vs coût, frontière, classement, modèle dominant. |
 | **Models** | Les 29 modèles par labo (5 maximum par labo), recherche, filtres, fiche détaillée au clic. |
 | **Methodology** | Poids des 7 suites, formule du coût par tâche réussie, sources, dates et licence. |
@@ -48,13 +50,14 @@ python -m http.server 8080
 - Le sélecteur « Highlight a model… » centre le choix sur un modèle.
 - Les pastilles de la légende affichent/masquent un labo ; le filtre `All / Open weights / Proprietary` filtre les LLM.
 - Dans **Models**, cliquer une puce ouvre la fiche du modèle : prix, contexte, licence, 8 lignes LiveBench, lien source et bouton « Show on chart ».
+- Le sélecteur de langue **FR / EN / AR** traduit toute la page (y compris les fiches modèles, les graphiques et le conseiller). En arabe, l'interface passe en RTL (`dir="rtl"`), les graphiques et les nombres restent lisibles de gauche à droite. La langue est détectée depuis le navigateur au premier chargement, puis mémorisée via `localStorage` (`benchmark-lang`).
 - Utilisable au clavier (points focusables, `Entrée`/`Espace` pour sélectionner, `Échap` pour fermer une fiche).
 
 ### Advisor — « Quel modèle pour mon projet ? »
 
 Le conseiller est **100 % côté navigateur** : aucune donnée n'est envoyée à un serveur, aucun appel à une API d'IA n'est nécessaire.
 
-1. Le visiteur écrit son projet en une phrase (français ou anglais), ou clique sur un exemple. Les mots-clés sont analysés localement pour détecter le besoin principal : vidéo, image, code, automatisation/agents, données, recherche, présentation, navigateur, raisonnement ou rédaction. Si plusieurs pistes se croisent (ex. « site e-commerce avec des vidéos »), la page demande le livrable principal.
+1. Le visiteur écrit son projet en une phrase (français, anglais ou arabe), ou clique sur un exemple. Les mots-clés (dans les trois langues) sont analysés localement pour détecter le besoin principal : vidéo, image, code, automatisation/agents, données, recherche, présentation, navigateur, raisonnement ou rédaction. Si plusieurs pistes se croisent (ex. « site e-commerce avec des vidéos »), la page demande le livrable principal. Si le texte saisi est dans une autre langue que l'interface, la page bascule automatiquement dans cette langue.
 2. Deux questions affinent la réponse : la **priorité** (meilleur rapport qualité/prix, qualité maximale, coût le plus bas, open weights uniquement) et le **volume mensuel** (tâches, images ou minutes de vidéo).
 3. La recommandation est calculée à partir des mêmes données que les graphiques :
    - pour les LLM, score LiveBench pondéré selon le profil du projet (les suites proches du besoin sont renforcées) et coût par tâche réussie ; sélection sur la **frontière de valeur** (point d'équilibre, meilleur score, coût le plus bas ou meilleur open weights) ;
@@ -156,8 +159,9 @@ Aucun score n'est inventé : un modèle sans résultat publié est marqué `PEND
 
 ```text
 index.html                    page unique (structure sémantique + <dialog> pour les fiches)
-styles.css                    design responsive (desktop, tablette, mobile)
-app.js                        filtres, graphiques SVG, frontière, kill zone, annuaire, fiches, live sync
+styles.css                    design responsive (desktop, tablette, mobile) + styles RTL arabe
+i18n.js                       traductions FR / EN / AR (interface, catégories, rôles et notes des modèles)
+app.js                        filtres, graphiques SVG, frontière, kill zone, annuaire, fiches, conseiller, langues, live sync
 data.js                       données générées, chargées au premier rendu (window.BENCHMARK_DATA)
 data.json                     même contenu, lu par la page lors d'une mise à jour live
 version.json                  petit fichier de contrôle : dataHash, date, release, compteurs
@@ -244,7 +248,7 @@ Cloudflare Pages donne un lien plus court et ne limite pas le cron à 15 min, ma
 
 ## Confidentialité et limites
 
-- Aucun compte, aucun cookie, aucun tracker, aucun backend : tout le calcul et les interactions se font dans le navigateur.
+- Aucun compte, aucun cookie, aucun tracker, aucun backend : tout le calcul et les interactions se font dans le navigateur. La langue choisie est stockée uniquement dans le `localStorage` du visiteur.
 - Les seules requêtes automatiques sont `version.json` (toutes les 30 s) et, si le hash change, `data.json` — sur le même domaine que la page. Les liens externes ne s'ouvrent que sur clic.
 - 7 LLM ne sont pas encore classés faute de résultats LiveBench 2.0 publiés.
 - Les prix listes des LLM sont mis à jour manuellement dans `scripts/catalog.py` ; les scores LiveBench et les données média sont rafraîchis automatiquement.

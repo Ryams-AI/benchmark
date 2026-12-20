@@ -3571,3 +3571,186 @@ a.source-row:hover .left {
     gap: 2px;
   }
 }
+
+/* ==========================================================================
+   Language switch & RTL (Arabic)
+   ========================================================================== */
+
+.lang-switch,
+.mobile-lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e9ece6;
+  flex-shrink: 0;
+}
+
+.lang-switch button,
+.mobile-lang button {
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: #667085;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lang-switch button:hover,
+.mobile-lang button:hover {
+  color: var(--ink);
+}
+
+.lang-switch button.is-active,
+.mobile-lang button.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+.mobile-lang {
+  align-self: flex-start;
+  margin: 6px 10px 0;
+}
+
+.mobile-lang button {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 1120px) {
+  .nav-right .nav-dot,
+  .nav-right #nav-updated {
+    display: none;
+  }
+
+  .lang-switch button {
+    padding: 4px 6px;
+  }
+}
+
+/* Arabic typography */
+
+html[lang="ar"] {
+  --font: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+}
+
+html[lang="ar"] h1 {
+  line-height: 1.28;
+}
+
+html[lang="ar"] .section-title,
+html[lang="ar"] .card-title,
+html[lang="ar"] .sub-title,
+html[lang="ar"] .modal-title,
+html[lang="ar"] .advisor-result-title h3,
+html[lang="ar"] .advisor-step-head h3 {
+  line-height: 1.4;
+}
+
+html[lang="ar"] .sub,
+html[lang="ar"] .section-sub,
+html[lang="ar"] .card-sub,
+html[lang="ar"] .method-desc,
+html[lang="ar"] .method-note,
+html[lang="ar"] .advisor-why,
+html[lang="ar"] .advisor-step-head p,
+html[lang="ar"] .advisor-disclaimer,
+html[lang="ar"] .modal-role,
+html[lang="ar"] .modal-note {
+  line-height: 1.7;
+}
+
+html[dir="rtl"] * {
+  letter-spacing: normal !important;
+}
+
+/* Charts, axes and numeric plots stay left-to-right for readability. */
+html[dir="rtl"] .scatter-host,
+html[dir="rtl"] .scatter-svg,
+html[dir="rtl"] .chart-wrap {
+  direction: ltr;
+}
+
+html[dir="rtl"] .chart-tip,
+html[dir="rtl"] .chart-empty {
+  direction: rtl;
+}
+
+/* Directional overrides */
+
+html[dir="rtl"] .skip-link {
+  left: auto;
+  right: 12px;
+}
+
+html[dir="rtl"] .select-chev {
+  right: auto;
+  left: 11px;
+}
+
+html[dir="rtl"] .model-select {
+  padding: 0 11px 0 32px;
+}
+
+html[dir="rtl"] .row {
+  text-align: right;
+}
+
+html[dir="rtl"] .row .price,
+html[dir="rtl"] .w-val,
+html[dir="rtl"] .detail-row .d-score,
+html[dir="rtl"] .detail-row .d-cost {
+  text-align: left;
+}
+
+html[dir="rtl"] .insight,
+html[dir="rtl"] .mchip,
+html[dir="rtl"] .advisor-example,
+html[dir="rtl"] .advisor-opt,
+html[dir="rtl"] .advisor-priority,
+html[dir="rtl"] .advisor-alt {
+  text-align: right;
+}
+
+html[dir="rtl"] .footer-sources {
+  text-align: left;
+}
+
+html[dir="rtl"] .legend {
+  margin-left: 0;
+  margin-right: 4px;
+}
+
+html[dir="rtl"] .live,
+html[dir="rtl"] .tip-chip,
+html[dir="rtl"] .advisor-examples-label {
+  margin-left: 0;
+  margin-right: 2px;
+}
+
+html[dir="rtl"] .advisor-nav-right {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+html[dir="rtl"] .update-box .live {
+  margin-right: 0;
+}
+
+@media (max-width: 760px) {
+  html[dir="rtl"] .legend {
+    margin-right: 0;
+  }
+
+  html[dir="rtl"] .lab-count {
+    margin-left: 0;
+    margin-right: 8px;
+  }
+
+  html[dir="rtl"] .footer-sources {
+    text-align: right;
+  }
+}
