@@ -32,6 +32,7 @@
 
         <nav class="nav-links" aria-label="On this page">
           <a href="#insights" data-nav="insights" class="is-active">Insights</a>
+          <a href="#advisor" data-nav="advisor">Advisor</a>
           <a href="#media" data-nav="media">Media</a>
           <a href="#models" data-nav="models">Models</a>
           <a href="#methodology" data-nav="methodology">Methodology</a>
@@ -50,6 +51,7 @@
       </div>
       <div class="mobile-menu" id="mobile-menu" hidden>
         <a href="#insights">Insights</a>
+        <a href="#advisor">Model advisor</a>
         <a href="#media">Media generation</a>
         <a href="#models">Models</a>
         <a href="#methodology">Methodology</a>
@@ -131,6 +133,28 @@
 
         <div class="insights" id="insights-grid" aria-live="polite"></div>
         <p class="pending-note" id="pending-note"></p>
+      </section>
+
+      <!-- ============================================================= ADVISOR -->
+      <section id="advisor" class="section wrap advisor-section" aria-labelledby="advisor-title">
+        <div class="section-head">
+          <div class="section-copy">
+            <div class="section-kicker" id="advisor-kicker">Project advisor · the right model for your use case</div>
+            <h2 class="section-title" id="advisor-title">Which AI model fits your project?</h2>
+            <p class="section-sub" id="advisor-sub">Describe your project in one sentence. Answer two quick questions. Get the model that gives you the best quality for the price — using the same live data as the charts above.</p>
+          </div>
+          <div class="advisor-lang" id="advisor-lang" role="group" aria-label="Advisor language">
+            <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+            <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          </div>
+        </div>
+        <div class="card advisor-card" id="advisor-card">
+          <div class="advisor-progress" id="advisor-progress" aria-hidden="true">
+            <span data-step="1" class="is-active"></span><span data-step="2"></span><span data-step="3"></span>
+          </div>
+          <div class="advisor-body" id="advisor-body" aria-live="polite"></div>
+        </div>
+        <p class="advisor-footnote" id="advisor-footnote"></p>
       </section>
 
       <!-- =============================================================== MEDIA -->

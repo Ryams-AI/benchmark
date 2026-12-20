@@ -52,6 +52,16 @@
     dirFilter: 'all', // all | llm | media | open
     lastFocus: null,
     checkingLive: false,
+    advisor: {
+      lang: null,
+      step: 'describe', // describe | refine | result
+      text: '',
+      analysis: null,
+      confirmedNeed: null,
+      priority: null, // value | quality | budget | open
+      volume: 'unknown', // '0' | '1' | '2' | 'unknown'
+      error: null,
+    },
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1530,6 +1540,1046 @@
   }
 
   /* ======================================================================
+     Project advisor — "which model fits my project?"
+     ====================================================================== */
+
+  const ADVISOR_NEEDS = {
+    video: {
+      track: 'media',
+      labels: { fr: 'Création vidéo', en: 'Video creation' },
+      terms: [
+        'video', 'videos', 'film', 'films', 'clip', 'clips', 'reel', 'reels', 'short', 'shorts',
+        'montage', 'tournage', 'motion', 'animation', 'animations', 'storyboard', 'tiktok', 'youtube',
+        'spot', 'spot publicitaire', 'spots', 'voix off', 'voiceover', 'sous-titres', 'subtitles',
+        'video marketing', 'video publicitaire', 'videos publicitaires', 'publicite video',
+        'generation video', 'generative video', 'ai video', 'ia video',
+      ],
+    },
+    image: {
+      track: 'media',
+      labels: { fr: 'Création d’images', en: 'Image creation' },
+      terms: [
+        'image', 'images', 'photo', 'photos', 'photographie', 'logo', 'logos', 'visuel', 'visuels',
+        'packshot', 'packshots', 'illustration', 'illustrations', 'banniere', 'bannieres', 'miniature',
+        'miniatures', 'thumbnail', 'thumbnails', 'affiche', 'affiches', 'poster', 'posters',
+        'graphisme', 'graphismes', 'graphics', 'artwork', 'concept art', 'mockup', 'mockups', 'retouche',
+        'image editing', 'image generation', 'generation d images', 'visuel produit', 'visuels produits',
+      ],
+    },
+    coding: {
+      track: 'llm',
+      suiteWeights: { coding: 3, long_agentic: 1, reasoning: 0.5 },
+      labels: { fr: 'Développement / code', en: 'Software & coding' },
+      terms: [
+        'code', 'coder', 'coding', 'developer', 'developpeur', 'developpeuse', 'dev', 'app', 'apps',
+        'application', 'applications', 'site', 'sites', 'site web', 'site internet', 'website', 'websites',
+        'web app', 'saas', 'api', 'logiciel', 'logiciels', 'software', 'frontend', 'backend', 'fullstack',
+        'full-stack', 'react', 'next.js', 'nextjs', 'vue', 'python', 'javascript', 'typescript', 'html',
+        'css', 'bug', 'bugs', 'feature', 'features', 'plugin', 'landing page', 'page de vente', 'refonte',
+        'mvp', 'prototype', 'algorithme', 'script', 'scripts',
+      ],
+    },
+    agentic: {
+      track: 'llm',
+      suiteWeights: { long_agentic: 3, browser: 1.5, coding: 1.5 },
+      labels: { fr: 'Automatisation & agents', en: 'Automation & agents' },
+      terms: [
+        'automatisation', 'automatiser', 'automatise', 'automation', 'automate', 'workflow', 'workflows',
+        'agent', 'agents', 'agentic', 'tache repetitive', 'taches repetitives', 'repetitive', 'integration',
+        'integrations', 'n8n', 'zapier', 'make.com', 'pipeline', 'pipelines', 'process', 'processus',
+        'multi-etapes', 'multi-step', 'long running', 'long-horizon', 'orchestration', 'rpa',
+      ],
+    },
+    data: {
+      track: 'llm',
+      suiteWeights: { data_analysis: 3, research: 1, reasoning: 0.5 },
+      labels: { fr: 'Analyse de données', en: 'Data analysis' },
+      terms: [
+        'donnee', 'donnees', 'data', 'dataset', 'datasets', 'excel', 'tableur', 'tableurs', 'spreadsheet',
+        'spreadsheets', 'csv', 'tableau', 'tableaux', 'tableau de bord', 'tableaux de bord', 'dashboard',
+        'dashboards', 'kpi', 'kpis', 'analyse', 'analyser', 'analysis', 'analytics', 'reporting', 'sql',
+        'bi', 'business intelligence', 'financier', 'financiere', 'finance', 'comptabilite', 'comptable',
+        'prevision', 'previsions', 'forecast',
+      ],
+    },
+    research: {
+      track: 'llm',
+      suiteWeights: { research: 3, reasoning: 1.5, long_agentic: 1, data_analysis: 0.5 },
+      labels: { fr: 'Recherche & rapports', en: 'Research & reports' },
+      terms: [
+        'recherche', 'recherches', 'research', 'etude', 'etudes', 'veille', 'benchmark', 'benchmarks',
+        'analyse de marche', 'market research', 'rapport', 'rapports', 'report', 'reports', 'synthese',
+        'syntheses', 'memoire', 'these', 'academique', 'academic', 'litterature', 'documentation',
+        'state of the art', 'competitive analysis', 'analyse concurrentielle',
+      ],
+    },
+    design: {
+      track: 'llm',
+      suiteWeights: { design: 3, research: 1 },
+      labels: { fr: 'Présentations & documents', en: 'Slides & documents' },
+      terms: [
+        'presentation', 'presentations', 'slides', 'slide', 'powerpoint', 'deck', 'decks', 'pitch deck',
+        'pitch', 'pdf', 'document', 'documents', 'mise en page', 'layout', 'brochure', 'brochures',
+        'flyer', 'flyers', 'charte graphique', 'branding', 'template', 'templates', 'rapport annuel',
+      ],
+    },
+    browser: {
+      track: 'llm',
+      suiteWeights: { browser: 3, long_agentic: 1.5, coding: 1 },
+      labels: { fr: 'Automatisation navigateur', en: 'Browser automation' },
+      terms: [
+        'scraping', 'scraper', 'web scraping', 'navigateur', 'browser', 'test ui', 'tests ui', 'e2e',
+        'playwright', 'selenium', 'puppeteer', 'remplir des formulaires', 'form filling', 'web automation',
+        'computer use', 'navigation web',
+      ],
+    },
+    reasoning: {
+      track: 'llm',
+      suiteWeights: { reasoning: 3, research: 1, long_agentic: 0.5 },
+      labels: { fr: 'Raisonnement & stratégie', en: 'Reasoning & strategy' },
+      terms: [
+        'raisonnement', 'reasoning', 'logique', 'logic', 'strategie', 'strategy', 'math', 'maths',
+        'mathematiques', 'probleme complexe', 'problemes complexes', 'problem solving', 'plan', 'audit',
+        'conseil', 'consulting', 'decision', 'decisions', 'analyse critique', 'critical thinking',
+        'physique', 'physics', 'science', 'sciences',
+      ],
+    },
+    text: {
+      track: 'llm',
+      suiteWeights: { research: 2, reasoning: 1, design: 0.5 },
+      labels: { fr: 'Rédaction & marketing', en: 'Writing & marketing' },
+      terms: [
+        'redaction', 'rediger', 'copywriting', 'copywriter', 'contenu', 'contenus', 'content', 'article',
+        'articles', 'blog', 'blogs', 'newsletter', 'newsletters', 'email', 'emails', 'e-mail', 'e-mails',
+        'post', 'posts', 'reseaux sociaux', 'social media', 'seo', 'traduction', 'traduire', 'translation',
+        'storytelling', 'description produit', 'descriptions produit', 'description de produit',
+        'fiche produit', 'fiches produit', 'annonce', 'annonces', 'publicite', 'publicites',
+        'publicitaire', 'publicitaires', 'ad copy', 'ads', 'copy',
+      ],
+    },
+  };
+
+  const ADVISOR_NEED_ORDER = ['video', 'image', 'coding', 'agentic', 'data', 'research', 'design', 'browser', 'reasoning', 'text'];
+  const ADVISOR_PRIORITIES = ['value', 'quality', 'budget', 'open'];
+  const ADVISOR_VOLUME_COUNTS = { llm: [10, 100, 1000], image: [20, 100, 1000], video: [2, 10, 60] };
+  const ADVISOR_ECOMMERCE_TERMS = [
+    'e-commerce', 'ecommerce', 'e commerce', 'boutique', 'boutiques', 'boutique en ligne', 'shopify',
+    'woocommerce', 'amazon', 'dropshipping', 'marketplace', 'site marchand', 'magasin en ligne',
+    'online store', 'online shop', 'e-shop', 'eshop', 'retail', 'packshot', 'packshots', 'fiche produit',
+    'fiches produit', 'vente en ligne', 'commerce en ligne', 'vendre en ligne',
+  ];
+
+  const ADVISOR_TEXT = {
+    fr: {
+      kicker: 'Conseiller de projet · le bon modèle pour votre usage',
+      title: 'Quel modèle IA correspond à votre projet ?',
+      sub: 'Décrivez votre projet en une phrase. Répondez à deux questions. Obtenez le modèle qui vous apporte le meilleur rapport qualité/prix — à partir des mêmes données que les graphiques ci-dessus.',
+      footnote: 'Aucune donnée n’est envoyée : la recommandation est calculée dans votre navigateur à partir des données de la page.',
+      step1Title: 'Décrivez votre projet',
+      step1Help: 'Une phrase suffit. Vous pouvez écrire en français ou en anglais.',
+      inputLabel: 'Votre projet',
+      placeholder: "Ex. : mon projet est la création de vidéos professionnelles pour l'e-commerce…",
+      examplesLabel: 'Exemples rapides :',
+      examples: [
+        "Mon projet est la création de vidéos professionnelles pour l'e-commerce.",
+        'Je veux développer une application web SaaS avec une API et un tableau de bord.',
+        'Je dois automatiser des workflows et remplir des formulaires sur des sites web.',
+        'Je dois analyser des fichiers Excel et produire un rapport financier.',
+        'Je cherche à créer des visuels et des images produits pour ma boutique en ligne.',
+      ],
+      find: 'Trouver mon modèle',
+      errorEmpty: 'Décrivez votre projet en quelques mots pour continuer.',
+      step2Title: 'Affinons votre recommandation',
+      understood: 'J’ai compris :',
+      needUnknown: 'Votre projet (à préciser)',
+      chooseNeed: 'Quel est le livrable principal ?',
+      chooseNeedHint: 'Plusieurs pistes sont possibles — choisissez celle qui compte le plus.',
+      priorityTitle: 'Qu’est-ce qui compte le plus pour vous ?',
+      priorityHint: 'Un seul choix.',
+      priorities: {
+        value: { title: 'Meilleur rapport qualité/prix', sub: 'Le meilleur équilibre pour la plupart des projets.' },
+        quality: { title: 'Qualité maximale', sub: 'Le meilleur résultat, quel que soit le coût.' },
+        budget: { title: 'Coût le plus bas', sub: 'Le moins cher qui reste sur la frontière qualité/prix.' },
+        open: { title: 'Open weights uniquement', sub: 'Modèles téléchargeables et hébergeables.' },
+      },
+      volume: {
+        llm: {
+          title: 'Combien de tâches prévoyez-vous par mois ?',
+          hint: 'Une tâche = une demande réussie. Estimation indicative.',
+          options: ['≈ 10 tâches / mois', '≈ 100 tâches / mois', '≈ 1 000 tâches / mois', 'Je ne sais pas'],
+          unit: 'tâches réussies',
+        },
+        image: {
+          title: 'Combien d’images prévoyez-vous de générer par mois ?',
+          hint: 'Estimation basée sur le prix liste par image.',
+          options: ['≈ 20 images / mois', '≈ 100 images / mois', '≈ 1 000 images / mois', 'Je ne sais pas'],
+          unit: 'images',
+        },
+        video: {
+          title: 'Combien de minutes de vidéo prévoyez-vous de générer par mois ?',
+          hint: 'Estimation basée sur le prix liste par minute.',
+          options: ['≈ 2 min / mois', '≈ 10 min / mois', '≈ 60 min / mois', 'Je ne sais pas'],
+          unit: 'minutes de vidéo',
+        },
+      },
+      back: '← Modifier mon projet',
+      recommend: 'Voir ma recommandation',
+      resultEyebrow: 'Votre recommandation',
+      stats: { quality: 'Qualité', price: 'Prix liste', monthly: 'Budget estimé' },
+      monthlyUnknown: 'Volume non précisé',
+      altLabels: { value: 'Meilleur rapport qualité/prix', quality: 'Qualité maximale', budget: 'Coût le plus bas', open: 'Open weights uniquement' },
+      proprietaryOk: 'Modèle propriétaire (si acceptable)',
+      addonText: 'En complément :',
+      forNeed: { text: 'pour les scripts, descriptions produits et annonces', video: 'pour la création vidéo', image: 'pour la création d’images' },
+      btnShowChart: 'Voir sur la page ↑',
+      btnProfile: 'Voir la fiche complète',
+      btnEdit: 'Modifier mes réponses',
+      btnRestart: 'Recommencer',
+      fallbackOpen: 'Aucun modèle open weights n’est disponible dans notre sélection pour ce besoin ; voici le meilleur choix disponible à la place.',
+      summaryContexts: { ecommerce: 'E-commerce' },
+      disclaimer: 'Recommandation calculée à partir des scores LiveBench 2.0, des Elo des Arènes Artificial Analysis et des prix listes. Le budget mensuel est une estimation API, pas une facture.',
+    },
+    en: {
+      kicker: 'Project advisor · the right model for your use case',
+      title: 'Which AI model fits your project?',
+      sub: 'Describe your project in one sentence. Answer two quick questions. Get the model that gives you the best quality for the price — using the same live data as the charts above.',
+      footnote: 'No data leaves your browser: the recommendation is computed locally from the page’s dataset.',
+      step1Title: 'Describe your project',
+      step1Help: 'One sentence is enough. You can write in English or French.',
+      inputLabel: 'Your project',
+      placeholder: 'E.g. I need professional videos for my e-commerce store…',
+      examplesLabel: 'Quick examples:',
+      examples: [
+        'My project is creating professional videos for my e-commerce store.',
+        'I want to build a SaaS web app with an API and a dashboard.',
+        'I need to automate workflows and fill forms on websites.',
+        'I need to analyze spreadsheets and produce a financial report.',
+        'I want to create product images and visuals for my online shop.',
+      ],
+      find: 'Find my model',
+      errorEmpty: 'Describe your project in a few words to continue.',
+      step2Title: 'Let’s refine your recommendation',
+      understood: 'Got it:',
+      needUnknown: 'Your project (to refine)',
+      chooseNeed: 'What is the main deliverable?',
+      chooseNeedHint: 'A few directions are possible — pick the one that matters most.',
+      priorityTitle: 'What matters most to you?',
+      priorityHint: 'Pick one.',
+      priorities: {
+        value: { title: 'Best value', sub: 'The best balance for most projects.' },
+        quality: { title: 'Top quality', sub: 'The best result, whatever the cost.' },
+        budget: { title: 'Lowest cost', sub: 'The cheapest option that stays on the value frontier.' },
+        open: { title: 'Open weights only', sub: 'Models you can download and self-host.' },
+      },
+      volume: {
+        llm: {
+          title: 'How many tasks do you expect per month?',
+          hint: 'One task = one successful request. Rough estimate.',
+          options: ['≈ 10 tasks / month', '≈ 100 tasks / month', '≈ 1,000 tasks / month', 'Not sure'],
+          unit: 'successful tasks',
+        },
+        image: {
+          title: 'How many images do you plan to generate per month?',
+          hint: 'Estimate based on the list price per image.',
+          options: ['≈ 20 images / month', '≈ 100 images / month', '≈ 1,000 images / month', 'Not sure'],
+          unit: 'images',
+        },
+        video: {
+          title: 'How many minutes of video do you plan to generate per month?',
+          hint: 'Estimate based on the list price per minute.',
+          options: ['≈ 2 min / month', '≈ 10 min / month', '≈ 60 min / month', 'Not sure'],
+          unit: 'minutes of video',
+        },
+      },
+      back: '← Edit my project',
+      recommend: 'See my recommendation',
+      resultEyebrow: 'Your recommendation',
+      stats: { quality: 'Quality', price: 'List price', monthly: 'Estimated budget' },
+      monthlyUnknown: 'Volume not specified',
+      altLabels: { value: 'Best value', quality: 'Top quality', budget: 'Lowest cost', open: 'Open weights only' },
+      proprietaryOk: 'Proprietary model (if acceptable)',
+      addonText: 'Also useful:',
+      forNeed: { text: 'for scripts, product descriptions & ads', video: 'for video creation', image: 'for image creation' },
+      btnShowChart: 'See it on the page ↑',
+      btnProfile: 'View full profile',
+      btnEdit: 'Edit my answers',
+      btnRestart: 'Start over',
+      fallbackOpen: 'No open-weight model is available in our selection for this need; here is the best available option instead.',
+      summaryContexts: { ecommerce: 'E-commerce' },
+      disclaimer: 'Recommendation computed from LiveBench 2.0 scores, Artificial Analysis Arena Elo and list prices. Monthly budget is an API estimate, not an invoice.',
+    },
+  };
+
+  function advisorT(lang) {
+    return ADVISOR_TEXT[lang] || ADVISOR_TEXT.en;
+  }
+
+  function advisorNeedLabel(need, lang) {
+    const def = ADVISOR_NEEDS[need];
+    return def ? def.labels[lang] || def.labels.en : need;
+  }
+
+  function advisorTokenize(norm) {
+    return new Set(
+      norm
+        .split(/[^a-z0-9+.#-]+/)
+        .map((t) => t.replace(/^[.#+-]+|[.#+-]+$/g, ''))
+        .filter(Boolean)
+    );
+  }
+
+  function advisorHasTerm(norm, tokens, term) {
+    const t = normalizeSearch(term);
+    if (!t) return false;
+    if (t.includes(' ')) {
+      const flat = Array.from(tokens).join(' ');
+      return (' ' + flat + ' ').includes(' ' + t + ' ');
+    }
+    return tokens.has(t);
+  }
+
+  function advisorDetectLanguage(text) {
+    const raw = String(text || '').toLowerCase();
+    if (/[àâçéèêëîïôûùüÿœ]/.test(raw)) return 'fr';
+    const norm = normalizeSearch(raw);
+    const tokens = advisorTokenize(norm);
+    const frWords = ['mon', 'ma', 'mes', 'je', 'pour', 'avec', 'des', 'une', 'un', 'le', 'la', 'les', 'projet', 'est', 'creer', 'creation', 'quel', 'quelle', 'meilleur', 'meilleure', 'modele', 'modeles', 'besoin', 'veux', 'souhaite', 'aimerais', 'professionnel', 'professionnelle', 'professionnelles', 'logiciel', 'donnees', 'analyse', 'rapport', 'presentation', 'rediger', 'generer', 'generation', 'sur', 'dans', 'qui', 'que', 'quoi', 'comment', 'pourquoi', 'notre', 'nos', 'vos', 'votre', 'developper', 'developpement', 'entreprise', 'boutique', 'vendre', 'produits', 'produit', 'dois', 'cherche', 'fichiers', 'créer'];
+    const enWords = ['my', 'i', 'we', 'need', 'want', 'project', 'build', 'create', 'make', 'for', 'with', 'the', 'an', 'best', 'model', 'models', 'website', 'app', 'data', 'research', 'report', 'presentation', 'content', 'write', 'generate', 'generation', 'professional', 'ecommerce', 'store', 'shop', 'using', 'which', 'what', 'should', 'would', 'like', 'help', 'me', 'our', 'your', 'analyze', 'spreadsheets', 'produce', 'financial', 'automate', 'workflows', 'forms', 'videos', 'images', 'visuals'];
+    let fr = 0;
+    let en = 0;
+    frWords.forEach((w) => { if (tokens.has(normalizeSearch(w))) fr += 1; });
+    enWords.forEach((w) => { if (tokens.has(w)) en += 1; });
+    if (fr > en && fr > 0) return 'fr';
+    if (en > fr && en > 0) return 'en';
+    return null;
+  }
+
+  function analyzeAdvisorProject(text) {
+    const norm = normalizeSearch(text);
+    const tokens = advisorTokenize(norm);
+    const scores = {};
+    for (const [need, def] of Object.entries(ADVISOR_NEEDS)) {
+      let hits = 0;
+      for (const term of def.terms) {
+        if (advisorHasTerm(norm, tokens, term)) hits += 1;
+      }
+      if (hits > 0) scores[need] = hits;
+    }
+    const ecommerce = ADVISOR_ECOMMERCE_TERMS.some((term) => advisorHasTerm(norm, tokens, term));
+    const ranked = Object.keys(scores).sort(
+      (a, b) => scores[b] - scores[a] || ADVISOR_NEED_ORDER.indexOf(a) - ADVISOR_NEED_ORDER.indexOf(b)
+    );
+    const primary = ranked[0] || null;
+    let ambiguous = !primary;
+    if (primary && ranked.length > 1) {
+      const second = ranked[1];
+      const topScore = scores[primary];
+      const crossTrack = ADVISOR_NEEDS[primary].track !== ADVISOR_NEEDS[second].track;
+      const near = scores[second] >= Math.max(1, topScore - 1);
+      if (near && (crossTrack || scores[second] >= topScore)) ambiguous = true;
+    }
+    return {
+      text: String(text || ''),
+      scores,
+      ranked,
+      primary,
+      ambiguous,
+      contexts: { ecommerce },
+    };
+  }
+
+  function advisorEffectivePrimary() {
+    const adv = state.advisor;
+    if (!adv.analysis) return null;
+    if (adv.confirmedNeed) return adv.confirmedNeed;
+    return adv.analysis.ambiguous ? null : adv.analysis.primary;
+  }
+
+  function advisorVolumeKind(need) {
+    const def = ADVISOR_NEEDS[need];
+    if (!def) return 'llm';
+    if (def.track === 'media') return need === 'video' ? 'video' : 'image';
+    return 'llm';
+  }
+
+  function advisorAddWeights(weights, need, mult) {
+    const def = ADVISOR_NEEDS[need];
+    if (!def || !def.suiteWeights) return;
+    for (const [cid, w] of Object.entries(def.suiteWeights)) {
+      weights[cid] = (weights[cid] || 0) + w * mult;
+    }
+  }
+
+  function buildAdvisorLlmWeights(primaryNeed, analysis) {
+    const weights = {};
+    advisorAddWeights(weights, primaryNeed, 1);
+    const topScore = Math.max(1, (analysis.scores && analysis.scores[primaryNeed]) || 1);
+    for (const [need, score] of Object.entries(analysis.scores || {})) {
+      if (need === primaryNeed) continue;
+      const def = ADVISOR_NEEDS[need];
+      if (!def || def.track !== 'llm' || need === 'text') continue;
+      if (score >= Math.max(1, topScore * 0.5)) advisorAddWeights(weights, need, 0.5);
+    }
+    if (primaryNeed !== 'text' && (analysis.contexts.ecommerce || (analysis.scores && analysis.scores.text))) {
+      advisorAddWeights(weights, 'text', 0.3);
+    }
+    return weights;
+  }
+
+  function advisorSortQuality(points) {
+    return [...points].sort((a, b) => b.y - a.y || a.x - b.x || a.name.localeCompare(b.name));
+  }
+
+  function advisorSortCost(points) {
+    return [...points].sort((a, b) => a.x - b.x || b.y - a.y || a.name.localeCompare(b.name));
+  }
+
+  function advisorUniqueAlternatives(primary, candidates, limit = 2) {
+    const seen = new Set([primary.id]);
+    const out = [];
+    for (const candidate of candidates) {
+      if (!candidate || !candidate.point) continue;
+      if (seen.has(candidate.point.id)) continue;
+      seen.add(candidate.point.id);
+      out.push(candidate);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  function advisorPickLlmByWeights(weights, priority) {
+    const points = [];
+    for (const model of models) {
+      if (model.kind !== 'llm' || !model.livebench) continue;
+      const lb = model.livebench;
+      let totalW = 0;
+      let score = 0;
+      let cost = 0;
+      for (const [cid, w] of Object.entries(weights)) {
+        const s = lb.scores[cid];
+        const c = lb.costs[cid];
+        if (s == null || !c || c.success == null) continue;
+        totalW += w;
+        score += s * w;
+        cost += c.success * w;
+      }
+      if (totalW <= 0) continue;
+      const sc = score / totalW;
+      const co = cost / totalW;
+      points.push({
+        id: model.id,
+        kind: 'llm',
+        model,
+        name: model.name,
+        provider: model.provider,
+        open: Boolean(model.open),
+        score: sc,
+        cost: co,
+        x: co,
+        y: sc,
+      });
+    }
+    if (!points.length) return null;
+
+    const fullFrontier = computeFrontier(points);
+    const openPool = points.filter((p) => p.open);
+    let pool = priority === 'open' && openPool.length ? openPool : points;
+    let openFallback = priority === 'open' && !openPool.length;
+    if (!pool.length) {
+      pool = points;
+      openFallback = true;
+    }
+    const frontier = computeFrontier(pool);
+    const quality = advisorSortQuality(pool)[0];
+    const value = findKnee(frontier) || quality;
+    const budget = frontier[0] || advisorSortCost(pool)[0];
+    let primary;
+    if (priority === 'quality') primary = quality;
+    else if (priority === 'budget') primary = budget;
+    else if (priority === 'open') primary = openFallback ? value : quality;
+    else primary = value;
+
+    const altSource = priority === 'open' ? points : pool;
+    const altFrontier = priority === 'open' ? fullFrontier : frontier;
+    const alternatives = advisorUniqueAlternatives(primary, [
+      { key: 'value', point: findKnee(altFrontier) || quality },
+      { key: 'quality', point: advisorSortQuality(altSource)[0] },
+      { key: 'budget', point: altFrontier[0] || advisorSortCost(altSource)[0] },
+    ]);
+    return { primary, alternatives, meta: { fallbackOpen: openFallback, frontier } };
+  }
+
+  function advisorPickLlm(primaryNeed, analysis, priority) {
+    const weights = buildAdvisorLlmWeights(primaryNeed, analysis);
+    return advisorPickLlmByWeights(weights, priority);
+  }
+
+  function advisorMediaPoints(kind) {
+    const points = [];
+    for (const model of models) {
+      if (model.kind !== kind) continue;
+      const md = model.media;
+      points.push({
+        id: model.id,
+        kind: model.kind,
+        model,
+        name: model.name,
+        provider: model.provider,
+        open: Boolean(model.open),
+        elo: md.elo,
+        cost: md.cost,
+        unitCost: md.unitCost,
+        x: md.cost,
+        y: md.elo,
+      });
+    }
+    return points;
+  }
+
+  function advisorPickMedia(kind, priority) {
+    const points = advisorMediaPoints(kind);
+    if (!points.length) return null;
+    const fullFrontier = computeFrontier(points);
+    const openPool = points.filter((p) => p.open);
+    const openFallback = priority === 'open' && !openPool.length;
+    const pool = priority === 'open' && openPool.length ? openPool : points;
+    const frontier = computeFrontier(pool);
+    const quality = advisorSortQuality(pool)[0];
+    const value = findKnee(frontier) || quality;
+    const budget = frontier[0] || advisorSortCost(pool)[0];
+    let primary;
+    if (priority === 'quality') primary = quality;
+    else if (priority === 'budget') primary = budget;
+    else if (priority === 'open') primary = openFallback ? value : quality;
+    else primary = value;
+
+    const alternatives = advisorUniqueAlternatives(primary, [
+      { key: 'quality', point: advisorSortQuality(points)[0] },
+      { key: 'value', point: findKnee(fullFrontier) || quality },
+      { key: 'budget', point: fullFrontier[0] || advisorSortCost(points)[0] },
+    ]);
+    return { primary, alternatives, meta: { fallbackOpen: openFallback, frontier } };
+  }
+
+  function advisorPickAddon(analysis, primaryNeed, priority) {
+    const def = ADVISOR_NEEDS[primaryNeed];
+    if (!def) return null;
+    if (def.track === 'media') {
+      const hasWritingContext = analysis.contexts.ecommerce || (analysis.scores.text || 0) > 0;
+      if (!hasWritingContext) return null;
+      const weights = {};
+      advisorAddWeights(weights, 'text', 1);
+      const pick = advisorPickLlmByWeights(weights, 'value');
+      return pick ? { need: 'text', point: pick.primary } : null;
+    }
+    for (const mediaNeed of ['video', 'image']) {
+      if ((analysis.scores[mediaNeed] || 0) > 0) {
+        const pick = advisorPickMedia(mediaNeed, priority === 'quality' ? 'quality' : 'value');
+        if (pick) return { need: mediaNeed, point: pick.primary };
+      }
+    }
+    return null;
+  }
+
+  function computeAdvisorResult() {
+    const adv = state.advisor;
+    const analysis = adv.analysis;
+    const primaryNeed = advisorEffectivePrimary();
+    if (!analysis || !primaryNeed || !adv.priority) return null;
+    const def = ADVISOR_NEEDS[primaryNeed];
+    if (!def) return null;
+    const main = def.track === 'media' ? advisorPickMedia(primaryNeed, adv.priority) : advisorPickLlm(primaryNeed, analysis, adv.priority);
+    if (!main) return null;
+    const addon = advisorPickAddon(analysis, primaryNeed, adv.priority);
+    return {
+      need: primaryNeed,
+      track: def.track,
+      primary: main.primary,
+      alternatives: main.alternatives,
+      meta: main.meta,
+      addon,
+    };
+  }
+
+  function advisorQualityText(point, lang) {
+    if (point.kind === 'llm') return `${formatScore(point.score)}/100`;
+    return `${point.elo} Elo`;
+  }
+
+  function advisorCostText(point, lang) {
+    const fr = lang === 'fr';
+    if (point.kind === 'llm') return `${formatCostShort(point.cost)} / ${fr ? 'tâche réussie' : 'successful task'}`;
+    if (point.kind === 'image') return `$${point.cost.toFixed(2)} / ${fr ? '1 000 images' : '1k images'}`;
+    return `$${point.cost.toFixed(2)} / min`;
+  }
+
+  function advisorQualitySource(point, lang) {
+    if (point.kind === 'llm') return lang === 'fr' ? 'LiveBench 2.0 · pondéré pour votre projet' : 'LiveBench 2.0 · weighted for your project';
+    if (point.kind === 'image') return 'AA-Image-T2I v2.1 · Elo';
+    return 'AA-Video-T2V v2.1 · Elo';
+  }
+
+  function advisorPriceSource(point, lang) {
+    const fr = lang === 'fr';
+    if (point.kind === 'llm') return fr ? 'LiveBench 2.0 · estimation aux prix listes' : 'LiveBench 2.0 · list-price estimate';
+    if (point.kind === 'image') return fr ? 'Prix API créateur · 1 000 images' : 'Creator API list price · 1k images';
+    return fr ? 'Prix API créateur · par minute' : 'Creator API list price · per minute';
+  }
+
+  function advisorMonthlyEstimate(point, volume, lang) {
+    const T = advisorT(lang);
+    const counts = ADVISOR_VOLUME_COUNTS[point.kind];
+    if (!counts) return { value: '—', sub: T.monthlyUnknown };
+    const idx = Number(volume);
+    if (volume === 'unknown' || volume == null || !Number.isInteger(idx) || idx < 0 || idx > 2) {
+      return { value: '—', sub: T.monthlyUnknown };
+    }
+    const n = counts[idx];
+    let monthly;
+    if (point.kind === 'llm') monthly = point.cost * n;
+    else if (point.kind === 'image') monthly = point.unitCost * n;
+    else monthly = point.cost * n;
+    const unit = T.volume[point.kind].unit;
+    return {
+      value: `≈ ${formatCostShort(monthly)} / ${lang === 'fr' ? 'mois' : 'month'}`,
+      sub: `${lang === 'fr' ? 'pour' : 'for'} ${n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} ${unit}`,
+    };
+  }
+
+  function advisorAltLabel(alt) {
+    const T = advisorT(state.advisor.lang);
+    const base = T.altLabels[alt.key] || alt.key;
+    if (state.advisor.priority === 'open' && alt.point && !alt.point.open) {
+      return `${base} · ${T.proprietaryOk}`;
+    }
+    return base;
+  }
+
+  function advisorExplanation(result, lang) {
+    const fr = lang === 'fr';
+    const p = result.primary;
+    const adv = state.advisor;
+    const analysis = adv.analysis;
+    const rawNeed = advisorNeedLabel(result.need, lang);
+    const need = rawNeed.charAt(0).toLowerCase() + rawNeed.slice(1);
+    const ctx = analysis.contexts.ecommerce ? (fr ? ' pour l’e-commerce' : ' for e-commerce') : '';
+    const q = advisorQualityText(p, lang);
+    const c = advisorCostText(p, lang);
+    if (p.kind === 'llm') {
+      if (adv.priority === 'quality') {
+        return fr
+          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> obtient le meilleur score pondéré parmi les modèles comparés pour ce profil : <b>${q}</b>, pour ${c}. C’est le choix si la qualité du résultat passe avant le budget.`
+          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> gets the highest weighted score among the models compared for this profile: <b>${q}</b>, at ${c}. The right pick when output quality matters more than budget.`;
+      }
+      if (adv.priority === 'budget') {
+        return fr
+          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> reste sur la frontière qualité/prix avec le coût le plus bas : <b>${q}</b> pour ${c}.`
+          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> stays on the value frontier at the lowest cost: <b>${q}</b> for ${c}.`;
+      }
+      if (adv.priority === 'open') {
+        return fr
+          ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le meilleur modèle open weights de notre sélection : <b>${q}</b> pour ${c}.`
+          : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the highest-scoring open-weight model in our selection: <b>${q}</b> for ${c}.`;
+      }
+      return fr
+        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le point d’équilibre de la frontière qualité/prix : <b>${q}</b> pour ${c}.`
+        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the sweet spot on the value frontier: <b>${q}</b> for ${c}.`;
+    }
+
+    const kindWord = p.kind === 'video' ? (fr ? 'vidéo' : 'video') : 'image';
+    const leaderText = p.kind === 'video' ? (fr ? 'notre classement vidéo' : 'our video ranking') : (fr ? 'notre classement image' : 'our image ranking');
+    const unitWord = p.kind === 'video' ? 'minute' : 'image';
+
+    if (adv.priority === 'quality') {
+      return fr
+        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> arrive en tête de ${leaderText} avec <b>${q}</b>, à ${c}. C’est le meilleur choix si le rendu final compte plus que le coût par ${unitWord}.`
+        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> tops ${leaderText} with <b>${q}</b>, at ${c}. The best choice when the final output matters more than cost per ${unitWord}.`;
+    }
+    if (adv.priority === 'budget') {
+      return fr
+        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est l’option la moins chère tout en restant sur la frontière qualité/prix : <b>${q}</b> à ${c}.`
+        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the cheapest option that still sits on the value frontier: <b>${q}</b> at ${c}.`;
+    }
+    if (adv.priority === 'open' && !(result.meta && result.meta.fallbackOpen)) {
+      return fr
+        ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est l’unique modèle ${kindWord} open weights de notre sélection : <b>${q}</b> à ${c}.`
+        : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the only open-weight ${kindWord} model in our selection: <b>${q}</b> at ${c}.`;
+    }
+
+    let savings = '';
+    const altQuality = result.alternatives.find((alt) => alt.key === 'quality');
+    if (altQuality && altQuality.point && altQuality.point.cost > p.cost && p.cost > 0) {
+      const pct = Math.round((1 - p.cost / altQuality.point.cost) * 100);
+      savings = fr
+        ? ` Soit environ ${pct} % de moins que <b>${esc(altQuality.point.name)}</b> (${altQuality.point.elo} Elo).`
+        : ` That is about ${pct}% less than <b>${esc(altQuality.point.name)}</b> (${altQuality.point.elo} Elo).`;
+    }
+    return fr
+      ? `Pour « ${need}${ctx} », <b>${esc(p.name)}</b> est le meilleur rapport qualité/prix : <b>${q}</b> à ${c}.${savings}`
+      : `For “${need}${ctx}”, <b>${esc(p.name)}</b> is the best value: <b>${q}</b> at ${c}.${savings}`;
+  }
+
+  function renderAdvisorStep1(T) {
+    const adv = state.advisor;
+    const examples = T.examples
+      .map((ex, i) => `<button type="button" class="advisor-example" data-act="example" data-example="${i}">${esc(ex)}</button>`)
+      .join('');
+    const error = adv.error === 'empty' ? `<div class="advisor-error" role="alert">${esc(T.errorEmpty)}</div>` : '';
+    return `
+      <div class="advisor-step">
+        <div class="advisor-step-head">
+          <span class="advisor-step-num" aria-hidden="true">1</span>
+          <div>
+            <h3>${esc(T.step1Title)}</h3>
+            <p>${esc(T.step1Help)}</p>
+          </div>
+        </div>
+        <form class="advisor-form" id="advisor-form" novalidate>
+          <label class="sr-only" for="advisor-input">${esc(T.inputLabel)}</label>
+          <textarea id="advisor-input" class="advisor-input" rows="3" placeholder="${esc(T.placeholder)}" spellcheck="false">${esc(adv.text)}</textarea>
+          <div class="advisor-form-foot">
+            <div class="advisor-examples"><span class="advisor-examples-label">${esc(T.examplesLabel)}</span>${examples}</div>
+            <button type="submit" class="btn btn-primary advisor-submit">${esc(T.find)} <span aria-hidden="true">→</span></button>
+          </div>
+          ${error}
+        </form>
+      </div>`;
+  }
+
+  function renderAdvisorStep2(T) {
+    const adv = state.advisor;
+    const lang = adv.lang;
+    const analysis = adv.analysis || analyzeAdvisorProject(adv.text || '');
+    const effective = advisorEffectivePrimary();
+    const summaryPills = [];
+    let summaryHtml = '';
+    if (effective) {
+      summaryPills.push(`<span class="advisor-pill">${esc(advisorNeedLabel(effective, lang))}</span>`);
+      if (analysis.contexts.ecommerce) summaryPills.push(`<span class="advisor-pill alt">${esc(T.summaryContexts.ecommerce)}</span>`);
+      summaryHtml = `<div class="advisor-summary"><b>${esc(T.understood)}</b> ${summaryPills.join(' ')}</div>`;
+    } else {
+      const altPills = analysis.ranked.slice(0, 3).map((n) => `<span class="advisor-pill alt">${esc(advisorNeedLabel(n, lang))}</span>`).join(' ');
+      summaryHtml = `<div class="advisor-summary"><b>${esc(T.needUnknown)}</b> ${altPills}</div>`;
+    }
+
+    let needQuestion = '';
+    if (!effective) {
+      let candidates = analysis.ranked.length ? analysis.ranked.slice(0, 4) : ['video', 'image', 'coding', 'research', 'data', 'design', 'agentic'];
+      candidates = candidates.filter((n) => n !== 'text');
+      if (!candidates.length) candidates = ['text'];
+      const options = candidates
+        .map(
+          (need) =>
+            `<button type="button" class="advisor-opt${adv.confirmedNeed === need ? ' is-selected' : ''}" data-act="need" data-value="${esc(need)}" aria-pressed="${adv.confirmedNeed === need}"><span class="advisor-radio" aria-hidden="true"></span>${esc(advisorNeedLabel(need, lang))}</button>`
+        )
+        .join('');
+      needQuestion = `
+        <div class="advisor-q">
+          <div class="advisor-q-title"><span>${esc(T.chooseNeed)}</span><span class="advisor-q-hint">${esc(T.chooseNeedHint)}</span></div>
+          <div class="advisor-options">${options}</div>
+        </div>`;
+    }
+
+    const priorityOptions = ADVISOR_PRIORITIES.map((key) => {
+      const item = T.priorities[key];
+      const selected = adv.priority === key;
+      return `<button type="button" class="advisor-priority${selected ? ' is-selected' : ''}" data-act="priority" data-value="${key}" aria-pressed="${selected}"><span class="advisor-radio" aria-hidden="true"></span><span><strong>${esc(item.title)}</strong><small>${esc(item.sub)}</small></span></button>`;
+    }).join('');
+
+    let volumeQuestion = '';
+    if (effective) {
+      const kind = advisorVolumeKind(effective);
+      const v = T.volume[kind];
+      const options = v.options
+        .map((label, i) => {
+          const selected = adv.volume === String(i);
+          return `<button type="button" class="advisor-opt${selected ? ' is-selected' : ''}" data-act="volume" data-value="${i}" aria-pressed="${selected}"><span class="advisor-radio" aria-hidden="true"></span>${esc(label)}</button>`;
+        })
+        .join('');
+      volumeQuestion = `
+        <div class="advisor-q">
+          <div class="advisor-q-title"><span>${esc(v.title)}</span><span class="advisor-q-hint">${esc(v.hint)}</span></div>
+          <div class="advisor-options">${options}</div>
+        </div>`;
+    }
+
+    const canRecommend = Boolean(effective && adv.priority);
+    return `
+      <div class="advisor-step">
+        <div class="advisor-step-head">
+          <span class="advisor-step-num" aria-hidden="true">2</span>
+          <div>
+            <h3>${esc(T.step2Title)}</h3>
+            ${summaryHtml}
+          </div>
+        </div>
+        ${needQuestion}
+        <div class="advisor-q">
+          <div class="advisor-q-title"><span>${esc(T.priorityTitle)}</span><span class="advisor-q-hint">${esc(T.priorityHint)}</span></div>
+          <div class="advisor-priorities">${priorityOptions}</div>
+        </div>
+        ${volumeQuestion}
+        <div class="advisor-nav">
+          <button type="button" class="btn btn-ghost" data-act="edit">${esc(T.back)}</button>
+          <div class="advisor-nav-right">
+            <button type="button" class="btn btn-primary" data-act="recommend"${canRecommend ? '' : ' disabled'}>${esc(T.recommend)} <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderAdvisorStep3(T) {
+    const adv = state.advisor;
+    const lang = adv.lang;
+    const result = computeAdvisorResult();
+    if (!result) {
+      return `
+        <div class="advisor-step">
+          <div class="advisor-error" role="alert">${esc(T.errorEmpty)}</div>
+          <div class="advisor-actions"><button type="button" class="btn btn-primary" data-act="restart">${esc(T.btnRestart)}</button></div>
+        </div>`;
+    }
+    const p = result.primary;
+    const provider = providers[p.provider];
+    const monthly = advisorMonthlyEstimate(p, adv.volume, lang);
+    const why = advisorExplanation(result, lang);
+    const fallback = result.meta && result.meta.fallbackOpen ? `<div class="advisor-error is-warn" role="note">${esc(T.fallbackOpen)}</div>` : '';
+
+    const alternatives = result.alternatives.length
+      ? `<div class="advisor-alts">${result.alternatives
+          .map(
+            (alt) => `
+            <button type="button" class="advisor-alt" data-act="profile" data-id="${esc(alt.point.id)}" title="${esc(T.btnProfile)}">
+              <span>
+                <small>${esc(advisorAltLabel(alt))}</small>
+                <strong>${esc(alt.point.name)}</strong>
+                <span class="meta">${esc(advisorQualityText(alt.point, lang))} · ${esc(advisorCostText(alt.point, lang))}</span>
+              </span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>`
+          )
+          .join('')}</div>`
+      : '';
+
+    const addon = result.addon
+      ? `<div class="advisor-addon">
+          <span><b>${esc(T.addonText)}</b> ${esc(result.addon.point.name)} ${esc(T.forNeed[result.addon.need] || '')} — ${esc(advisorQualityText(result.addon.point, lang))} · ${esc(advisorCostText(result.addon.point, lang))}</span>
+          <button type="button" class="btn" data-act="profile" data-id="${esc(result.addon.point.id)}">${esc(T.btnProfile)}</button>
+        </div>`
+      : '';
+
+    return `
+      <div class="advisor-step">
+        <div class="advisor-result-head">
+          <div>
+            <div class="advisor-result-eyebrow">${esc(T.resultEyebrow)}</div>
+            <div class="advisor-result-title">
+              <h3>${esc(p.name)}</h3>
+              <span class="advisor-provider"><span class="pd" style="background:${provider.color}"></span>${esc(provider.name)}</span>
+            </div>
+            <p class="advisor-role">${esc(p.model && p.model.role ? p.model.role : '')}</p>
+          </div>
+          <span class="advisor-badge">${esc(T.priorities[adv.priority].title)}</span>
+        </div>
+        ${fallback}
+        <div class="advisor-stats">
+          <div class="advisor-stat"><small>${esc(T.stats.quality)}</small><b>${esc(advisorQualityText(p, lang))}</b><span>${esc(advisorQualitySource(p, lang))}</span></div>
+          <div class="advisor-stat"><small>${esc(T.stats.price)}</small><b>${esc(advisorCostText(p, lang))}</b><span>${esc(advisorPriceSource(p, lang))}</span></div>
+          <div class="advisor-stat"><small>${esc(T.stats.monthly)}</small><b>${esc(monthly.value)}</b><span>${esc(monthly.sub)}</span></div>
+        </div>
+        <p class="advisor-why">${why}</p>
+        ${alternatives}
+        ${addon}
+        <div class="advisor-actions">
+          <button type="button" class="btn btn-primary" data-act="show" data-id="${esc(p.id)}">${esc(T.btnShowChart)}</button>
+          <button type="button" class="btn" data-act="profile" data-id="${esc(p.id)}">${esc(T.btnProfile)}</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-ghost" data-act="edit">${esc(T.btnEdit)}</button>
+          <button type="button" class="btn btn-ghost" data-act="restart">${esc(T.btnRestart)}</button>
+        </div>
+        <p class="advisor-disclaimer">${esc(T.disclaimer)}</p>
+      </div>`;
+  }
+
+  function advisorStoreLang(lang) {
+    try {
+      window.localStorage.setItem('benchmark-advisor-lang', lang);
+    } catch (error) {
+      // localStorage may be unavailable (private mode, file:// restrictions).
+    }
+  }
+
+  function renderAdvisor() {
+    const adv = state.advisor;
+    if (!els.advisorBody) return;
+    const T = advisorT(adv.lang);
+    els.advisorKicker.textContent = T.kicker;
+    els.advisorTitle.textContent = T.title;
+    els.advisorSub.textContent = T.sub;
+    els.advisorFootnote.textContent = T.footnote;
+    els.advisorLang.querySelectorAll('[data-lang]').forEach((btn) => {
+      const on = btn.dataset.lang === adv.lang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    const stepNum = adv.step === 'describe' ? 1 : adv.step === 'refine' ? 2 : 3;
+    els.advisorProgress.querySelectorAll('[data-step]').forEach((el) => {
+      const n = Number(el.dataset.step);
+      el.classList.toggle('is-active', n === stepNum);
+      el.classList.toggle('is-done', n < stepNum);
+    });
+
+    if (adv.step === 'describe') els.advisorBody.innerHTML = renderAdvisorStep1(T);
+    else if (adv.step === 'refine') els.advisorBody.innerHTML = renderAdvisorStep2(T);
+    else els.advisorBody.innerHTML = renderAdvisorStep3(T);
+  }
+
+  function advisorAnalyze() {
+    const adv = state.advisor;
+    const text = String(adv.text || '').trim();
+    if (text.length < 3) {
+      adv.error = 'empty';
+      renderAdvisor();
+      const input = $('advisor-input');
+      if (input) input.focus();
+      return;
+    }
+    const detected = advisorDetectLanguage(text);
+    if (detected && detected !== adv.lang) {
+      adv.lang = detected;
+      advisorStoreLang(detected);
+    }
+    adv.analysis = analyzeAdvisorProject(text);
+    adv.confirmedNeed = null;
+    adv.priority = null;
+    adv.volume = 'unknown';
+    adv.error = null;
+    adv.step = 'refine';
+    renderAdvisor();
+  }
+
+  function advisorScrollToCard() {
+    if (!els.advisorSection) return;
+    els.advisorSection.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function advisorHandleClick(event) {
+    const btn = event.target.closest ? event.target.closest('[data-act]') : null;
+    if (!btn) return;
+    const adv = state.advisor;
+    const act = btn.dataset.act;
+    const T = advisorT(adv.lang);
+
+    if (act === 'example') {
+      const index = Number(btn.dataset.example);
+      if (Number.isInteger(index) && T.examples[index]) {
+        adv.text = T.examples[index];
+        advisorAnalyze();
+      }
+    } else if (act === 'need') {
+      adv.confirmedNeed = btn.dataset.value || null;
+      adv.volume = 'unknown';
+      renderAdvisor();
+    } else if (act === 'priority') {
+      adv.priority = btn.dataset.value || null;
+      renderAdvisor();
+    } else if (act === 'volume') {
+      adv.volume = btn.dataset.value || 'unknown';
+      renderAdvisor();
+    } else if (act === 'recommend') {
+      if (advisorEffectivePrimary() && adv.priority) {
+        adv.step = 'result';
+        adv.error = null;
+        renderAdvisor();
+        window.requestAnimationFrame(advisorScrollToCard);
+      }
+    } else if (act === 'edit') {
+      adv.step = adv.step === 'result' ? 'refine' : 'describe';
+      adv.error = null;
+      renderAdvisor();
+      if (adv.step === 'describe') {
+        const input = $('advisor-input');
+        if (input) input.focus({ preventScroll: true });
+      }
+    } else if (act === 'restart') {
+      adv.step = 'describe';
+      adv.text = '';
+      adv.analysis = null;
+      adv.confirmedNeed = null;
+      adv.priority = null;
+      adv.volume = 'unknown';
+      adv.error = null;
+      renderAdvisor();
+      const input = $('advisor-input');
+      if (input) input.focus({ preventScroll: true });
+    } else if (act === 'profile') {
+      const model = MODEL_BY_ID.get(btn.dataset.id);
+      if (model) openModelDialog(model.id, btn);
+    } else if (act === 'show') {
+      const model = MODEL_BY_ID.get(btn.dataset.id);
+      if (!model) return;
+      if (model.kind === 'llm') showModelOnChart(model);
+      else showModelInMedia(model);
+    }
+  }
+
+  function initAdvisor() {
+    els.advisorSection = $('advisor');
+    els.advisorKicker = $('advisor-kicker');
+    els.advisorTitle = $('advisor-title');
+    els.advisorSub = $('advisor-sub');
+    els.advisorFootnote = $('advisor-footnote');
+    els.advisorLang = $('advisor-lang');
+    els.advisorCard = $('advisor-card');
+    els.advisorProgress = $('advisor-progress');
+    els.advisorBody = $('advisor-body');
+
+    let stored = null;
+    try {
+      stored = window.localStorage.getItem('benchmark-advisor-lang');
+    } catch (error) {
+      stored = null;
+    }
+    const browserLang = String(navigator.language || 'en').toLowerCase();
+    state.advisor.lang = stored === 'fr' || stored === 'en' ? stored : browserLang.startsWith('fr') ? 'fr' : 'en';
+
+    els.advisorLang.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-lang]');
+      if (!btn) return;
+      const lang = btn.dataset.lang;
+      if (lang !== 'fr' && lang !== 'en') return;
+      if (lang === state.advisor.lang) return;
+      state.advisor.lang = lang;
+      advisorStoreLang(lang);
+      renderAdvisor();
+    });
+
+    els.advisorBody.addEventListener('input', (event) => {
+      if (event.target && event.target.id === 'advisor-input') {
+        state.advisor.text = event.target.value;
+        if (state.advisor.error === 'empty') state.advisor.error = null;
+      }
+    });
+
+    els.advisorBody.addEventListener('submit', (event) => {
+      if (event.target && event.target.id === 'advisor-form') {
+        event.preventDefault();
+        advisorAnalyze();
+      }
+    });
+
+    els.advisorBody.addEventListener('keydown', (event) => {
+      if (event.target && event.target.id === 'advisor-input' && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        advisorAnalyze();
+      }
+    });
+
+    els.advisorBody.addEventListener('click', advisorHandleClick);
+    renderAdvisor();
+  }
+
+  /* ======================================================================
      Live sync — automatic updates when scores change
      ====================================================================== */
 
@@ -1614,6 +2664,7 @@
     renderDirectory();
     renderMain();
     renderMedia();
+    if (els.advisorBody) renderAdvisor();
     els.insights.setAttribute('aria-label', `Best picks for ${state.category === 'overall' ? 'all domains' : CATEGORY_BY_ID[state.category].label}`);
 
     const releaseLabel = formatRelease(meta.livebenchRelease);
@@ -1853,7 +2904,7 @@
   }
 
   function setupNavHighlight() {
-    const ids = ['insights', 'media', 'models', 'methodology'];
+    const ids = ['insights', 'advisor', 'media', 'models', 'methodology'];
     const links = [...document.querySelectorAll('.nav-links a[data-nav]')];
     let current = 'insights';
     let ticking = false;
@@ -1986,6 +3037,7 @@
     // First paints
     renderMain();
     renderMedia();
+    initAdvisor();
     els.insights.setAttribute('aria-label', 'Best picks for all domains');
 
     // Live sync: when hosted online, poll version.json and hot-swap data.json.

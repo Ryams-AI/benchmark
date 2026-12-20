@@ -4,11 +4,14 @@ Une **page web unique, statique et sans backend** qui compare 29 modèles IA de 
 
 - **la qualité** : scores LiveBench 2.0 (0–100) sur 7 suites, avec un score global pondéré ;
 - **le coût réel** : coût API estimé par tâche réussie (et non le prix au token) ;
-- **la génération média** : Elo des Arènes Artificial Analysis pour 4 modèles d'image et 2 modèles vidéo.
+- **la génération média** : Elo des Arènes Artificial Analysis pour 4 modèles d'image et 2 modèles vidéo ;
+- **un conseiller de projet** : le visiteur décrit son projet (en français ou en anglais), répond à deux questions, et obtient le modèle le plus adapté à son besoin et à son budget.
 
-Les amis consultent et manipulent la page (filtres, graphique, kill zone, classements, fiches modèles) sans compte ni installation. Une fois hébergée, la page **se met à jour toute seule** dès que les scores LiveBench ou les Elo des Arènes changent : le workflow planifié reconstruit les données, redéploie, et les pages déjà ouvertes remplacent leurs données **sans rechargement**.
+Les amis consultent et manipulent la page (filtres, graphique, kill zone, classements, fiches modèles, conseiller) sans compte ni installation. Une fois hébergée, la page **se met à jour toute seule** dès que les scores LiveBench ou les Elo des Arènes changent : le workflow planifié reconstruit les données, redéploie, et les pages déjà ouvertes remplacent leurs données **sans rechargement**.
 
 ![Aperçu de BENCHMARK](preview.png)
+
+![Aperçu du conseiller de projet](preview-advisor.png)
 
 ## Lancer la page
 
@@ -33,6 +36,7 @@ python -m http.server 8080
 | Section | Contenu |
 |---|---|
 | **Insights** | Graphique `Qualité vs coût` (échelle log), frontière de valeur, *kill zone* au clic, classement des coûts, 4 cartes « meilleurs choix ». |
+| **Advisor** | Le visiteur décrit son projet, précise sa priorité (rapport qualité/prix, qualité, coût, open weights) et son volume mensuel ; la page recommande le modèle adapté, une alternative, un modèle complémentaire et un budget API estimé. FR / EN. |
 | **Media** | Onglets Image / Vidéo : Elo vs coût, frontière, classement, modèle dominant. |
 | **Models** | Les 29 modèles par labo (5 maximum par labo), recherche, filtres, fiche détaillée au clic. |
 | **Methodology** | Poids des 7 suites, formule du coût par tâche réussie, sources, dates et licence. |
@@ -45,6 +49,21 @@ python -m http.server 8080
 - Les pastilles de la légende affichent/masquent un labo ; le filtre `All / Open weights / Proprietary` filtre les LLM.
 - Dans **Models**, cliquer une puce ouvre la fiche du modèle : prix, contexte, licence, 8 lignes LiveBench, lien source et bouton « Show on chart ».
 - Utilisable au clavier (points focusables, `Entrée`/`Espace` pour sélectionner, `Échap` pour fermer une fiche).
+
+### Advisor — « Quel modèle pour mon projet ? »
+
+Le conseiller est **100 % côté navigateur** : aucune donnée n'est envoyée à un serveur, aucun appel à une API d'IA n'est nécessaire.
+
+1. Le visiteur écrit son projet en une phrase (français ou anglais), ou clique sur un exemple. Les mots-clés sont analysés localement pour détecter le besoin principal : vidéo, image, code, automatisation/agents, données, recherche, présentation, navigateur, raisonnement ou rédaction. Si plusieurs pistes se croisent (ex. « site e-commerce avec des vidéos »), la page demande le livrable principal.
+2. Deux questions affinent la réponse : la **priorité** (meilleur rapport qualité/prix, qualité maximale, coût le plus bas, open weights uniquement) et le **volume mensuel** (tâches, images ou minutes de vidéo).
+3. La recommandation est calculée à partir des mêmes données que les graphiques :
+   - pour les LLM, score LiveBench pondéré selon le profil du projet (les suites proches du besoin sont renforcées) et coût par tâche réussie ; sélection sur la **frontière de valeur** (point d'équilibre, meilleur score, coût le plus bas ou meilleur open weights) ;
+   - pour l'image et la vidéo, Elo des Arènes et prix API ; même logique de frontière ;
+   - le budget mensuel est estimé à partir du volume indiqué (par exemple 10 min de vidéo × 6,26 $/min ≈ 62,60 $/mois pour Gemini Omni 1.2 Flash) ;
+   - un modèle complémentaire est proposé quand le projet mêle plusieurs besoins (ex. vidéos e-commerce → GPT-6.2 Sol pour les scripts et descriptions produits).
+4. Le résultat affiche le modèle principal, une ou deux alternatives, le budget estimé et des boutons « Voir sur la page » / « Voir la fiche complète ». Les boutons `Modifier mes réponses` et `Recommencer` permettent de changer les réponses ; en cas de mise à jour live des données, une recommandation affichée est recalculée automatiquement.
+
+Exemple : « Mon projet est la création de vidéos professionnelles pour l'e-commerce. » → en meilleur rapport qualité/prix, **Gemini Omni 1.2 Flash** (1148 Elo, 6,26 $/min, ≈ 62,60 $/mois pour 10 min) ; en qualité maximale, **HappyWan** (1197 Elo, 12 $/min) ; en complément, **GPT-6.2 Sol** pour les scripts et descriptions produits.
 
 ## Mise à jour automatique (« live »)
 
@@ -143,6 +162,7 @@ data.js                       données générées, chargées au premier rendu (
 data.json                     même contenu, lu par la page lors d'une mise à jour live
 version.json                  petit fichier de contrôle : dataHash, date, release, compteurs
 preview.png                   capture d'écran de la page finale
+preview-advisor.png           capture d'écran du conseiller de projet (exemple vidéos e-commerce)
 scripts/catalog.py            catalogue des modèles, rôles, prix LLM, liens, instantané média
 scripts/build_data.py         LiveBench + Arènes → scores, coûts, hash → data.js / data.json / version.json
 scripts/cache/                fichiers LiveBench bruts (table.csv, cost.csv, categories.json) + arena_latest.json
