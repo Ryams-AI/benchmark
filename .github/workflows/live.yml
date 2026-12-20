@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html styles.css app.js data.js data.json version.json preview.png _headers .nojekyll _site/
+          cp index.html styles.css app.js i18n.js data.js data.json version.json preview.png preview-advisor.png _headers .nojekyll _site/
 
       - name: Configure GitHub Pages
         if: github.event_name != 'schedule' || steps.build.outputs.changed == 'true'
