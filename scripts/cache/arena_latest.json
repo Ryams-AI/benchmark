@@ -1,21 +1,29 @@
 {
   "image": {
     "cosmos3-super": {
+      "aaRank": 67,
+      "ci": 10,
       "elo": 986,
       "price": 40.0,
       "release": "May 2026"
     },
     "gpt-image-2-6-sunburst": {
+      "aaRank": 1,
+      "ci": 13,
       "elo": 1266,
       "price": 210.72,
       "release": "Nov 2026"
     },
     "nano-banana-3": {
+      "aaRank": 5,
+      "ci": 13,
       "elo": 1213,
       "price": 33.6,
       "release": "Dec 2026"
     },
     "qwen-image-3-0-pro": {
+      "aaRank": 28,
+      "ci": 11,
       "elo": 1092,
       "price": 40.0,
       "release": "Jul 2026"
@@ -23,11 +31,15 @@
   },
   "video": {
     "gemini-omni-1-2-flash": {
+      "aaRank": 13,
+      "ci": 11,
       "elo": 1148,
       "price": 6.26,
       "release": "Nov 2026"
     },
     "happywan": {
+      "aaRank": 3,
+      "ci": 14,
       "elo": 1197,
       "price": 12.0,
       "release": "Dec 2026"
