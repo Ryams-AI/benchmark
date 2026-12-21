@@ -127,10 +127,12 @@ def parse_arena_model(html: str, aa_name: str, kind: str) -> dict | None:
     pattern = re.compile(r'"name":"' + re.escape(aa_name) + r'","url":')
     starts = [m.start() for m in pattern.finditer(txt)]
     for pos in starts[:8]:
-        seg = txt[pos:pos + 1600]
+        seg = txt[pos:pos + 2400]
         m_elo = re.search(r'"elo":([0-9.]+)', seg)
         m_date = re.search(r'"releaseDate":"([0-9]{4}-[0-9]{2}-[0-9]{2})"', seg)
         m_price = re.search(r'"' + price_key + r'":(null|[0-9.]+)', seg)
+        m_rank = re.search(r'"rank":(-?\d+)', seg)
+        m_ci = re.search(r'"ciDelta":([0-9.]+)', seg)
         if not (m_elo and m_date):
             continue
         if m_price is None:
@@ -140,6 +142,9 @@ def parse_arena_model(html: str, aa_name: str, kind: str) -> dict | None:
             "elo": int(round(float(m_elo.group(1)))),
             "release": month_label(m_date.group(1)),
             "price": None if m_price.group(1) == "null" else float(m_price.group(1)),
+            # AA embeds zero-based rank and the 95% Elo interval half-width (ciDelta).
+            "aaRank": int(m_rank.group(1)) + 1 if m_rank else None,
+            "ci": int(round(float(m_ci.group(1)))) if m_ci else None,
         }
     return None
 
@@ -217,6 +222,12 @@ def refresh_media_from_arenas(models: list) -> int:
         if parsed.get("release") and parsed["release"] != media.get("release"):
             media["release"] = parsed["release"]
             changed = True
+        if parsed.get("ci") is not None and parsed["ci"] != media.get("ci"):
+            media["ci"] = parsed["ci"]
+            changed = True
+        if parsed.get("aaRank") is not None and parsed["aaRank"] != media.get("aaRank"):
+            media["aaRank"] = parsed["aaRank"]
+            changed = True
         if changed:
             updated += 1
             print(
@@ -288,27 +299,36 @@ def compute_livebench(lb_id: str, release: str, table_row: dict, cost_row: dict)
     costs: dict[str, dict] = {}
     for scope in ["overall"] + CATEGORY_IDS:
         if scope == "overall":
-            scopes = [cid for cid in CATEGORY_IDS if scores.get(cid) is not None]
+            # Overall cost per task is averaged across suites with the SAME
+            # weights as the overall score (Long Agentic 2x, Coding & Design
+            # 1.5x, others 1x), following Artificial Analysis' "cost per task"
+            # methodology. Pooling raw question counts instead would let the
+            # high-volume, low-cost reasoning/data questions drown out the
+            # long-horizon suites that carry the most weight in the score.
+            total_w = 0.0
+            weighted_task = 0.0
+            valid = True
+            for cid in CATEGORY_IDS:
+                if scores.get(cid) is None:
+                    continue
+                c = as_float(cost_row.get(cid))
+                nq = as_float(cost_row.get("nq_" + cid))
+                if c is None or nq is None or nq <= 0:
+                    valid = False
+                    break
+                w = LIVEBENCH_WEIGHTS[cid]
+                weighted_task += w * (c / nq)
+                total_w += w
+            cost_task = weighted_task / total_w if valid and total_w > 0 else None
         else:
             if scores.get(scope) is None:
                 continue
-            scopes = [scope]
-
-        total_cost = 0.0
-        total_nq = 0.0
-        valid = True
-        for cid in scopes:
-            c = as_float(cost_row.get(cid))
-            nq = as_float(cost_row.get("nq_" + cid))
-            if c is None or nq is None or nq <= 0:
-                valid = False
-                break
-            total_cost += c
-            total_nq += nq
+            c = as_float(cost_row.get(scope))
+            nq = as_float(cost_row.get("nq_" + scope))
+            cost_task = c / nq if c is not None and nq is not None and nq > 0 else None
 
         score = scores.get(scope)
-        if valid and total_nq > 0 and score is not None and score > 0:
-            cost_task = total_cost / total_nq
+        if cost_task is not None and score is not None and score > 0:
             cost_success = cost_task / (score / 100.0)
             costs[scope] = {
                 "task": round(cost_task, 4),

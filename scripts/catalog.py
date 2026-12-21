@@ -155,7 +155,7 @@ def llm(
     }
 
 
-def media(id, name, provider, kind, elo, cost, cost_unit, unit_cost, unit_label, role, tag, release, source_url, open=False, note=None, aa_name=None):
+def media(id, name, provider, kind, elo, cost, cost_unit, unit_cost, unit_label, role, tag, release, source_url, open=False, note=None, aa_name=None, ci=None, aa_rank=None):
     return {
         "id": id,
         "name": name,
@@ -169,6 +169,8 @@ def media(id, name, provider, kind, elo, cost, cost_unit, unit_cost, unit_label,
         "note": note,
         "media": {
             "elo": elo,
+            "ci": ci,          # 95% confidence interval half-width (Elo points), from Artificial Analysis
+            "aaRank": aa_rank,  # rank on the Artificial Analysis leaderboard (1 = first)
             "cost": cost,
             "costUnit": cost_unit,
             "unitCost": unit_cost,
@@ -489,7 +491,10 @@ MODELS = [
         "IMAGE",
         "Nov 2026",
         URLS["aa_image"],
+        note="Artificial Analysis row: GPT Image 2.6 Sunburst (max), generated at quality \"max\" on OpenAI's Images API; prompts are prefixed with a square-image instruction so outputs are reliably square.",
         aa_name="GPT Image 2.6 Sunburst (max)",
+        ci=13,
+        aa_rank=1,
     ),
     media(
         "nano-banana-3",
@@ -505,6 +510,8 @@ MODELS = [
         "IMAGE",
         "Dec 2026",
         URLS["aa_image"],
+        ci=13,
+        aa_rank=5,
     ),
     media(
         "qwen-image-3-0-pro",
@@ -520,6 +527,8 @@ MODELS = [
         "IMAGE",
         "Jul 2026",
         URLS["aa_image"],
+        ci=11,
+        aa_rank=28,
     ),
     media(
         "cosmos3-super",
@@ -538,6 +547,8 @@ MODELS = [
         open=True,
         note="Open weights on Hugging Face. AA leaderboard row: Cosmos3-Super-Text2Image.",
         aa_name="Cosmos3-Super-Text2Image",
+        ci=10,
+        aa_rank=67,
     ),
     # ------------------------------------------------------------------ Media: video
     media(
@@ -555,6 +566,8 @@ MODELS = [
         "Nov 2026",
         URLS["aa_video"],
         aa_name="Gemini Omni Flash 1.2",
+        ci=11,
+        aa_rank=13,
     ),
     media(
         "happywan",
@@ -570,6 +583,8 @@ MODELS = [
         "VIDEO",
         "Dec 2026",
         URLS["aa_video"],
+        ci=14,
+        aa_rank=3,
     ),
 ]
 
