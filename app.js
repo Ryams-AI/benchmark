@@ -1050,6 +1050,15 @@
     return mode === 'image' ? meta.urls.aa_image : meta.urls.aa_video;
   }
 
+  function eloText(elo, ci) {
+    return `${elo}${ci != null ? ' ±' + ci : ''} Elo`;
+  }
+
+  function eloIntervalsOverlap(a, b) {
+    if (a.ci == null || b.ci == null) return false;
+    return Math.abs(a.elo - b.elo) <= a.ci + b.ci;
+  }
+
   function mediaPointFor(model) {
     const m = model.media;
     const color = providers[model.provider].color;
@@ -1065,8 +1074,10 @@
       y: m.elo,
       cost: m.cost,
       elo: m.elo,
-      calloutSub: `${m.elo} Elo · ${formatMediaPackPrice(model)}`,
-      aria: `${model.name}: ${m.elo} Elo, ${formatMediaPackPrice(model)}`,
+      ci: m.ci != null ? m.ci : null,
+      aaRank: m.aaRank != null ? m.aaRank : null,
+      calloutSub: `${eloText(m.elo, m.ci)} · ${formatMediaPackPrice(model)}`,
+      aria: `${model.name}: ${eloText(m.elo, m.ci)}${m.aaRank != null ? ', ' + t('aaRankShort', { rank: m.aaRank }) : ''}, ${formatMediaPackPrice(model)}`,
     };
   }
 
@@ -1143,11 +1154,17 @@
     const media = m.media;
     const cfg = scatterCtx.media.cfg;
     const selected = state.mediaSelected === p.id;
+    const ci = media.ci != null ? ' ±' + media.ci : '';
+    const rankRow = media.aaRank != null
+      ? `<div class="tip-row"><span>${esc(t('mediaTipAaRank'))}</span><b>#${media.aaRank}</b></div>`
+      : '';
     return `
       <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(m.name)}</strong></div>
-      <div class="tip-row"><span>${esc(cfg.arenaShort)} Elo</span><b>${media.elo}</b></div>
+      <div class="tip-row"><span>${esc(cfg.arenaShort)} Elo</span><b>${media.elo}${ci}</b></div>
+      ${rankRow}
       <div class="tip-row"><span>${esc(t('mediaTipListPrice'))}</span><b>${formatMediaPackPrice(m)}</b></div>
       <div class="tip-row"><span>${m.kind === 'image' ? esc(t('mediaTipPerImage')) : esc(t('mediaTipPerMinute'))}</span><b>${mediaUnitPriceText(m)}</b></div>
+      ${media.ci != null ? `<div class="tip-foot">${esc(t('mediaCiHint'))}</div>` : ''}
       <div class="tip-foot">${selected ? esc(t('mediaTipUnpin')) : esc(t('mediaTipPin'))}</div>
     `;
   }
@@ -1164,11 +1181,13 @@
       .map((p) => {
         const sel = state.mediaSelected === p.id;
         const w = barWidth(p.x, min, max);
-        const title = t('mediaRowTitle', { name: p.name, elo: p.elo, price: formatMediaPackPrice(p.model) });
+        const ci = p.ci != null ? ' ±' + p.ci : '';
+        const rank = p.aaRank != null ? ' · ' + t('aaRankShort', { rank: p.aaRank }) : '';
+        const title = t('mediaRowTitle', { name: p.name, elo: p.elo, ci, price: formatMediaPackPrice(p.model), rank });
         return `
           <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(title)}">
             <span class="pd" style="background:${p.color}"></span>
-            <span class="name"><strong>${esc(p.name)}</strong><small>${p.elo} Elo</small></span>
+            <span class="name"><strong>${esc(p.name)}</strong><small>${p.elo}${ci} Elo</small></span>
             <span class="track" aria-hidden="true"><span class="fill" style="width:${w}%;background:${p.color}"></span></span>
             <span class="price">$${p.x.toFixed(2)}</span>
           </button>`;
@@ -1198,18 +1217,23 @@
     const leader = byElo[0];
     const value = front[0];
     const dominated = points.filter((p) => !front.some((f) => f.id === p.id));
+    const valueCi = value.ci != null ? ' ±' + value.ci : '';
+    const leaderCi = leader.ci != null ? ' ±' + leader.ci : '';
+    const tie = value.id !== leader.id && eloIntervalsOverlap(value, leader);
     let text;
     if (value.id === leader.id) {
-      text = t('mediaPickLeadsBoth', { name: esc(value.name), elo: value.elo, price: '$' + value.x.toFixed(2) });
+      text = t('mediaPickLeadsBoth', { name: esc(value.name), elo: value.elo, ci: valueCi, price: '$' + value.x.toFixed(2) });
     } else if (cfg.key === 'image') {
       const ratio = leader.x / value.x;
       text = t('mediaPickImage', {
         name: esc(value.name),
         elo: value.elo,
+        ci: valueCi,
         price: '$' + value.x.toFixed(2),
         ratio: ratio.toFixed(1),
         leader: esc(leader.name),
         leaderElo: leader.elo,
+        leaderCi,
         leaderPrice: '$' + leader.x.toFixed(2),
       });
       if (dominated.length) {
@@ -1221,12 +1245,15 @@
       text = t('mediaPickVideo', {
         name: esc(value.name),
         elo: value.elo,
+        ci: valueCi,
         price: '$' + value.x.toFixed(2),
         leader: esc(leader.name),
         leaderElo: leader.elo,
+        leaderCi,
         leaderPrice: '$' + leader.x.toFixed(2),
       });
     }
+    if (tie) text += t('mediaPickTieNote');
     els.mediaPick.innerHTML = `<span class="pick-label">${esc(t('mediaPickLabel', { mode: cfg.modeLabel }))}</span>${text}`;
   }
 
@@ -1460,9 +1487,16 @@
         ? t('dlgPerImageDefault', { price: '$' + m.unitCost.toFixed(3) })
         : t('dlgPerSecond', { price: formatCostShort(m.cost / 60) });
     const arenaName = model.kind === 'image' ? 'AA-Image-T2I v2.1' : 'AA-Video-T2V v2.1';
+    const eloMain = `${m.elo}${m.ci != null ? ' ±' + m.ci : ''}`;
+    const eloSub = [
+      arenaName,
+      t('dlgBlindVotes'),
+      m.ci != null ? t('dlgCi95') : '',
+      m.aaRank != null ? t('dlgAaRank', { rank: m.aaRank }) : '',
+    ].filter(Boolean).join(' · ');
     return `
       <div class="meta-box"><small>${esc(t('dlgApiListPrice'))}</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
-      <div class="meta-box"><small>${esc(t('dlgArenaElo'))}</small><b>${m.elo}</b><span>${esc(arenaName)} · ${esc(t('dlgBlindVotes'))}</span></div>
+      <div class="meta-box"><small>${esc(t('dlgArenaElo'))}</small><b>${esc(eloMain)}</b><span>${esc(eloSub)}</span></div>
       <div class="meta-box"><small>${esc(t('dlgModality'))}</small><b>${esc(model.kind === 'image' ? t('dlgImageGen') : t('dlgVideoGen'))}</b><span>${esc(model.kind === 'image' ? t('dlgT2i') : t('dlgT2v'))}</span></div>
       <div class="meta-box"><small>${esc(t('dlgReleased'))}</small><b>${esc(formatMediaRelease(m.release) || '—')}</b><span>${esc(model.open ? t('dlgOpenAvailable') : t('dlgHostedApi'))}</span></div>
     `;
@@ -1932,8 +1966,8 @@
       arrow: '→',
       units: { task: 'tâche réussie', images: '1 000 images', min: 'min', month: 'mois', for: 'pour' },
       qualitySourceLlm: 'LiveBench 2.0 · pondéré pour votre projet',
-      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
-      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo · IC 95 % ±',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo · IC 95 % ±',
       priceSourceLlm: 'LiveBench 2.0 · estimation aux prix listes',
       priceSourceImage: 'Prix API créateur · 1 000 images',
       priceSourceVideo: 'Prix API créateur · par minute',
@@ -1947,8 +1981,8 @@
         mediaBudget: 'Pour « {need}{ctx} », <b>{name}</b> est l’option la moins chère tout en restant sur la frontière qualité/prix : <b>{q}</b> à {c}.',
         mediaOpen: 'Pour « {need}{ctx} », <b>{name}</b> est l’unique modèle {kindWord} open weights de notre sélection : <b>{q}</b> à {c}.',
         mediaValue: 'Pour « {need}{ctx} », <b>{name}</b> est le meilleur rapport qualité/prix : <b>{q}</b> à {c}.{savings}',
-        savings: ' Soit environ {pct} % de moins que <b>{alt}</b> ({altElo} Elo).',
-        leaders: { video: 'notre classement vidéo', image: 'notre classement image' },
+        savings: ' Soit environ {pct} % de moins que <b>{alt}</b> ({altElo}).',
+        leaders: { video: 'notre sélection vidéo', image: 'notre sélection image' },
         units: { video: 'minute', image: 'image' },
         kinds: { video: 'vidéo', image: 'image' },
       },
@@ -2024,8 +2058,8 @@
       arrow: '→',
       units: { task: 'successful task', images: '1k images', min: 'min', month: 'month', for: 'for' },
       qualitySourceLlm: 'LiveBench 2.0 · weighted for your project',
-      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
-      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo · 95% CI ±',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo · 95% CI ±',
       priceSourceLlm: 'LiveBench 2.0 · list-price estimate',
       priceSourceImage: 'Creator API list price · 1k images',
       priceSourceVideo: 'Creator API list price · per minute',
@@ -2039,8 +2073,8 @@
         mediaBudget: 'For “{need}{ctx}”, <b>{name}</b> is the cheapest option that still sits on the value frontier: <b>{q}</b> at {c}.',
         mediaOpen: 'For “{need}{ctx}”, <b>{name}</b> is the only open-weight {kindWord} model in our selection: <b>{q}</b> at {c}.',
         mediaValue: 'For “{need}{ctx}”, <b>{name}</b> is the best value: <b>{q}</b> at {c}.{savings}',
-        savings: ' That is about {pct}% less than <b>{alt}</b> ({altElo} Elo).',
-        leaders: { video: 'our video ranking', image: 'our image ranking' },
+        savings: ' That is about {pct}% less than <b>{alt}</b> ({altElo}).',
+        leaders: { video: 'our video selection', image: 'our image selection' },
         units: { video: 'minute', image: 'image' },
         kinds: { video: 'video', image: 'image' },
       },
@@ -2116,8 +2150,8 @@
       arrow: '←',
       units: { task: 'مهمة ناجحة', images: '1000 صورة', min: 'دقيقة', month: 'شهر', for: 'لـ' },
       qualitySourceLlm: 'LiveBench 2.0 · موزون لمشروعك',
-      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo',
-      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo',
+      qualitySourceImage: 'AA-Image-T2I v2.1 · Elo · ثقة 95% ±',
+      qualitySourceVideo: 'AA-Video-T2V v2.1 · Elo · ثقة 95% ±',
       priceSourceLlm: 'LiveBench 2.0 · تقدير بأسعار القائمة',
       priceSourceImage: 'سعر API المطوّر · 1000 صورة',
       priceSourceVideo: 'سعر API المطوّر · لكل دقيقة',
@@ -2131,8 +2165,8 @@
         mediaBudget: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو الخيار الأرخص مع البقاء على حدّ الجودة/السعر: <b>{q}</b> بتكلفة {c}.',
         mediaOpen: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو النموذج الوحيد مفتوح الأوزان {kindWord} في مجموعتنا: <b>{q}</b> بتكلفة {c}.',
         mediaValue: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو أفضل قيمة مقابل السعر: <b>{q}</b> بتكلفة {c}.{savings}',
-        savings: ' أي أقل بنحو {pct}% من <b>{alt}</b> ({altElo} Elo).',
-        leaders: { video: 'في ترتيب الفيديو لدينا', image: 'في ترتيب الصور لدينا' },
+        savings: ' أي أقل بنحو {pct}% من <b>{alt}</b> ({altElo}).',
+        leaders: { video: 'ضمن اختيارنا للفيديو', image: 'ضمن اختيارنا للصور' },
         units: { video: 'دقيقة', image: 'صورة' },
         kinds: { video: 'لإنشاء الفيديو', image: 'لإنشاء الصور' },
       },
@@ -2364,6 +2398,8 @@
         provider: model.provider,
         open: Boolean(model.open),
         elo: md.elo,
+        ci: md.ci != null ? md.ci : null,
+        aaRank: md.aaRank != null ? md.aaRank : null,
         cost: md.cost,
         unitCost: md.unitCost,
         x: md.cost,
@@ -2440,7 +2476,7 @@
 
   function advisorQualityText(point, lang) {
     if (point.kind === 'llm') return `${formatScore(point.score)}/100`;
-    return `${point.elo} Elo`;
+    return eloText(point.elo, point.ci);
   }
 
   function advisorCostText(point, lang) {
@@ -2537,7 +2573,11 @@
     const altQuality = result.alternatives.find((alt) => alt.key === 'quality');
     if (altQuality && altQuality.point && altQuality.point.cost > p.cost && p.cost > 0) {
       const pct = Math.round((1 - p.cost / altQuality.point.cost) * 100);
-      savings = advFormat(E.savings, { pct, alt: esc(altQuality.point.name), altElo: altQuality.point.elo });
+      savings = advFormat(E.savings, {
+        pct,
+        alt: esc(altQuality.point.name),
+        altElo: esc(eloText(altQuality.point.elo, altQuality.point.ci)),
+      });
     }
     return advFormat(E.mediaValue, { ...mediaVars, savings });
   }

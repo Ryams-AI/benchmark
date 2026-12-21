@@ -3,8 +3,8 @@
 Une **page web unique, statique et sans backend** qui compare 29 modèles IA de 7 labos sur :
 
 - **la qualité** : scores LiveBench 2.0 (0–100) sur 7 suites, avec un score global pondéré ;
-- **le coût réel** : coût API estimé par tâche réussie (et non le prix au token) ;
-- **la génération média** : Elo des Arènes Artificial Analysis pour 4 modèles d'image et 2 modèles vidéo ;
+- **le coût réel** : coût API estimé par tâche réussie (et non le prix au token), pondéré par les mêmes poids de suites que le score global ;
+- **la génération média** : Elo des Arènes Artificial Analysis (avec intervalle de confiance à 95 %) pour 4 modèles d'image et 2 modèles vidéo, avec leur rang AA ;
 - **un conseiller de projet** : le visiteur décrit son projet (en français, en anglais ou en arabe), répond à deux questions, et obtient le modèle le plus adapté à son besoin et à son budget.
 
 La page est disponible en **français, anglais et arabe** (avec mise en page de droite à gauche pour l'arabe) : un sélecteur `FR / EN / AR` dans l'en-tête, dans le menu mobile et dans le conseiller change toute l'interface. Le choix est mémorisé dans le navigateur (`localStorage`) et, dans le conseiller, la langue du texte saisi est détectée automatiquement.
@@ -66,7 +66,7 @@ Le conseiller est **100 % côté navigateur** : aucune donnée n'est envoyée à
    - un modèle complémentaire est proposé quand le projet mêle plusieurs besoins (ex. vidéos e-commerce → GPT-6.2 Sol pour les scripts et descriptions produits).
 4. Le résultat affiche le modèle principal, une ou deux alternatives, le budget estimé et des boutons « Voir sur la page » / « Voir la fiche complète ». Les boutons `Modifier mes réponses` et `Recommencer` permettent de changer les réponses ; en cas de mise à jour live des données, une recommandation affichée est recalculée automatiquement.
 
-Exemple : « Mon projet est la création de vidéos professionnelles pour l'e-commerce. » → en meilleur rapport qualité/prix, **Gemini Omni 1.2 Flash** (1148 Elo, 6,26 $/min, ≈ 62,60 $/mois pour 10 min) ; en qualité maximale, **HappyWan** (1197 Elo, 12 $/min) ; en complément, **GPT-6.2 Sol** pour les scripts et descriptions produits.
+Exemple : « Mon projet est la création de vidéos professionnelles pour l'e-commerce. » → en meilleur rapport qualité/prix, **Gemini Omni 1.2 Flash** (1148 ±11 Elo, 6,26 $/min, ≈ 62,60 $/mois pour 10 min) ; en qualité maximale, **HappyWan** (1197 ±14 Elo, 12 $/min) ; en complément, **GPT-6.2 Sol** pour les scripts et descriptions produits.
 
 ## Mise à jour automatique (« live »)
 
@@ -86,7 +86,7 @@ Artificial Analysis Arenas (image, video) ─┘          │
    - `python scripts/build_data.py` récupère la dernière release LiveBench 2.0, les Elo/prix des Arènes image et vidéo, recalcule les scores et coûts ;
    - le script calcule un **`dataHash`** stable (scores, coûts, Elo, prix liste du catalogue, release) et l'écrit dans `data.json`, `data.js` et `version.json`.
 2. S'il y a un changement, le workflow **commit** les fichiers de données puis **déploie** le site sur GitHub Pages. Sans changement, rien n'est commité ni redéployé.
-3. Une page déjà ouverte interroge **`version.json` toutes les 30 secondes** (et immédiatement quand l'onglet redevient visible ou que le réseau revient). Si le `dataHash` diffère, elle charge `data.json` et **remplace les données en place** : graphiques, classements, cartes, annuaire et compteurs sont recalculés ; les filtres, le labo masqué, l'onglet média et le modèle sélectionné sont conservés quand c'est encore pertinent. Un toast « Live update applied » confirme la mise à jour.
+3. Une page déjà ouverte interroge **`version.json` toutes les 30 secondes** (et immédiatement quand l'onglet redevient visible ou que le réseau revient). Si le `dataHash` diffère, elle charge `data.json` et **remplace les données en place** : graphiques, classements, cartes, annuaire et compteurs sont recalculés ; les filtres, le labo masqué, l'onglet média et le modèle sélectionné sont conservés quand c'est encore pertinent. Un toast « Live update applied » (traduit dans la langue active) confirme la mise à jour.
 4. Si l'onglet était fermé, il chargera de toute façon la dernière version au prochain chargement.
 
 ### Ce qui est automatique… et ce qui ne l'est pas
@@ -117,23 +117,29 @@ Le score « All domains » est la moyenne pondérée de LiveBench :
 Long Agentic ×2 ; Coding ×1,5 ; Design ×1,5 ; Reasoning, Browser, Data Analysis, Research ×1.
 Un score manquant n'est jamais remplacé par 0 : le modèle est simplement absent du graphique et du classement.
 
+Tous les modèles viennent de la même release et du même harnais LiveBench (`20261216`). LiveBench précise que ses scores ne sont comparables qu'au sein d'un même harnais, d'une même image sandbox et d'un même jeu de tâches ; les jeux de tâches sont privés pour limiter la contamination, et les tâches de recherche interrogent le web en direct. Un écart d'un ou deux points n'est donc pas significatif.
+
 ### Coût par tâche réussie
 
-Source : fichier `cost.csv` de LiveBench 2.0 (dépense estimée à partir des tokens mesurés et des prix listes).
+Source : fichier `cost.csv` de LiveBench 2.0 (dépense estimée à partir des tokens mesurés et des prix listes enregistrés par LiveBench).
 
 ```text
-coût par tâche réussie = coût par tâche ÷ taux de réussite
-                       = dépense totale ÷ tâches réussies
+coût par tâche réussie = coût par tâche ÷ score (en %)
+coût global par tâche = Σ(poids de la suite × coût par tâche de la suite) ÷ Σ(poids)
+                       (mêmes poids que le score global : Long Agentic ×2,
+                        Coding et Design ×1,5, les autres ×1)
 ```
 
-Le coût inclut entrée, sortie, raisonnement et cache. Les prix affichés dans les fiches modèles sont les prix listes officiels par million de tokens (prix « peak » pour DeepSeek ; le off-peak est 50 % moins cher). Les modèles open weights utilisent les prix des API hébergées, pas le coût d'un GPU auto-hébergé.
+**Pourquoi ce choix ?** Additionner brutalement les coûts de toutes les questions donnerait un coût global dominé par les suites à nombreuses questions peu chères (raisonnement, analyse de données) et sous-pondérerait les tâches agentiques longues, alors que celles-ci comptent double dans le score global. Pondérer le coût avec les mêmes poids que le score — comme le fait Artificial Analysis pour son « cost per task » — rend la comparaison qualité/prix cohérente. Les vues par domaine utilisent le coût de la suite sélectionnée.
+
+Le coût suit l'usage réel des tokens : un modèle qui raisonne plus longtemps ou répond plus verbeusement coûte plus cher, même à prix au token égal. Il inclut entrée, sortie, raisonnement et cache. Les prix des fiches modèles sont les prix listes officiels actuels par million de tokens (prix « peak » pour DeepSeek ; le off-peak est 50 % moins cher). Les coûts du graphique utilisent les prix de tokens capturés par LiveBench (API du fournisseur, ou médiane des API hébergées pour certains modèles open weights), qui peuvent légèrement différer des prix listes de l'annuaire. Les modèles open weights utilisent les prix des API hébergées, pas le coût d'un GPU auto-hébergé.
 
 ### Média — Artificial Analysis Arenas
 
-- **Image** : [AA-Image-T2I v2.1](https://artificialanalysis.ai/image/leaderboard/text-to-image) (Elo, votes humains en aveugle), prix API pour 1 000 images.
-- **Vidéo** : [AA-Video-T2V v2.1](https://artificialanalysis.ai/video/leaderboard/text-to-video) (Elo, vidéo avec audio), prix API par minute.
+- **Image** : [AA-Image-T2I v2.1](https://artificialanalysis.ai/image/leaderboard/text-to-image) (Elo issu de votes humains en aveugle, intervalle de confiance à 95 %), prix API pour 1 000 images en 1024×1024. La ligne GPT Image 2.6 Sunburst correspond au mode qualité « max » d'OpenAI Images (prompts précédés d'une consigne d'image carrée).
+- **Vidéo** : [AA-Video-T2V v2.1](https://artificialanalysis.ai/video/leaderboard/text-to-video) (Elo texte-vers-vidéo avec audio, intervalle de confiance à 95 %), prix API par minute aux réglages évalués (1080p si disponible).
 
-Les modèles média ne sont pas mélangés avec les scores LLM.
+La page ne suit qu'une **sélection partielle** des classements Artificial Analysis (4 modèles image, 2 modèles vidéo) ; chaque modèle affiche son rang AA et son intervalle de confiance `±`. L'interface précise « parmi les modèles suivis » et signale lorsque deux intervalles de confiance se chevauchent (écart non significatif). Les modèles média ne sont pas mélangés avec les scores LLM.
 
 ### Périmètre des 29 modèles
 

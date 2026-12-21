@@ -8,7 +8,7 @@ window.BENCHMARK_DATA = {
     "pricingVerified": "2026-12-19",
     "tagline": "The most capable AI, per dollar.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-21T18:51:31Z",
+    "generatedAt": "2026-12-21T18:44:43Z",
     "dataHash": "7de8a621f8c5de88",
     "livebenchRelease": "20261216",
     "counts": {
