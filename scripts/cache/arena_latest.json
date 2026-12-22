@@ -10,7 +10,7 @@
     "gpt-image-2-6-sunburst": {
       "aaRank": 1,
       "ci": 13,
-      "elo": 1266,
+      "elo": 1265,
       "price": 210.72,
       "release": "Nov 2026"
     },
@@ -24,7 +24,7 @@
     "qwen-image-3-0-pro": {
       "aaRank": 28,
       "ci": 11,
-      "elo": 1092,
+      "elo": 1093,
       "price": 40.0,
       "release": "Jul 2026"
     }

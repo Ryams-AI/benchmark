@@ -5,8 +5,8 @@
     "pricingVerified": "2026-12-19",
     "tagline": "The most capable AI, per dollar.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-22T03:57:32Z",
-    "dataHash": "2cafa53d7d60fba7",
+    "generatedAt": "2026-12-22T06:30:50Z",
+    "dataHash": "d7e138c568306f0f",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 29,
@@ -1390,7 +1390,7 @@
       "pricingUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
       "note": "Artificial Analysis row: GPT Image 2.6 Sunburst (max), generated at quality \"max\" on OpenAI's Images API; prompts are prefixed with a square-image instruction so outputs are reliably square.",
       "media": {
-        "elo": 1266,
+        "elo": 1265,
         "ci": 13,
         "aaRank": 1,
         "cost": 210.72,
@@ -1440,7 +1440,7 @@
       "pricingUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
       "note": null,
       "media": {
-        "elo": 1092,
+        "elo": 1093,
         "ci": 11,
         "aaRank": 28,
         "cost": 40.0,
