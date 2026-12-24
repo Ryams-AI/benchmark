@@ -31,14 +31,14 @@
   },
   "video": {
     "gemini-omni-1-2-flash": {
-      "aaRank": 12,
+      "aaRank": 13,
       "ci": 11,
       "elo": 1149,
       "price": 6.26,
       "release": "Nov 2026"
     },
     "happywan": {
-      "aaRank": 4,
+      "aaRank": 5,
       "ci": 14,
       "elo": 1197,
       "price": 12.0,

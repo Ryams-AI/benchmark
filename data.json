@@ -5,8 +5,8 @@
     "pricingVerified": "2026-12-19",
     "tagline": "The most capable AI, per dollar.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-24T01:54:43Z",
-    "dataHash": "db863979c1e7ffa4",
+    "generatedAt": "2026-12-24T02:42:40Z",
+    "dataHash": "b1a94109e08f774f",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 29,
@@ -1492,7 +1492,7 @@
       "media": {
         "elo": 1149,
         "ci": 11,
-        "aaRank": 12,
+        "aaRank": 13,
         "cost": 6.26,
         "costUnit": "min",
         "unitCost": 6.26,
@@ -1517,7 +1517,7 @@
       "media": {
         "elo": 1197,
         "ci": 14,
-        "aaRank": 4,
+        "aaRank": 5,
         "cost": 12.0,
         "costUnit": "min",
         "unitCost": 12.0,
