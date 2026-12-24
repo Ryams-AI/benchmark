@@ -2,7 +2,7 @@
   "image": {
     "cosmos3-super": {
       "aaRank": 67,
-      "ci": 10,
+      "ci": 9,
       "elo": 986,
       "price": 40.0,
       "release": "May 2026"
@@ -17,7 +17,7 @@
     "nano-banana-3": {
       "aaRank": 5,
       "ci": 13,
-      "elo": 1213,
+      "elo": 1214,
       "price": 33.6,
       "release": "Dec 2026"
     },

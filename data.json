@@ -5,8 +5,8 @@
     "pricingVerified": "2026-12-19",
     "tagline": "The most capable AI, per dollar.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-23T01:14:27Z",
-    "dataHash": "c1adb8525d3777c5",
+    "generatedAt": "2026-12-24T01:54:43Z",
+    "dataHash": "db863979c1e7ffa4",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 29,
@@ -1415,7 +1415,7 @@
       "pricingUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
       "note": null,
       "media": {
-        "elo": 1213,
+        "elo": 1214,
         "ci": 13,
         "aaRank": 5,
         "cost": 33.6,
@@ -1466,7 +1466,7 @@
       "note": "Open weights on Hugging Face. AA leaderboard row: Cosmos3-Super-Text2Image.",
       "media": {
         "elo": 986,
-        "ci": 10,
+        "ci": 9,
         "aaRank": 67,
         "cost": 40.0,
         "costUnit": "1k images",
