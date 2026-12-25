@@ -29,13 +29,23 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from catalog import (
+    APPS,
     CATEGORIES,
+    COUNTRIES,
+    EXAMPLES,
+    EXAMPLES_AS_OF,
+    EXAMPLES_NOTE,
     LIVEBENCH_WEIGHTS,
     META,
     MODELS,
+    PAYMENTS,
+    PROFILES,
     PROVIDERS,
     SOURCES,
     URLS,
+    WEEKLY_AS_OF,
+    WEEKLY_PROMOS,
+    WEEKLY_WINDOW_DAYS,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -234,7 +244,7 @@ def refresh_media_from_arenas(models: list, offline: bool = False) -> int:
 
 
 # --------------------------------------------------------------------------- data build
-def compute_data_hash(release: str, models: list) -> str:
+def compute_data_hash(release: str, models: list, extra: dict | None = None) -> str:
     core = {
         "livebenchRelease": release,
         "pricingVerified": META["pricingVerified"],
@@ -243,9 +253,45 @@ def compute_data_hash(release: str, models: list) -> str:
         "categories": CATEGORIES,
         "sources": SOURCES,
         "models": models,
+        "apps": APPS,
+        "profiles": PROFILES,
+        "examples": EXAMPLES,
+        "weekly": (extra or {}).get("weekly"),
+        "countries": COUNTRIES,
     }
     blob = json.dumps(core, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:16]
+
+
+def build_weekly(models: list) -> dict:
+    """'What changed this week': new media models (release window) + price news."""
+    as_of = dt.date.fromisoformat(WEEKLY_AS_OF)
+    start = as_of - dt.timedelta(days=WEEKLY_WINDOW_DAYS)
+    new_models = []
+    for m in models:
+        released = (m.get("media") or {}).get("releasedAt")
+        if not released:
+            continue
+        try:
+            day = dt.date.fromisoformat(released)
+        except ValueError:
+            continue
+        if start < day <= as_of:
+            new_models.append({
+                "id": m["id"],
+                "name": m["name"],
+                "kind": m["kind"],
+                "provider": m["provider"],
+                "releasedAt": released,
+                "elo": (m.get("media") or {}).get("elo"),
+            })
+    new_models.sort(key=lambda x: (x["releasedAt"], x["name"]), reverse=True)
+    return {
+        "asOf": WEEKLY_AS_OF,
+        "since": start.isoformat(),
+        "newModels": new_models,
+        "changes": WEEKLY_PROMOS,
+    }
 
 
 def as_float(value):
@@ -418,6 +464,49 @@ def main() -> int:
         for sid in m.get("sourceIds", []):
             assert sid in source_ids, f"unknown source {sid} on {m['id']}"
 
+    # v2.1 — consumer apps, profiles, examples and weekly changes
+    model_ids = set(ids)
+    app_ids = [a["id"] for a in APPS]
+    assert len(app_ids) == len(set(app_ids)), "App ids must be unique"
+    for app in APPS:
+        for key in ("free", "paid", "watch", "paymentNote"):
+            assert set(app[key].keys()) == {"en", "fr", "ar"}, f"app {app['id']} needs en/fr/ar {key}"
+        assert app["payments"], f"app {app['id']} needs payment methods"
+        for pid in app["payments"]:
+            assert pid in PAYMENTS, f"unknown payment {pid} on {app['id']}"
+        for pid in (app.get("localPayments") or {}):
+            assert pid in {c["code"] for c in COUNTRIES}, f"unknown country {pid} on {app['id']}"
+            for pay in app["localPayments"][pid]:
+                assert pay in PAYMENTS, f"unknown local payment {pay} on {app['id']}"
+    assert len(PROFILES) == 7, "v2.1 expects 7 profiles"
+    profile_ids = [p["id"] for p in PROFILES]
+    assert len(profile_ids) == len(set(profile_ids)), "Profile ids must be unique"
+    for p in PROFILES:
+        assert set(p["label"].keys()) == {"en", "fr", "ar"}
+        assert set(p["picks"].keys()) == {"best", "value", "free"}, f"picks missing on {p['id']}"
+        for pick in p["picks"].values():
+            assert pick["app"] in app_ids, f"unknown app {pick['app']} on profile {p['id']}"
+            assert set(pick["why"].keys()) == {"en", "fr", "ar"}
+        assert p["example"] in EXAMPLES, f"unknown example {p['example']} on {p['id']}"
+        assert len(p["prompts"]) >= 2, f"profile {p['id']} needs at least 2 ready-to-copy prompts"
+        for pr in p["prompts"]:
+            assert set(pr["title"].keys()) == {"en", "fr", "ar"}
+            assert set(pr["text"].keys()) == {"en", "fr", "ar"}
+    for key, ex in EXAMPLES.items():
+        assert set(ex["prompt"].keys()) == {"en", "fr", "ar"}
+        for tool_id in ex.get("tools", []):
+            assert tool_id in model_ids, f"unknown tool {tool_id} in example {key}"
+        for eng in ex.get("engines", []):
+            assert eng["file"].startswith("examples/"), f"bad example file {eng['file']}"
+            if not (ROOT / eng["file"]).exists():
+                print(f"[warn] example image not generated yet: {eng['file']}", file=sys.stderr)
+    for wc in WEEKLY_PROMOS:
+        assert set(wc["title"].keys()) == {"en", "fr", "ar"}
+        assert set(wc["text"].keys()) == {"en", "fr", "ar"}
+        if wc.get("app"):
+            assert wc["app"] in app_ids, f"unknown app {wc['app']} in weekly changes"
+    weekly = build_weekly(models)
+
     counts_per_provider: dict[str, int] = {pid: 0 for pid in PROVIDERS}
     for m in models:
         counts_per_provider[m["provider"]] += 1
@@ -448,7 +537,7 @@ def main() -> int:
         assert m["kind"] in (c["kind"] for c in CATEGORIES), f"media kind not in categories: {m['id']}"
 
     # ------------------------------------------------------------------ output
-    data_hash = compute_data_hash(release, models)
+    data_hash = compute_data_hash(release, models, {"weekly": weekly})
 
     previous_generated_at = None
     previous_path = ROOT / "version.json"
@@ -479,6 +568,9 @@ def main() -> int:
         "openModels": len(open_models),
         "categories": len(CATEGORIES),
         "sources": len(SOURCES),
+        "apps": len(APPS),
+        "profiles": len(PROFILES),
+        "examples": len(EXAMPLES),
         "perProvider": counts_per_provider,
     }
 
@@ -512,6 +604,15 @@ def main() -> int:
         "providers": PROVIDERS,
         "categories": CATEGORIES,
         "models": models,
+        "apps": APPS,
+        "profiles": PROFILES,
+        "countries": COUNTRIES,
+        "payments": PAYMENTS,
+        "examples": {
+            "meta": {"asOf": EXAMPLES_AS_OF, "note": EXAMPLES_NOTE},
+            "items": EXAMPLES,
+        },
+        "weekly": weekly,
     }
 
     (ROOT / "data.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -537,7 +638,8 @@ def main() -> int:
 
     print(
         f"Built v{META['version']} · {len(models)} models | ranked LLMs: {len(ranked_llms)} | pending LLMs: {len(pending_llms)} | "
-        f"image tools: {len(image_models)} | video tools: {len(video_models)} | categories: {len(CATEGORIES)} | sources: {len(SOURCES)} | dataHash: {data_hash}"
+        f"image tools: {len(image_models)} | video tools: {len(video_models)} | categories: {len(CATEGORIES)} | sources: {len(SOURCES)} | "
+        f"apps: {len(APPS)} | profiles: {len(PROFILES)} | examples: {len(EXAMPLES)} | dataHash: {data_hash}"
     )
     print("Per-provider counts:", ", ".join(f"{PROVIDERS[k]['name']} {v}" for k, v in counts_per_provider.items() if v))
     for cat in CATEGORIES:
