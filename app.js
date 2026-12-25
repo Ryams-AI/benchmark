@@ -81,6 +81,7 @@
       label: tr.label || cat.label,
       short: tr.short || cat.short,
       description: tr.description || cat.description,
+      topLabel: tr.topLabel || cat.topLabel || t('insightTopIn', { cat: tr.label || cat.label }),
     };
   }
 
@@ -964,7 +965,7 @@
     const media = isMediaCat(cat);
     const picks = pickInsights(points, frontier);
     const defs = [
-      { key: 'top', label: t('insightTop'), icon: 'diamond', cls: 'ico-coral', hint: t('insightTopHint') },
+      { key: 'top', label: cat.topLabel || t('insightTopIn', { cat: cat.label }), icon: 'diamond', cls: 'ico-coral', hint: t('insightTopHint') },
       { key: 'value', label: t('insightValue'), icon: 'spark', cls: 'ico-blue', hint: t('insightValueHint') },
       { key: 'open', label: t('insightOpen'), icon: 'hex', cls: 'ico-pink', hint: t('insightOpenHint') },
       { key: 'budget', label: t('insightBudget'), icon: 'dollar', cls: 'ico-green', hint: t('insightBudgetHint') },
@@ -1010,7 +1011,9 @@
     if (!allPoints.length) {
       parts.push(media ? t('metaNoModels') : t('metaNoRanked'));
     } else if (visible.length === allPoints.length) {
-      parts.push(media ? t('metaModels', { n: visible.length }) : t('metaRanked', { n: visible.length }));
+      parts.push(media
+        ? t(visible.length === 1 ? 'metaModelsOne' : 'metaModels', { n: visible.length })
+        : t(visible.length === 1 ? 'metaRankedOne' : 'metaRanked', { n: visible.length }));
     } else {
       parts.push(media ? t('metaShowingModels', { n: visible.length, total: allPoints.length }) : t('metaShowing', { n: visible.length, total: allPoints.length }));
     }
@@ -1381,7 +1384,7 @@
     if (llms) parts.push(`${llms} ${t('kindLlm')}`);
     if (images) parts.push(`${images} ${t('kindImage')}`);
     if (videos) parts.push(`${videos} ${t('kindVideo')}`);
-    return `${total} ${t('modelsWord')} · ${parts.join(' + ')}`;
+    return `${total} ${t(total === 1 ? 'modelSingular' : 'modelsWord')} · ${parts.join(' + ')}`;
   }
 
   function tagLabel(tag) {
@@ -1470,7 +1473,9 @@
     els.dirRows.innerHTML = html.join('');
     els.dirRows.hidden = visibleModels.length === 0;
     els.dirEmpty.hidden = visibleModels.length !== 0;
-    els.dirShowing.textContent = t('dirShowing', { n: visibleModels.length, total: models.length });
+    els.dirShowing.textContent = visibleModels.length === 1
+      ? t('dirShowingOne', { total: models.length })
+      : t('dirShowing', { n: visibleModels.length, total: models.length });
     if (els.modelsTitle) els.modelsTitle.textContent = t('dirTitle', { n: meta.counts.total });
   }
 

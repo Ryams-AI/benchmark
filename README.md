@@ -39,7 +39,7 @@ python -m http.server 8080
 | **Benchmark** | Sélecteur des 4 catégories, graphique `Qualité vs coût` (échelle log), frontière de valeur, *kill zone* au clic, classement par coût, 4 cartes « meilleurs choix » (meilleur global, meilleur rapport qualité/prix, meilleur open weights, meilleur budget), filtres `Tous / Open weights / Propriétaire` et légende par fournisseur. |
 | **Advisor** | Le visiteur décrit son projet (français, anglais ou arabe) ; la page détecte le besoin, pose deux questions (priorité + volume) et recommande le modèle adapté, une alternative, un modèle complémentaire et un budget mensuel. |
 | **Models & tools** | Annuaire des 49 modèles/outils par fournisseur, recherche, filtres par catégorie (`Texte & raisonnement`, `Code & agents`, `Création d’images`, `Création de vidéos`, `Open weights`) et fiches détaillées : prix, contexte, scores v2, détail LiveBench, Elo ± IC, rang AA, réglages, sources certifiées. |
-| **Sources** | Les **20 sources certifiées** (classements, méthodologies, articles, pages officielles de tarifs/modèles) avec lien, éditeur, date de vérification, statut HTTP 200 et usage. |
+| **Sources** | Les **20 liens sources vérifiés** (classements, méthodologies, articles, pages officielles de tarifs/modèles) avec lien, éditeur, date de vérification, statut HTTP 200 et usage. |
 | **Methodology** | Poids des catégories, formule du coût, intervalles de confiance, limites de comparabilité, dates et synchronisation live. |
 
 ### Les 4 catégories en détail
@@ -57,7 +57,7 @@ python -m http.server 8080
 - Les pastilles de la légende affichent/masquent un fournisseur ; le filtre `Tous / Open weights / Propriétaire` s’applique à la catégorie active.
 - Dans **Models & tools**, cliquer une puce ouvre la fiche : pour un LLM, scores des 2 catégories + détail des 7 suites LiveBench ; pour un outil image/vidéo, Elo ± IC 95 %, rang AA, prix, réglage et note méthodologique.
 - Dans une fiche, le bouton « Voir sur le graphique » bascule sur la bonne catégorie et sélectionne le modèle.
-- Sélecteur de langue **FR / EN / AR** dans l’en-tête, le menu mobile et le conseiller ; en arabe l’interface passe en RTL et les graphiques restent lisibles de gauche à droite.
+- Sélecteur de langue **FR / EN / AR** unique dans l’en-tête (et dans le menu mobile sur petit écran) ; en arabe l’interface passe en RTL et les graphiques restent lisibles de gauche à droite.
 - Utilisable au clavier (points focusables, `Entrée`/`Espace`, `Échap` pour fermer une fiche).
 
 ### Advisor — « Quel modèle pour mon projet ? »
@@ -84,9 +84,9 @@ Exemples avec les données du 25 décembre 2026 :
   - Qualité maximale : **GPT Image 2.6 Sunburst** — 1265 ±13 Elo, 210,72 $/1 000 images.
   - Open weights : **Ming-Image-0.2-Design** — 1094 ±12 Elo, 14,97 $/1 000 images.
 
-## Les 20 sources certifiées
+## Les 20 sources (liens vérifiés)
 
-Toutes ont été récupérées et vérifiées (HTTP 200) le **2026-12-25** ; elles sont listées dans la section **Sources** de la page et dans `data.json` (`sources`).
+Les 20 liens ci-dessous ont répondu **HTTP 200** le **2026-12-25** (vérification de disponibilité du lien, pas une certification du contenu) ; ils sont listés dans la section **Sources** de la page et dans `data.json` (`sources`).
 
 | # | Source | Éditeur | Usage |
 |---|---|---|---|
@@ -115,14 +115,15 @@ Toutes ont été récupérées et vérifiées (HTTP 200) le **2026-12-25** ; ell
 
 ### Qualité LLM — LiveBench 2.0
 
-Source : [LiveBench 2.0](https://livebench.ai/), release **2026-12-16**, licence **CC BY 4.0**. Les 7 suites sont : Long Agentic, Reasoning, Coding, Browser, Data Analysis, Research et Design. Tous les LLM viennent de la même release et du même harnais ; LiveBench précise que les scores ne sont comparables qu’au sein d’un même harnais, d’une même image sandbox et d’un même jeu privé de tâches. Les tâches de recherche interrogent le web en direct : un écart d’un ou deux points n’est pas significatif. Un score manquant n’est jamais remplacé par 0 : le modèle est `PENDING` et exclu des classements.
+Source : [LiveBench 2.0](https://livebench.ai/), release **2026-12-16**, licence **CC BY 4.0**. Les 7 suites sont : Long Agentic, Reasoning, Coding, Browser, Data Analysis, Research et Design. Claude Opus 5.5 et Claude Sonnet 5.5 sont les versions évaluées par LiveBench 2.0 (release 2026-12-16) ; Anthropic annonce déjà Opus 5.6 et Sonnet 5.6, pas encore évalués dans cette release (précisé dans leur fiche). Tous les LLM viennent de la même release et du même harnais ; LiveBench précise que les scores ne sont comparables qu’au sein d’un même harnais, d’une même image sandbox et d’un même jeu privé de tâches. Les tâches de recherche interrogent le web en direct : un écart d’un ou deux points n’est pas significatif. Un score manquant n’est jamais remplacé par 0 : le modèle est `PENDING` et exclu des classements.
 
 ### Coût par tâche réussie (catégories LLM)
 
 Source : `cost.csv` de LiveBench 2.0 (dépense estimée à partir des tokens mesurés et des prix listes enregistrés par LiveBench).
 
 ```text
-coût par tâche réussie = coût par tâche ÷ score de la catégorie (%)
+coût par tâche réussie = coût par tâche ÷ (score de la catégorie / 100)
+                       = coût par tâche × 100 ÷ score
 coût par tâche (catégorie) = Σ(poids suite × coût par tâche de la suite) ÷ Σ(poids)
 ```
 
