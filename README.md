@@ -1,6 +1,6 @@
-# BENCHMARK v2 — 4 categories of AI models & creative tools, live
+# BENCHMARK v2.1 — 4 categories of AI models & creative tools, live
 
-Une **page web unique, statique et sans backend** qui compare **49 modèles et outils** répartis dans **4 catégories** :
+Une **page web unique, statique et sans backend** qui compare **49 modèles et outils** répartis dans **4 catégories**, avec en plus des **sections par métier** (« Je suis… »), un catalogue d’**applications grand public** (prix mensuels, limites gratuites, pays et cartes), un **comparateur 2–3 outils**, des **exemples réels** et un bloc **« What changed this week »** :
 
 | Catégorie | Ce qui est comparé | Qualité | Coût affiché | Modèles suivis |
 |---|---|---|---|---|
@@ -36,7 +36,10 @@ python -m http.server 8080
 
 | Section | Contenu |
 |---|---|
-| **Benchmark** | Sélecteur des 4 catégories, graphique `Qualité vs coût` (échelle log), frontière de valeur, *kill zone* au clic, classement par coût, 4 cartes « meilleurs choix » (meilleur global, meilleur rapport qualité/prix, meilleur open weights, meilleur budget), filtres `Tous / Open weights / Propriétaire` et légende par fournisseur. |
+| **Benchmark** | Sélecteur des 4 catégories, graphique `Qualité vs coût` (échelle log), frontière de valeur, *kill zone* au clic, classement par coût, 4 cartes « meilleurs choix » (meilleur global, meilleur rapport qualité/prix, meilleur open weights, meilleur budget), filtres `Tous / Open weights / Propriétaire` et légende par fournisseur. En tête : **What changed this week** (nouveaux modèles de la fenêtre de 14 jours + baisses de prix/promos). |
+| **For you (« Je suis… »)** | 7 profils métier (e-commerce, marketing & créateurs, étudiants & enseignants, développeurs, designers, bureaux & comptabilité, traducteurs) ; pour chacun : besoins, **3 picks — best, best value, free** (avec offre et prix de l’app), **2 prompts prêts à copier** et un **exemple réel** du même prompt (image générée pour la page). |
+| **Apps & prices** | 12 applications grand public (ChatGPT, Claude, Google AI, Canva, CapCut, Pika, Gemini Notebook/NotebookLM, DeepL, Ideogram, Runway, Midjourney, ElevenLabs) avec **prix mensuels des abonnements**, **limites gratuites**, notes de vigilance, et sélecteur **« Can I use it in my country? »** (12 pays, disponibilité, cartes/moyens de paiement globaux et locaux, prix local DZ pour Google AI). |
+| **Compare** | Comparateur **2 ou 3 outils** côte à côte : catégorie, qualité (scores LiveBench ou Elo ± IC), coût, prix liste, accès (open weights/contexte ou date), « idéal pour » et sources. |
 | **Advisor** | Le visiteur décrit son projet (français, anglais ou arabe) ; la page détecte le besoin, pose deux questions (priorité + volume) et recommande le modèle adapté, une alternative, un modèle complémentaire et un budget mensuel. |
 | **Models & tools** | Annuaire des 49 modèles/outils par fournisseur, recherche, filtres par catégorie (`Texte & raisonnement`, `Code & agents`, `Création d’images`, `Création de vidéos`, `Open weights`) et fiches détaillées : prix, contexte, scores v2, détail LiveBench, Elo ± IC, rang AA, réglages, sources certifiées. |
 | **Sources** | Les **20 liens sources vérifiés** (classements, méthodologies, articles, pages officielles de tarifs/modèles) avec lien, éditeur, date de vérification, statut HTTP 200 et usage. |
@@ -48,6 +51,16 @@ python -m http.server 8080
 - **Code & agents** = moyenne pondérée LiveBench 2.0 : code ×2, agents longue durée ×2, navigateur ×1,5.
 - **Création d’images** = Elo AA-Image-T2I v2.1 (votes humains en aveugle par paires) + prix API liste pour 1 000 images en 1024×1024.
 - **Création de vidéos** = Elo AA-Video-T2V v2.1 (vidéo avec audio) + prix API liste par minute aux réglages évalués (1080p si disponible).
+
+### Nouveautés v2.1 — apps grand public, profils, exemples, comparateur
+
+- **Profil « Je suis… »** : les picks `best`, `best value` et `free` sont des apps ou suites du catalogue grand public (catalogue `APPS` dans `scripts/catalog.py`), distincts des classements API des 49 modèles. Les prompts sont fournis en FR / EN / AR et copiables en un clic.
+- **Apps & prix** : les prix sont ceux des pages officielles des éditeurs (vérifiés le 25 décembre 2026), pas les prix API. Exemples : ChatGPT Free 0 $ / Go 5 $ / Plus 20 $ / Pro dès 100 $ par mois ; Claude Free / Pro 20 $ (17 $ en annuel) / Max 100 $ / Ultra 200 $ ; Google AI Plus / Pro / Ultra (675 / 2 700 / 13 500 DZD par mois en Algérie) ; Canva Pro dès 6,50 $ en annuel ; CapCut Pro 11 $ ; Pika Starter 10 $ ; DeepL Individual 7,49 € en annuel ; ElevenLabs Starter 5–6 $ ; Ideogram à l’acte dès 10 $ ou Plus 24 $ de crédits/mois ; Runway Standard 12–15 $ ; Midjourney Basic 10 $ ; Pika Creator 35 $ / Fancy 95 $. Deux apps n’ont pas d’offre gratuite : Ideogram et Midjourney.
+- **Pays et paiement** : le sélecteur couvre 12 pays (France, Maroc, Algérie, Tunisie, États-Unis, Canada, Royaume-Uni, Allemagne, Espagne, Arabie saoudite, Émirats arabes unis, Égypte). La disponibilité et les moyens de paiement sont fondés sur les listes pays et pages d’aide des éditeurs (OpenAI, Anthropic, Canva, Google, etc.) ; les options locales connues sont signalées (Fawry en Égypte et Klarna en France/Espagne pour Canva, SEPA en France/Allemagne/Espagne pour DeepL, Sofort en Allemagne pour Canva). La vérification finale reste celle du paiement.
+- **Comparateur 2–3 outils** : sélection dans les 49 modèles/outils (16 LLM classés + 7 en attente + 14 image + 12 vidéo) ; colonnes alignées sur les mêmes lignes, avec la métrique propre à chaque type (score 0–100 et coût par tâche réussie pour les LLM ; Elo ± IC et prix image/minute pour les médias).
+- **Exemples réels** : 7 prompts (un par profil), chacun illustré par une image réellement générée pour cette page avec **Sana** via la démo gratuite **Pollinations** (seed 42, 1:1, WebP 960 px, filigrane Pollinations visible). Les images sont dans `examples/` et servent aussi de base aux outils cités dans les profils. La génération via les API payantes du catalogue n’était pas disponible dans cet environnement (crédits/quota épuisés) ; ces exemples sont donc des sorties réelles d’un moteur de démo ouvert, pas des sorties des endpoints commerciaux classés.
+- **What changed this week** : fenêtre de 14 jours au 25 décembre 2026 (nouveaux modèles : Muse Video 2 720p, Muse Image 2, Dreamina Seedance 2.6, PixVerse V7, Kling 4.5 Preview) + nouvelles LiveBench 20261216 et promos/prix (Pika, ElevenLabs, Canva, Runway). Les données sont recalculées par `scripts/build_data.py` (`weekly`).
+- Le total reste **49 modèles/outils**, **4 catégories** et **20 sources vérifiées** ; la formule de coût, les libellés « Lien vérifié », « / tâche réussie », « 1 modèle » et les notes Claude 5.5 / 5.6 sont inchangés.
 
 ### Interactions
 

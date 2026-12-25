@@ -120,6 +120,9 @@
     mediaSelected: null,
     dirQuery: '',
     dirFilter: 'all', // all | llm | media | open
+    profile: 'ecommerce',
+    country: null,
+    compare: ['gpt-6-3-astra', 'gemini-4-neon'],
     lastFocus: null,
     checkingLive: false,
     advisor: {
@@ -1771,6 +1774,8 @@
         videos: meta.counts.videos,
         sources: (DATA.sources || []).length,
         categories: categories.length,
+        apps: (DATA.apps || []).length,
+        profiles: (DATA.profiles || []).length,
       });
     }
 
@@ -3098,6 +3103,473 @@
   }
 
   /* ======================================================================
+     v2.1 — weekly changes, speciality profiles, consumer apps, compare
+     ====================================================================== */
+
+  function locText(obj) {
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[currentLang] || obj.en || obj.fr || obj.ar || '';
+  }
+
+  function findApp(id) {
+    return (DATA.apps || []).find((a) => a.id === id) || null;
+  }
+
+  function findProfile(id) {
+    return (DATA.profiles || []).find((p) => p.id === id) || null;
+  }
+
+  function findCountry(code) {
+    return (DATA.countries || []).find((c) => c.code === code) || null;
+  }
+
+  function paymentLabel(pid) {
+    const map = DATA.payments || {};
+    return map[pid] || pid;
+  }
+
+  function initV21State() {
+    let stored = '';
+    try {
+      stored = String(window.localStorage.getItem('benchmark-country') || '').toUpperCase();
+    } catch (error) {
+      stored = '';
+    }
+    const countries = DATA.countries || [];
+    if (countries.length) {
+      if (stored && countries.some((c) => c.code === stored)) state.country = stored;
+      else if (!state.country || !countries.some((c) => c.code === state.country)) {
+        state.country = currentLang === 'fr' ? 'FR' : currentLang === 'ar' ? 'MA' : 'US';
+        if (!countries.some((c) => c.code === state.country)) state.country = countries[0].code;
+      }
+    }
+    const profiles = DATA.profiles || [];
+    if (profiles.length && !profiles.some((p) => p.id === state.profile)) state.profile = profiles[0].id;
+    if (!Array.isArray(state.compare)) state.compare = [];
+    state.compare = state.compare.filter((id) => MODEL_BY_ID.has(id));
+    if (state.compare.length < 2) {
+      const defaults = ['gpt-6-3-astra', 'gemini-4-neon'].filter((id) => MODEL_BY_ID.has(id) && !state.compare.includes(id));
+      state.compare = [...state.compare, ...defaults].slice(0, 3);
+      if (state.compare.length < 2) {
+        const rest = models.filter((m) => !state.compare.includes(m.id)).slice(0, 2 - state.compare.length).map((m) => m.id);
+        state.compare = [...state.compare, ...rest];
+      }
+    }
+    if (state.compare.length > 3) state.compare = state.compare.slice(0, 3);
+  }
+
+  /* ------------------------------------------------------ What changed */
+
+  function renderWeekly() {
+    const modelsEl = $('weekly-models');
+    const changesEl = $('weekly-changes');
+    const rangeEl = $('weekly-range');
+    if (!modelsEl || !changesEl) return;
+    const weekly = DATA.weekly;
+    if (!weekly) {
+      modelsEl.innerHTML = '';
+      changesEl.innerHTML = '';
+      if (rangeEl) rangeEl.textContent = '';
+      return;
+    }
+    if (rangeEl) rangeEl.textContent = t('weeklyRange', { date: formatVerified(weekly.asOf) });
+
+    const newModels = weekly.newModels || [];
+    modelsEl.innerHTML = newModels.length
+      ? newModels.map((m) => {
+          const prov = providers[m.provider] ? providers[m.provider].name : m.provider;
+          return `<button type="button" class="weekly-item" data-open-model="${esc(m.id)}">
+            <span class="weekly-kind">${esc(t('weeklyKindModel'))}</span>
+            <span class="weekly-item-body">
+              <span class="weekly-item-title">${esc(m.name)}</span>
+              <span class="weekly-item-meta">${esc(prov)} · ${esc(t('weeklyReleased', { date: formatVerified(m.releasedAt) }))}${m.elo ? ' · ' + esc(String(m.elo)) + ' Elo' : ''}</span>
+            </span>
+          </button>`;
+        }).join('')
+      : `<p class="weekly-empty">${esc(t('weeklyNoModels'))}</p>`;
+
+    const changes = weekly.changes || [];
+    changesEl.innerHTML = changes.length
+      ? changes.map((c) => {
+          const app = c.app ? findApp(c.app) : null;
+          const url = c.url || (app && app.url) || '#';
+          const kindCls = c.kind === 'promo' ? ' is-promo' : c.kind === 'benchmark' ? ' is-benchmark' : '';
+          const kindLabel = c.kind === 'promo' ? t('weeklyKindPromo') : c.kind === 'benchmark' ? t('weeklyKindBenchmark') : t('weeklyKindModel');
+          return `<div class="weekly-item">
+            <span class="weekly-kind${kindCls}">${esc(kindLabel)}</span>
+            <span class="weekly-item-body">
+              <span class="weekly-item-title">${esc(locText(c.title))}</span>
+              <span class="weekly-item-text">${esc(locText(c.text))}</span>
+              <span class="weekly-item-meta">${esc(formatVerified(c.date))}${app ? ' · ' + esc(app.name) : ''}</span>
+              <a class="weekly-item-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t('weeklyDetails'))} ↗</a>
+            </span>
+          </div>`;
+        }).join('')
+      : `<p class="weekly-empty">${esc(t('weeklyNoChanges'))}</p>`;
+  }
+
+  /* ---------------------------------------------------------- Profiles */
+
+  function profileExampleHtml(p) {
+    const examples = DATA.examples || {};
+    const ex = (examples.items || {})[p.example];
+    if (!ex) return `<div class="example-card"><div class="example-body"><p class="example-meta">${esc(t('pfExampleMissing'))}</p></div></div>`;
+    const engines = ex.engines || [];
+    const media = engines.map((eng) => `
+      <figure class="example-figure" data-missing="${esc(t('pfExampleMissing'))}">
+        <img src="${esc(eng.file)}" alt="${esc(eng.name + ' — ' + eng.demo)}" loading="lazy" decoding="async">
+        <figcaption>${esc(eng.name)}</figcaption>
+      </figure>`).join('');
+    const toolChips = (ex.tools || []).map((id) => {
+      const m = MODEL_BY_ID.get(id);
+      if (!m) return '';
+      return `<button type="button" class="tool-chip" data-open-model="${esc(m.id)}">${esc(m.name)}</button>`;
+    }).join('');
+    const engineLine = engines.length
+      ? t('pfExampleEngine', { name: engines.map((e) => e.name).join(', '), demo: engines.map((e) => e.demo).join(', ') })
+      : t('pfExampleMissing');
+    const note = examples.meta ? locText(examples.meta.note) : '';
+    return `<div class="example-card">
+      <div class="example-media-grid">${media}</div>
+      <div class="example-body">
+        <div>
+          <div class="example-prompt-head">
+            <span class="example-prompt-label">${esc(t('pfExample'))}</span>
+            <button type="button" class="copy-btn" data-copy-example="${esc(p.example)}">${esc(t('pfCopy'))}</button>
+          </div>
+          <p class="example-prompt-text">${esc(locText(ex.prompt))}</p>
+        </div>
+        ${toolChips ? `<div class="example-tools"><span class="example-tools-label">${esc(t('pfExampleTools'))}</span>${toolChips}</div>` : ''}
+        <div class="example-meta">${esc(engineLine)}</div>
+        ${note ? `<div class="example-meta">${esc(note)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function renderProfiles() {
+    const tabs = $('profile-tabs');
+    const body = $('profile-body');
+    if (!tabs || !body) return;
+    const profiles = DATA.profiles || [];
+    if (!profiles.length) {
+      tabs.innerHTML = '';
+      body.innerHTML = '';
+      return;
+    }
+    if (!profiles.some((p) => p.id === state.profile)) state.profile = profiles[0].id;
+    tabs.innerHTML = profiles.map((p) => {
+      const active = p.id === state.profile;
+      return `<button type="button" class="profile-tab${active ? ' is-active' : ''}" role="tab" id="profile-tab-${esc(p.id)}" aria-selected="${active}" aria-controls="profile-panel" tabindex="${active ? '0' : '-1'}" data-profile="${esc(p.id)}"><span class="p-icon" aria-hidden="true">${esc(p.icon || '')}</span><span>${esc(locText(p.label))}</span></button>`;
+    }).join('');
+    const p = findProfile(state.profile);
+    if (!p) {
+      body.innerHTML = '';
+      return;
+    }
+    const picks = ['best', 'value', 'free'].map((kind) => {
+      const pick = p.picks ? p.picks[kind] : null;
+      const app = pick ? findApp(pick.app) : null;
+      if (!pick || !app) return '';
+      const badge = kind === 'best' ? t('pfBest') : kind === 'value' ? t('pfValue') : t('pfFree');
+      const plan = kind === 'free' ? locText(app.free) : locText(app.paid);
+      return `<article class="pick-card is-${kind}">
+        <span class="pick-badge">${esc(badge)}</span>
+        <h4 class="pick-app">${esc(app.name)}</h4>
+        <span class="pick-vendor">${esc(app.vendor)}</span>
+        <p class="pick-plan">${esc(plan)}</p>
+        <p class="pick-why">${esc(locText(pick.why))}</p>
+        <a class="pick-link" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer">${esc(t('pfSeeApp'))}</a>
+      </article>`;
+    }).join('');
+    const prompts = (p.prompts || []).map((pr, idx) => `
+      <div class="prompt-card">
+        <div class="prompt-head">
+          <span class="prompt-title">${esc(locText(pr.title))}</span>
+          <button type="button" class="copy-btn" data-copy-prompt="${esc(p.id)}:${idx}">${esc(t('pfCopy'))}</button>
+        </div>
+        <p class="prompt-text">${esc(locText(pr.text))}</p>
+      </div>`).join('');
+    const needs = (p.needs || []).map((n) => `<li class="need-tag">${esc(locText(n))}</li>`).join('');
+    body.innerHTML = `
+      <div class="profile-top">
+        <div class="profile-heading">
+          <span class="profile-heading-icon" aria-hidden="true">${esc(p.icon || '')}</span>
+          <div>
+            <small>${esc(t('pfProfileFor'))}</small>
+            <h3>${esc(locText(p.label))}</h3>
+          </div>
+        </div>
+        <ul class="profile-needs" aria-label="${esc(t('pfNeeds'))}">${needs}</ul>
+      </div>
+      <div class="profile-picks" id="profile-panel" role="tabpanel" aria-labelledby="profile-tab-${esc(p.id)}">${picks}</div>
+      <div class="profile-lower">
+        <div>
+          <h4 class="profile-col-title">${esc(t('pfPrompts'))}</h4>
+          <div class="prompt-list">${prompts}</div>
+        </div>
+        <div>
+          <h4 class="profile-col-title">${esc(t('pfExample'))}</h4>
+          ${profileExampleHtml(p)}
+        </div>
+      </div>`;
+  }
+
+  /* ------------------------------------------------------------- Apps */
+
+  function renderApps() {
+    const chipsEl = $('country-chips');
+    const noteEl = $('apps-country-note');
+    const grid = $('apps-grid');
+    if (!chipsEl || !grid) return;
+    const countries = DATA.countries || [];
+    const apps = DATA.apps || [];
+    if (!countries.length || !apps.length) {
+      chipsEl.innerHTML = '';
+      grid.innerHTML = '';
+      if (noteEl) noteEl.textContent = '';
+      return;
+    }
+    if (!countries.some((c) => c.code === state.country)) state.country = countries[0].code;
+    chipsEl.innerHTML = countries.map((c) => `<button type="button" class="country-chip${c.code === state.country ? ' is-active' : ''}" data-country="${esc(c.code)}" aria-pressed="${c.code === state.country}"><span class="flag" aria-hidden="true">${esc(c.flag)}</span>${esc(locText(c.label))}</button>`).join('');
+    const country = findCountry(state.country) || countries[0];
+    const countryName = locText(country.label);
+    if (noteEl) noteEl.innerHTML = `<b>${esc(country.flag + ' ' + countryName)}</b> — ${esc(t('appsCheckoutNote'))}`;
+
+    grid.innerHTML = apps.map((app) => {
+      const available = (app.countries || []).includes(country.code);
+      const localPays = ((app.localPayments || {})[country.code] || []);
+      const pays = [...new Set([...(app.payments || []), ...localPays])];
+      const localPrice = (app.localPricing || {})[country.code];
+      const payChips = pays.map((pid) => `<span class="pay-chip${localPays.includes(pid) ? ' is-local' : ''}">${esc(paymentLabel(pid))}</span>`).join('');
+      const catLabel = t(`appCat.${app.category}`);
+      const freeBadge = app.hasFree
+        ? `<span class="app-badge is-free">${esc(t('appsFreeBadge'))}</span>`
+        : `<span class="app-badge is-nofree">${esc(t('appsNeverFree'))}</span>`;
+      return `<article class="app-card" data-app-id="${esc(app.id)}">
+        <div class="app-head">
+          <div>
+            <h3 class="app-name">${esc(app.name)}</h3>
+            <span class="app-vendor">${esc(app.vendor)} · ${esc(catLabel)}</span>
+          </div>
+          <div class="app-badges">${freeBadge}<span class="app-badge is-paid">${esc(t('pfPaidPlans'))}</span></div>
+        </div>
+        <span class="app-available">${available ? '✓ ' + esc(t('appsAvailableIn', { country: countryName })) : esc(t('appsNotAvailable', { country: countryName }))}</span>
+        <div class="app-block"><small>${esc(t('pfFreePlan'))}</small><p>${esc(locText(app.free))}</p></div>
+        <div class="app-block"><small>${esc(t('pfPaidPlans'))}</small><p>${esc(locText(app.paid))}</p></div>
+        ${localPrice ? `<div class="app-local-price">${esc(t('appsLocalPrice'))}: ${esc(locText(localPrice))}</div>` : ''}
+        <div class="app-block"><small>${esc(t('appsCards'))}</small><div class="app-pays">${payChips}</div></div>
+        <p class="app-pay-note">${esc(locText(app.paymentNote))}</p>
+        <div class="app-watch"><b>${esc(t('appsWatch'))}:</b> ${esc(locText(app.watch))}</div>
+        <div class="app-foot">
+          <span class="app-cat">${esc(catLabel)}</span>
+          <a class="app-link" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer">${esc(t('appsPlansLink'))}</a>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------- Compare */
+
+  function compareQualityCell(m) {
+    if (m.kind === 'llm') {
+      if (!m.livebench || !m.categoryStats) return `<span class="compare-pending">${esc(t('comparePending'))}</span>`;
+      const llmCats = categories.filter((c) => c.kind === 'llm');
+      const items = llmCats.map((raw) => {
+        const st = m.categoryStats[raw.id];
+        if (!st) return '';
+        return `<li><span class="cl-label">${esc(categoryText(raw).label)}</span><span class="cl-val">${esc(formatScore(st.quality))} / 100</span></li>`;
+      }).join('');
+      return `<ul class="compare-list">${items}</ul><div class="compare-sub">${esc(t('dlgLivebench'))} · ${esc(formatRelease(meta.livebenchRelease))}</div>`;
+    }
+    const md = m.media || {};
+    const arenaName = m.kind === 'image' ? 'AA-Image-T2I v2.1' : 'AA-Video-T2V v2.1';
+    const main = `Elo ${md.elo != null ? md.elo : '—'}${md.ci != null ? ' ±' + md.ci : ''}`;
+    const sub = [arenaName, md.aaRank != null ? t('dlgAaRank', { rank: md.aaRank }) : ''].filter(Boolean).join(' · ');
+    return `<div class="compare-main">${esc(main)}</div><div class="compare-sub">${esc(sub)}</div>`;
+  }
+
+  function compareCostCell(m) {
+    if (m.kind === 'llm') {
+      if (!m.categoryStats) return '—';
+      const llmCats = categories.filter((c) => c.kind === 'llm');
+      const items = llmCats.map((raw) => {
+        const st = m.categoryStats[raw.id];
+        if (!st) return '';
+        return `<li><span class="cl-label">${esc(categoryText(raw).label)}</span><span class="cl-val">${esc(t('dlgCostPerTask', { cost: formatCostShort(st.cost.success) }))}</span></li>`;
+      }).join('');
+      return `<ul class="compare-list">${items}</ul>`;
+    }
+    return `<div class="compare-main">${esc(formatMediaPackPrice(m))}</div><div class="compare-sub">${esc(mediaUnitPriceText(m))}</div>`;
+  }
+
+  function comparePriceCell(m) {
+    if (m.kind === 'llm') {
+      const price = m.price || {};
+      const main = price.in == null || price.out == null
+        ? t('dlgVaries')
+        : t('dlgPriceMain', { in: formatListPrice(price.in), out: formatListPrice(price.out) });
+      return `<div class="compare-main">${esc(main)}</div><div class="compare-sub">${esc(modelPriceNote(m) || t('dlgPriceSubDefault'))}</div>`;
+    }
+    const md = m.media || {};
+    return `<div class="compare-main">${esc(mediaUnitPriceText(m))}</div><div class="compare-sub">${esc(m.kind === 'image' ? t('costNounImage') : t('costNounVideo'))}${md.cost != null ? ' · ' + esc(formatMediaPackPrice(m)) : ''}</div>`;
+  }
+
+  function compareAccessCell(m) {
+    const main = m.open ? t('dlgOpenWeights') : t('dlgProprietary');
+    let sub = '';
+    if (m.kind === 'llm') sub = m.context ? t('dlgTokens', { n: m.context }) : t('dlgNotStated');
+    else sub = m.media && m.media.release ? formatMediaRelease(m.media.release) : '';
+    return `<div class="compare-main">${esc(main)}</div><div class="compare-sub">${esc(sub)}</div>`;
+  }
+
+  function compareSourcesCell(m) {
+    const ids = m.sourceIds || [];
+    if (!ids.length) return '—';
+    const list = DATA.sources || [];
+    const links = ids.map((sid) => {
+      const src = list.find((x) => x.id === sid);
+      if (!src) return esc(sid);
+      return `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer" title="${esc(src.name)}">${esc(src.id)} · ${esc(src.publisher)}</a>`;
+    }).join('');
+    return `<div class="compare-sources">${links}</div>`;
+  }
+
+  function compareOptionsHtml(selectedId) {
+    const groups = [
+      { label: t('compareGroupLlm'), list: models.filter((m) => m.kind === 'llm') },
+      { label: categoryLabel('image_generation'), list: models.filter((m) => m.kind === 'image') },
+      { label: categoryLabel('video_generation'), list: models.filter((m) => m.kind === 'video') },
+    ];
+    return groups.map((g) => {
+      if (!g.list.length) return '';
+      return `<optgroup label="${esc(g.label)}">${g.list.map((m) => {
+        const taken = m.id !== selectedId && state.compare.includes(m.id);
+        const pending = m.kind === 'llm' && !m.livebench ? ' · ' + t('comparePendingShort') : '';
+        const selected = m.id === selectedId ? ' selected' : '';
+        return `<option value="${esc(m.id)}"${selected}${taken ? ' disabled' : ''}>${esc(m.name + pending)}</option>`;
+      }).join('')}</optgroup>`;
+    }).join('');
+  }
+
+  function renderCompare() {
+    const pickers = $('compare-pickers');
+    const wrap = $('compare-table-wrap');
+    if (!pickers || !wrap) return;
+    state.compare = (state.compare || []).filter((id, idx, arr) => MODEL_BY_ID.has(id) && arr.indexOf(id) === idx);
+    if (state.compare.length < 2) {
+      const defaults = ['gpt-6-3-astra', 'gemini-4-neon'].filter((id) => MODEL_BY_ID.has(id) && !state.compare.includes(id));
+      state.compare = [...state.compare, ...defaults].slice(0, 3);
+      if (state.compare.length < 2) {
+        const rest = models.filter((m) => !state.compare.includes(m.id)).slice(0, 2 - state.compare.length).map((m) => m.id);
+        state.compare = [...state.compare, ...rest];
+      }
+    }
+    if (state.compare.length > 3) state.compare = state.compare.slice(0, 3);
+
+    pickers.innerHTML = state.compare.map((id, idx) => `
+      <div class="compare-pick">
+        <div class="compare-pick-head">
+          <label class="compare-pick-label" for="compare-select-${idx}">${esc(t('comparePick', { n: idx + 1 }))}</label>
+          <button type="button" class="compare-remove" data-compare-remove="${idx}" ${state.compare.length <= 2 ? 'disabled' : ''}>${esc(t('compareRemove'))}</button>
+        </div>
+        <div class="select-wrap">
+          <select class="model-select" id="compare-select-${idx}" data-compare-slot="${idx}">
+            <option value="">${esc(t('compareChoose'))}</option>
+            ${compareOptionsHtml(id)}
+          </select>
+          <svg class="select-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>`).join('') + (state.compare.length < 3
+        ? `<div class="compare-add-wrap"><button type="button" class="compare-add" data-compare-add>${esc(t('compareAdd'))}</button></div>`
+        : '');
+
+    if (state.compare.length < 2) {
+      wrap.innerHTML = `<p class="compare-empty">${esc(t('compareEmpty'))}</p>`;
+      return;
+    }
+    const cols = state.compare.map((id) => MODEL_BY_ID.get(id)).filter(Boolean);
+    const head = `<thead><tr><th scope="col">${esc(t('compareRowTool'))}</th>${cols.map((m) => {
+      const p = providers[m.provider] || { name: m.provider, color: '#94a3b8' };
+      const catLabel = m.kind === 'llm' ? t('compareGroupLlm') : categoryLabel(m.kind === 'image' ? 'image_generation' : 'video_generation');
+      return `<th scope="col"><div class="compare-col-head">
+        <span class="compare-col-cat">${esc(catLabel)}</span>
+        <span class="compare-col-name"><span class="pd" style="background:${esc(p.color || '#94a3b8')}"></span>${esc(m.name)}</span>
+        <span class="compare-col-provider">${esc(p.name || m.provider)}</span>
+        <button type="button" class="compare-open-btn" data-open-model="${esc(m.id)}">${esc(t('compareViewCard'))}</button>
+      </div></th>`;
+    }).join('')}</tr></thead>`;
+    const row = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cols.map((m) => `<td>${fn(m)}</td>`).join('')}</tr>`;
+    const body = `<tbody>
+      ${row(t('compareRowCategory'), (m) => `<div class="compare-main">${esc(m.kind === 'llm' ? t('compareGroupLlm') : categoryLabel(m.kind === 'image' ? 'image_generation' : 'video_generation'))}</div><div class="compare-sub">${esc(m.kind === 'llm' ? t('dlgTypeLlm') : m.kind === 'image' ? t('dlgTypeImage') : t('dlgTypeVideo'))}${m.kind !== 'llm' && m.media && m.media.releasedAt ? ' · ' + esc(formatVerified(m.media.releasedAt)) : ''}</div>`)}
+      ${row(t('compareRowQuality'), compareQualityCell)}
+      ${row(t('compareRowCost'), compareCostCell)}
+      ${row(t('compareRowListPrice'), comparePriceCell)}
+      ${row(t('compareRowAccess'), compareAccessCell)}
+      ${row(t('compareRowBestFor'), (m) => `<div class="compare-main">${esc(modelRole(m))}</div>${modelNote(m) ? `<div class="compare-sub">${esc(modelNote(m))}</div>` : ''}`)}
+      ${row(t('compareRowSources'), compareSourcesCell)}
+    </tbody>`;
+    wrap.innerHTML = `<table class="compare-table">${head}${body}</table>`;
+  }
+
+  /* ------------------------------------------------------- Copy helpers */
+
+  function legacyCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (error) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => legacyCopyText(text));
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  function handleCopyButton(btn) {
+    let text = '';
+    if (btn.dataset.copyPrompt) {
+      const parts = btn.dataset.copyPrompt.split(':');
+      const p = findProfile(parts[0]);
+      const pr = p && p.prompts ? p.prompts[Number(parts[1])] : null;
+      text = pr ? locText(pr.text) : '';
+    } else if (btn.dataset.copyExample) {
+      const ex = DATA.examples && DATA.examples.items ? DATA.examples.items[btn.dataset.copyExample] : null;
+      text = ex ? locText(ex.prompt) : '';
+    }
+    if (!text) return;
+    const done = () => {
+      btn.textContent = t('pfCopied');
+      btn.classList.add('is-copied');
+      showToast(t('toastCopied'));
+      window.setTimeout(() => {
+        if (!document.contains(btn)) return;
+        if (btn.classList.contains('is-copied')) {
+          btn.textContent = t('pfCopy');
+          btn.classList.remove('is-copied');
+        }
+      }, 1800);
+    };
+    copyTextToClipboard(text).then((ok) => {
+      if (ok) done();
+    });
+  }
+
+  /* ======================================================================
      Language switching & static i18n
      ====================================================================== */
 
@@ -3160,6 +3632,8 @@
       images: meta.counts.images,
       videos: meta.counts.videos,
       sources: (DATA.sources || []).length,
+      apps: (DATA.apps || []).length,
+      profiles: (DATA.profiles || []).length,
     };
     document.title = t('metaTitle');
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -3182,6 +3656,10 @@
     renderMain();
     renderStaticSources();
     renderSources();
+    renderWeekly();
+    renderProfiles();
+    renderApps();
+    renderCompare();
     if (els.advisorBody) renderAdvisor();
     els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
     if (els.dialog && els.dialog.open && els.modalCard.dataset.modelId) {
@@ -3275,6 +3753,7 @@
     state.activeProviders = nextActive;
 
     if (state.selected && !MODEL_BY_ID.has(state.selected)) state.selected = null;
+    initV21State();
 
     // Rebuild every data-driven part of the page.
     renderControlCounts();
@@ -3286,6 +3765,10 @@
     renderMain();
     renderStaticSources();
     renderSources();
+    renderWeekly();
+    renderProfiles();
+    renderApps();
+    renderCompare();
     if (els.advisorBody) renderAdvisor();
     els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
 
@@ -3440,6 +3923,117 @@
 
     els.dirReset.addEventListener('click', resetDirectory);
 
+    // v2.1 — profile tabs, country chips, compare pickers, copy buttons, model chips
+    const profileTabs = $('profile-tabs');
+    if (profileTabs) {
+      profileTabs.addEventListener('click', (event) => {
+        const tab = event.target.closest('.profile-tab[data-profile]');
+        if (!tab) return;
+        if (state.profile === tab.dataset.profile) return;
+        state.profile = tab.dataset.profile;
+        renderProfiles();
+        const active = $('profile-tab-' + state.profile);
+        if (active) active.focus({ preventScroll: true });
+      });
+      profileTabs.addEventListener('keydown', (event) => {
+        const tab = event.target.closest('.profile-tab[data-profile]');
+        if (!tab || ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(event.key) < 0) return;
+        const tabs = [...profileTabs.querySelectorAll('.profile-tab[data-profile]')];
+        const idx = tabs.indexOf(tab);
+        if (idx < 0) return;
+        const rtl = RTL_LANGS.has(currentLang);
+        let next = idx;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else {
+          const dir = event.key === 'ArrowRight' ? 1 : -1;
+          next = (idx + (rtl ? -dir : dir) + tabs.length) % tabs.length;
+        }
+        event.preventDefault();
+        state.profile = tabs[next].dataset.profile;
+        renderProfiles();
+        const active = $('profile-tab-' + state.profile);
+        if (active) active.focus({ preventScroll: true });
+      });
+    }
+
+    const countryChips = $('country-chips');
+    if (countryChips) {
+      countryChips.addEventListener('click', (event) => {
+        const chip = event.target.closest('.country-chip[data-country]');
+        if (!chip) return;
+        state.country = chip.dataset.country;
+        try { window.localStorage.setItem('benchmark-country', state.country); } catch (error) {}
+        renderApps();
+        const active = countryChips.querySelector(`.country-chip[data-country="${CSS.escape(state.country)}"]`);
+        if (active) active.focus({ preventScroll: true });
+      });
+    }
+
+    const comparePickers = $('compare-pickers');
+    if (comparePickers) {
+      comparePickers.addEventListener('change', (event) => {
+        const sel = event.target.closest('[data-compare-slot]');
+        if (!sel) return;
+        const slot = Number(sel.dataset.compareSlot);
+        const value = sel.value;
+        if (!value || (state.compare.includes(value) && state.compare[slot] !== value)) {
+          renderCompare();
+          return;
+        }
+        state.compare[slot] = value;
+        renderCompare();
+      });
+      comparePickers.addEventListener('click', (event) => {
+        const rm = event.target.closest('[data-compare-remove]');
+        if (rm) {
+          if (rm.disabled) return;
+          state.compare.splice(Number(rm.dataset.compareRemove), 1);
+          renderCompare();
+          return;
+        }
+        if (event.target.closest('[data-compare-add]')) {
+          const used = new Set(state.compare);
+          const preferred = ['gpt-image-2-6-sunburst', 'claude-opus-5-5', 'kling-4-5-preview'];
+          let pick = preferred.find((id) => !used.has(id) && MODEL_BY_ID.has(id));
+          if (!pick) {
+            const model = models.find((m) => !used.has(m.id));
+            pick = model ? model.id : null;
+          }
+          if (pick) {
+            state.compare.push(pick);
+            renderCompare();
+          }
+        }
+      });
+    }
+
+    // Copy buttons and model chips inside rendered cards
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest) return;
+      const copyBtn = event.target.closest('[data-copy-prompt],[data-copy-example]');
+      if (copyBtn) {
+        handleCopyButton(copyBtn);
+        return;
+      }
+      const modelBtn = event.target.closest('[data-open-model]');
+      if (modelBtn && !event.target.closest('a')) {
+        openModelDialog(modelBtn.dataset.openModel, modelBtn);
+      }
+    });
+
+    // Example images that fail to load show a readable fallback instead of a broken icon.
+    document.addEventListener('error', (event) => {
+      const img = event.target;
+      if (img && img.tagName === 'IMG' && img.closest) {
+        const fig = img.closest('.example-figure');
+        if (fig) {
+          fig.classList.add('is-missing');
+          img.remove();
+        }
+      }
+    }, true);
+
     // Dialog actions
     els.modalCard.addEventListener('click', (event) => {
       const btn = event.target.closest('[data-action]');
@@ -3515,7 +4109,7 @@
   }
 
   function setupNavHighlight() {
-    const ids = ['insights', 'advisor', 'models', 'sources', 'methodology'];
+    const ids = ['insights', 'profiles', 'apps', 'compare', 'advisor', 'models', 'sources', 'methodology'];
     const links = [...document.querySelectorAll('.nav-links a[data-nav]')];
     let current = 'insights';
     let ticking = false;
@@ -3602,6 +4196,7 @@
 
     // Language: stored preference or browser language, applied before the first paint.
     initLanguage();
+    initV21State();
 
     // Scatter contexts and wiring
     scatterCtx.main = {

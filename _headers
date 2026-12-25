@@ -22,3 +22,6 @@
 
 /app.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/examples/*
+  Cache-Control: public, max-age=86400
