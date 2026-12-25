@@ -7,12 +7,75 @@
       "price": 40.0,
       "release": "May 2026"
     },
+    "flux-3-1-image-fast": {
+      "aaRank": 9,
+      "ci": 12,
+      "elo": 1185,
+      "price": 15.0,
+      "release": "Dec 2026"
+    },
+    "flux-3-1-image-quality": {
+      "aaRank": 10,
+      "ci": 12,
+      "elo": 1183,
+      "price": 30.0,
+      "release": "Dec 2026"
+    },
+    "gpt-image-2-6-flare": {
+      "aaRank": 2,
+      "ci": 11,
+      "elo": 1229,
+      "price": 210.72,
+      "release": "Nov 2026"
+    },
     "gpt-image-2-6-sunburst": {
       "aaRank": 1,
       "ci": 13,
       "elo": 1265,
       "price": 210.72,
       "release": "Nov 2026"
+    },
+    "ideogram-4-5-high": {
+      "aaRank": 51,
+      "ci": 13,
+      "elo": 1018,
+      "price": 100.0,
+      "release": "Sep 2026"
+    },
+    "kling-image-4-0": {
+      "aaRank": 11,
+      "ci": 11,
+      "elo": 1178,
+      "price": 63.0,
+      "release": "Nov 2026"
+    },
+    "mai-image-2-7": {
+      "aaRank": 6,
+      "ci": 12,
+      "elo": 1206,
+      "price": 34.816,
+      "release": "Nov 2026"
+    },
+    "ming-image-0-2-design": {
+      "aaRank": 27,
+      "ci": 12,
+      "elo": 1094,
+      "price": 14.968,
+      "release": "Nov 2026"
+    },
+    "muse-image-2": {
+      "aaRank": 8,
+      "ci": 15,
+      "elo": 1186,
+      "price": 10.0,
+      "release": "Dec 2026"
+    },
+    "nano-banana-2-1": {
+      "aaRank": 12,
+      "ci": 11,
+      "elo": 1169,
+      "price": 33.6,
+      "release": "Oct 2026"
     },
     "nano-banana-3": {
       "aaRank": 5,
@@ -27,9 +90,30 @@
       "elo": 1093,
       "price": 40.0,
       "release": "Jul 2026"
+    },
+    "seedream-5-5": {
+      "aaRank": 18,
+      "ci": 11,
+      "elo": 1134,
+      "price": 20.0,
+      "release": "Nov 2026"
     }
   },
   "video": {
+    "dreamina-seedance-2-6": {
+      "aaRank": 3,
+      "ci": 14,
+      "elo": 1238,
+      "price": 37.32,
+      "release": "Dec 2026"
+    },
+    "flux-3-max": {
+      "aaRank": 12,
+      "ci": 12,
+      "elo": 1150,
+      "price": 8.7,
+      "release": "Oct 2026"
+    },
     "gemini-omni-1-2-flash": {
       "aaRank": 13,
       "ci": 11,
@@ -43,6 +127,62 @@
       "elo": 1197,
       "price": 12.0,
       "release": "Dec 2026"
+    },
+    "kling-4-5-preview": {
+      "aaRank": 1,
+      "ci": 15,
+      "elo": 1269,
+      "price": 14.76,
+      "release": "Dec 2026"
+    },
+    "minimax-h3-768p": {
+      "aaRank": 9,
+      "ci": 11,
+      "elo": 1162,
+      "price": 4.8,
+      "release": "Jul 2026"
+    },
+    "muse-video-2-720p": {
+      "aaRank": 2,
+      "ci": 13,
+      "elo": 1262,
+      "price": 4.8,
+      "release": "Dec 2026"
+    },
+    "pika-h3-flex": {
+      "aaRank": 23,
+      "ci": 11,
+      "elo": 1119,
+      "price": 2.1,
+      "release": "Oct 2026"
+    },
+    "pixverse-v7": {
+      "aaRank": 4,
+      "ci": 13,
+      "elo": 1208,
+      "price": 8.448,
+      "release": "Dec 2026"
+    },
+    "runway-gen-4-5-720p": {
+      "aaRank": 41,
+      "ci": 14,
+      "elo": 910,
+      "price": 7.2,
+      "release": "Dec 2025"
+    },
+    "veo-3-1": {
+      "aaRank": 37,
+      "ci": 12,
+      "elo": 962,
+      "price": 24.0,
+      "release": "Jan 2026"
+    },
+    "wan-3-0": {
+      "aaRank": 8,
+      "ci": 11,
+      "elo": 1168,
+      "price": 12.0,
+      "release": "Aug 2026"
     }
   }
 }
