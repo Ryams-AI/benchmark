@@ -19,7 +19,7 @@
     })();
   </script>
   <title>BENCHMARK — The most capable AI, per dollar.</title>
-  <meta name="description" content="One page comparing 29 AI models from 7 labs on real task performance, true cost per successful task, and media-generation quality.">
+  <meta name="description" content="Version 2: 4 categories (text & reasoning, coding & agents, image creation, video creation), 49 models and tools, and 20 certified web sources.">
   <meta name="theme-color" content="#F4F5F1">
   <meta property="og:title" content="BENCHMARK — The most capable AI, per dollar.">
   <meta property="og:description" content="LiveBench 2.0 scores, cost per successful task, and Arena Elo for image and video models. One page, no tab-hopping.">
@@ -46,10 +46,10 @@
         </a>
 
         <nav class="nav-links" aria-label="On this page" data-i18n-aria="navAria">
-          <a href="#insights" data-nav="insights" class="is-active" data-i18n="navInsights">Insights</a>
+          <a href="#insights" data-nav="insights" class="is-active" data-i18n="navInsights">Benchmark</a>
           <a href="#advisor" data-nav="advisor" data-i18n="navAdvisor">Advisor</a>
-          <a href="#media" data-nav="media" data-i18n="navMedia">Media</a>
           <a href="#models" data-nav="models" data-i18n="navModels">Models</a>
+          <a href="#sources" data-nav="sources" data-i18n="navSources">Sources</a>
           <a href="#methodology" data-nav="methodology" data-i18n="navMethodology">Methodology</a>
         </nav>
 
@@ -70,10 +70,10 @@
         </button>
       </div>
       <div class="mobile-menu" id="mobile-menu" hidden>
-        <a href="#insights" data-i18n="navInsights">Insights</a>
+        <a href="#insights" data-i18n="navInsights">Benchmark</a>
         <a href="#advisor" data-i18n="navMobileAdvisor">Model advisor</a>
-        <a href="#media" data-i18n="navMobileMedia">Media generation</a>
         <a href="#models" data-i18n="navModels">Models</a>
+        <a href="#sources" data-i18n="navSources">Sources</a>
         <a href="#methodology" data-i18n="navMethodology">Methodology</a>
         <div class="mobile-lang" data-lang-group role="group" aria-label="Language" data-i18n-aria="langAria">
           <button type="button" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
@@ -91,13 +91,13 @@
           <div class="hero-copy">
             <div class="kicker" data-i18n="heroKicker">AI model intelligence · December 2026</div>
             <h1 id="hero-title" data-i18n-html="heroTitleHtml">The most capable AI, <span>per dollar.</span></h1>
-            <p class="sub" id="hero-sub">One page. <span>29</span> models from <span>7</span> labs: <b>16</b> LLMs ranked on real task performance and true cost per successful task, <b>6</b> media models judged by human preference, and <b>7</b> awaiting evaluation.</p>
+            <p class="sub" id="hero-sub">Version 2, four categories. 49 models — 16 ranked LLMs, 14 image tools and 12 video tools — built from 20 certified web sources.</p>
           </div>
           <div class="hero-stats" aria-label="Dataset at a glance" data-i18n-aria="heroStatsAria">
-            <div class="stat"><b id="stat-total">29</b><small data-i18n="statModels">Models</small></div>
-            <div class="stat"><b id="stat-labs">7</b><small data-i18n="statLabs">Labs</small></div>
-            <div class="stat"><b id="stat-domains">7</b><small data-i18n="statDomains">Domains</small></div>
-            <div class="stat"><b>≤5</b><small data-i18n="statPerLab">Per lab</small></div>
+            <div class="stat"><b id="stat-total">49</b><small data-i18n="statModels">Models</small></div>
+            <div class="stat"><b id="stat-categories">4</b><small data-i18n="statCategories">Categories</small></div>
+            <div class="stat"><b id="stat-images">14</b><small data-i18n="statImageTools">Image tools</small></div>
+            <div class="stat"><b id="stat-videos">12</b><small data-i18n="statVideoTools">Video tools</small></div>
           </div>
         </div>
 
@@ -183,46 +183,6 @@
         <p class="advisor-footnote" id="advisor-footnote"></p>
       </section>
 
-      <!-- =============================================================== MEDIA -->
-      <section id="media" class="section wrap" aria-labelledby="media-title">
-        <div class="section-head">
-          <div class="section-copy">
-            <div class="section-kicker" data-i18n="mediaKicker">Media generation · a separate track</div>
-            <h2 class="section-title" id="media-title" data-i18n="mediaTitle">Images and video, judged on their own merit.</h2>
-            <p class="section-sub" data-i18n="mediaSub">Media models do not compete with LLMs. Quality comes from blind pairwise human votes (Elo); cost is the creator's API list price. The same value-frontier logic applies.</p>
-          </div>
-        </div>
-
-        <div class="card media-card">
-          <div class="media-top">
-            <div class="media-tabs" id="media-tabs" role="group" aria-label="Media type" data-i18n-aria="mediaTabsAria">
-              <button type="button" class="media-tab is-active" data-media="image" aria-pressed="true"><span data-i18n="tabImage">Image generation</span> <span id="media-count-image">4</span></button>
-              <button type="button" class="media-tab" data-media="video" aria-pressed="false"><span data-i18n="tabVideo">Video generation</span> <span id="media-count-video">2</span></button>
-            </div>
-            <div class="media-metric" id="media-metric">AA-Image-T2I v2.1 · Elo · list price per 1,000 images</div>
-          </div>
-          <div class="media-grid">
-            <div class="media-left">
-              <h3 class="sub-title" id="media-chart-title">Image generation · Elo vs. cost</h3>
-              <p class="card-sub" id="media-chart-sub"></p>
-              <div class="chart-wrap media-chart-wrap" id="media-chart-wrap">
-                <div class="scatter-host" id="media-host"></div>
-                <div class="chart-tip" id="media-tip" role="status" aria-hidden="true"></div>
-              </div>
-              <div class="media-legend" id="media-legend"></div>
-            </div>
-            <div class="media-right">
-              <h3 class="sub-title" id="media-rank-title">Cost, ranked · Image</h3>
-              <p class="card-sub" id="media-rank-sub">Cost per 1,000 images. Cheapest first.</p>
-              <div class="rank-head"><span data-i18n="rankModelElo">Model · Elo</span><span id="media-col-label">Cost / 1k images</span></div>
-              <div class="rows media-rows" id="media-rows"></div>
-              <div class="pick-box" id="media-pick"></div>
-            </div>
-          </div>
-          <div class="source-bar" id="media-source"></div>
-        </div>
-      </section>
-
       <!-- =============================================================== MODELS -->
       <section id="models" class="section wrap" aria-labelledby="models-title">
         <div class="section-head">
@@ -236,11 +196,13 @@
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.5"/><path d="m9.4 9.4 2.8 2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <input id="dir-search" type="search" placeholder="Search a model or lab…" data-i18n-placeholder="dirSearchPlaceholder" aria-label="Search a model or lab" data-i18n-aria="dirSearchPlaceholder" autocomplete="off" spellcheck="false">
             </label>
-            <div class="mini-seg" id="dir-filter" role="group" aria-label="Filter models by type" data-i18n-aria="dirFilterAria">
-              <button type="button" data-type="all" class="is-active" aria-pressed="true"><span data-i18n="dirAll">All</span> <span id="dir-count-all">29</span></button>
-              <button type="button" data-type="llm" aria-pressed="false"><span data-i18n="dirLlm">LLM</span> <span id="dir-count-llm">23</span></button>
-              <button type="button" data-type="media" aria-pressed="false"><span data-i18n="dirMedia">Media</span> <span id="dir-count-media">6</span></button>
-              <button type="button" data-type="open" aria-pressed="false"><span data-i18n="dirOpen">Open LLMs</span> <span id="dir-count-open">10</span></button>
+            <div class="mini-seg" id="dir-filter" role="group" aria-label="Filter models by category" data-i18n-aria="dirFilterAria">
+              <button type="button" data-type="all" class="is-active" aria-pressed="true"><span data-i18n="dirAll">All</span> <span id="dir-count-all">49</span></button>
+              <button type="button" data-type="text_reasoning" aria-pressed="false"><span data-i18n="dirTextReasoning">Text &amp; reasoning</span> <span id="dir-count-text">16</span></button>
+              <button type="button" data-type="coding_agents" aria-pressed="false"><span data-i18n="dirCodingAgents">Code &amp; agents</span> <span id="dir-count-code">16</span></button>
+              <button type="button" data-type="image_generation" aria-pressed="false"><span data-i18n="dirImage">Image creation</span> <span id="dir-count-image">14</span></button>
+              <button type="button" data-type="video_generation" aria-pressed="false"><span data-i18n="dirVideo">Video creation</span> <span id="dir-count-video">12</span></button>
+              <button type="button" data-type="open" aria-pressed="false"><span data-i18n="dirOpen">Open weights</span> <span id="dir-count-open">14</span></button>
             </div>
           </div>
         </div>
@@ -255,12 +217,25 @@
         <p class="dir-hint"><span id="dir-showing">Showing 29 of 29 models.</span> <span data-i18n="dirHint">Click a model chip for its profile, prices, scores and sources.</span></p>
       </section>
 
+      <!-- ============================================================== SOURCES -->
+      <section id="sources" class="section wrap" aria-labelledby="sources-title">
+        <div class="section-head">
+          <div class="section-copy">
+            <div class="section-kicker" data-i18n="sourcesKicker">Certified sources · 20 references verified on the web</div>
+            <h2 class="section-title" id="sources-title" data-i18n="sourcesTitle">20 certified sources. One auditable dataset.</h2>
+            <p class="section-sub" data-i18n="sourcesSub">Every LLM score, Arena Elo, confidence interval and API price used in v2 comes from these primary leaderboards, methodologies and official provider pages.</p>
+          </div>
+          <div class="sources-verified" id="sources-verified"></div>
+        </div>
+        <div class="sources-grid" id="sources-grid"></div>
+      </section>
+
       <!-- ========================================================== METHODOLOGY -->
       <section id="methodology" class="section wrap" aria-labelledby="method-title">
         <div class="section-head">
           <div class="section-copy">
             <div class="section-kicker" data-i18n="methKicker">Methodology · open by default</div>
-            <h2 class="section-title" id="method-title" data-i18n="methTitle">One score. One true cost. No black box.</h2>
+            <h2 class="section-title" id="method-title" data-i18n="methTitle">Four categories. One score. One true cost. No black box.</h2>
             <p class="section-sub" data-i18n="methSub">Every number on this page can be traced. Change a filter above and the frontier, cost ranking and picks recompute instantly in your browser.</p>
           </div>
         </div>
@@ -283,14 +258,14 @@
             </div>
             <p class="method-desc" data-i18n="methCard2Desc">What you actually pay to get one task right, instead of a misleading “price per token”.</p>
             <div class="formula-box">
-              <div class="formula"><span data-i18n-html="formulaMain">Cost per successful task = <b>cost per task ÷ success rate</b></span><small data-i18n="formulaSub">Same as total spend ÷ tasks solved correctly.</small></div>
+              <div class="formula"><span data-i18n-html="formulaMain">Cost per successful task = <b>cost per task ÷ category score</b></span><small data-i18n="formulaSub">Category cost averages suite costs with the same weights as the category score.</small></div>
             </div>
             <ul class="fact-list">
               <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact1">Includes input, output, reasoning and cache tokens</span></li>
               <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact2">Standard on-demand list prices, in USD</span></li>
               <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact3">LLM cost and pass rate come from the same LiveBench 2.0 run</span></li>
               <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact4">Open-weight prices use the hosted API, not self-hosted GPUs</span></li>
-              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact5">Overall cost uses the same suite weights as the overall score</span></li>
+              <li class="fact"><span class="tick" aria-hidden="true">✓</span><span data-i18n="fact5">Category cost uses the same suite weights as the category score</span></li>
             </ul>
             <p class="method-note" data-i18n="methCard2Note">Prices shown in the model directory are list prices per 1M tokens. DeepSeek list prices are peak rates; off-peak is 50% cheaper. LiveBench cost estimates use standard rates.</p>
           </article>

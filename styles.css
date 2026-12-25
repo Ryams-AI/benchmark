@@ -3754,3 +3754,161 @@ html[dir="rtl"] .update-box .live {
     text-align: right;
   }
 }
+
+/* ==========================================================================
+   v2 — certified sources, directory filters
+   ========================================================================== */
+
+.sources-verified {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: 1px solid #c9e7d5;
+  border-radius: 999px;
+  background: #e9f7ef;
+  color: #166534;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sources-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+}
+
+.source-card-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.source-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: var(--blue-dark);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.source-type {
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #f1f3ef;
+  color: #5b6677;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.source-ok {
+  margin-inline-start: auto;
+  color: #15803d;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.source-name {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 760;
+  line-height: 1.35;
+}
+
+.source-name a {
+  color: #142033;
+}
+
+.source-name a:hover {
+  color: var(--blue-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.source-pub {
+  color: #8a94a6;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.source-use {
+  margin: 0;
+  color: #5b6677;
+  font-size: 10.8px;
+  line-height: 1.5;
+}
+
+.modal-sources {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  color: #7a8597;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.modal-sources b {
+  color: #49566a;
+}
+
+.modal-sources a {
+  color: #3e56a8;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mini-seg {
+  flex-wrap: wrap;
+}
+
+.mini-seg button {
+  white-space: normal;
+}
+
+@media (max-width: 1120px) {
+  .sources-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .sources-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sources-verified {
+    white-space: normal;
+  }
+
+  .source-ok {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .mini-seg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

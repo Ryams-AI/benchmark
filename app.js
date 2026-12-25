@@ -32,7 +32,7 @@
     PROVIDER_IDS = Object.keys(providers);
     CATEGORY_BY_ID = Object.fromEntries(categories.map((c) => [c.id, c]));
     MODEL_BY_ID = new Map(models.map((m) => [m.id, m]));
-    LB_CATEGORIES = categories.filter((c) => c.id !== 'overall');
+    LB_CATEGORIES = categories.filter((c) => c.kind === 'llm');
     window.BENCHMARK_DATA = nextData;
   }
 
@@ -111,7 +111,7 @@
   }
 
   const state = {
-    category: 'overall',
+    category: 'text_reasoning',
     modelFilter: 'all', // all | open | proprietary
     activeProviders: new Set(PROVIDER_IDS),
     selected: null,
@@ -727,16 +727,40 @@
   }
 
   /* ======================================================================
-     Main insights view — LLM chart, cost ranking, picks
+     Main benchmark view — 4 categories, LLM + media tools
      ====================================================================== */
 
+  function isMediaCat(cat) {
+    return Boolean(cat && (cat.kind === 'image' || cat.kind === 'video'));
+  }
+
   function mainPointFor(model) {
-    if (model.kind !== 'llm' || !model.livebench) return null;
-    const lb = model.livebench;
-    const score = lb.scores[state.category];
-    const cost = lb.costs[state.category];
-    if (score == null || !cost || cost.success == null) return null;
+    const cat = CATEGORY_BY_ID[state.category];
+    if (!cat) return null;
     const color = providers[model.provider].color;
+    if (cat.kind === 'llm') {
+      if (model.kind !== 'llm' || !model.livebench) return null;
+      const stats = model.categoryStats && model.categoryStats[cat.id];
+      if (!stats || stats.quality == null || !stats.cost || stats.cost.success == null) return null;
+      return {
+        id: model.id,
+        model,
+        name: model.name,
+        label: model.name,
+        provider: model.provider,
+        open: Boolean(model.open),
+        color,
+        score: stats.quality,
+        cost: stats.cost.success,
+        taskCost: stats.cost.task,
+        x: stats.cost.success,
+        y: stats.quality,
+        calloutSub: t('calloutSub', { score: formatScore(stats.quality), cost: formatCostShort(stats.cost.success) }),
+        aria: t('pointAriaLabel', { name: model.name, score: formatScore(stats.quality), cost: formatCostShort(stats.cost.success) }),
+      };
+    }
+    if (model.kind !== cat.kind || !model.media) return null;
+    const m = model.media;
     return {
       id: model.id,
       model,
@@ -745,13 +769,15 @@
       provider: model.provider,
       open: Boolean(model.open),
       color,
-      score,
-      cost: cost.success,
-      taskCost: cost.task,
-      x: cost.success,
-      y: score,
-      calloutSub: t('calloutSub', { score: formatScore(score), cost: formatCostShort(cost.success) }),
-      aria: t('pointAriaLabel', { name: model.name, score: formatScore(score), cost: formatCostShort(cost.success) }),
+      x: m.cost,
+      y: m.elo,
+      cost: m.cost,
+      score: m.elo,
+      elo: m.elo,
+      ci: m.ci != null ? m.ci : null,
+      aaRank: m.aaRank != null ? m.aaRank : null,
+      calloutSub: `${eloText(m.elo, m.ci)} · ${formatMediaPackPrice(model)}`,
+      aria: `${model.name}: ${eloText(m.elo, m.ci)}${m.aaRank != null ? ', ' + t('aaRankShort', { rank: m.aaRank }) : ''}, ${formatMediaPackPrice(model)}`,
     };
   }
 
@@ -763,32 +789,34 @@
 
   function updateMainTexts() {
     const cat = categoryText(CATEGORY_BY_ID[state.category]);
-    const isOverall = cat.id === 'overall';
-    const catName = isOverall ? t('catAll') : cat.label;
-    els.chartTitle.textContent = t('chartTitle', { cat: catName });
+    const media = isMediaCat(cat);
+    const catName = cat.id === 'overall' ? t('catAll') : cat.label;
+    els.chartTitle.textContent = media ? t('chartTitleMedia', { cat: catName }) : t('chartTitle', { cat: catName });
     els.costTitle.textContent = t('costTitle', { cat: catName });
-    els.chartSub.innerHTML = isOverall
-      ? t('chartSubAll')
-      : t('chartSubCat', { desc: esc(cat.description) });
-    els.costSub.textContent = t('costSub');
+    els.chartSub.innerHTML = media
+      ? t('mainSubMedia', { desc: esc(cat.description) })
+      : t('mainSubLlm', { desc: esc(cat.description) });
+    els.costSub.textContent = media ? t('costSubMedia') : t('costSub');
+    els.costColLabel.textContent = media ? t(`mediaCfg.${cat.kind}.colLabel`) : t('costColLabel');
   }
 
   function renderMain() {
+    const cat = CATEGORY_BY_ID[state.category];
+    if (!cat) return;
     const allPoints = models.map(mainPointFor).filter(Boolean);
     const visible = allPoints.filter((p) => state.activeProviders.has(p.provider) && passesModelFilter(p));
-
     if (state.selected && !visible.some((p) => p.id === state.selected)) {
       state.selected = null;
     }
-
     const frontier = computeFrontier(visible);
-
     updateMainTexts();
+    renderLegend();
     drawMainChart(visible, frontier);
     renderCostRows(visible);
     renderHighlightSelect(visible);
     renderInsights(visible, frontier);
     updateMainMeta(allPoints, visible);
+    renderStaticSources();
     syncMainControls();
   }
 
@@ -799,6 +827,8 @@
     const width = Math.max(280, Math.floor(host.clientWidth || 720));
     const compact = width < 520;
     const height = compact ? 362 : width < 660 ? 400 : 438;
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
+    const media = isMediaCat(cat);
 
     if (!visible.length) {
       host.innerHTML = `<div class="chart-empty" style="height:${height}px"><strong>${esc(t('chartEmptyTitle'))}</strong><span>${esc(t('chartEmptySub'))}</span></div>`;
@@ -807,7 +837,6 @@
       return;
     }
 
-    const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const res = buildScatterSvg({
       key: 'main',
       points: visible,
@@ -816,12 +845,13 @@
       width,
       height,
       compact,
-      xLabel: t('axisCostTask'),
-      yLabel: cat.id === 'overall' ? t('axisQualityOverall') : t('axisQualityCat', { short: cat.short }),
+      xLabel: media ? t(`mediaCfg.${cat.kind}.xLabel`) : t('axisCostTask'),
+      yLabel: media ? t(`mediaCfg.${cat.kind}.yLabel`) : t('axisQualityLlm'),
       xTickFormatter: formatCostTick,
       yTickFormatter: (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(1)))),
-      yClampMax: 100,
+      yClampMax: media ? Infinity : 100,
       showKillZone: true,
+      xMaxTicks: compact && media ? 4 : null,
       ariaLabel: t('chartAria', { cat: categoryLabel(state.category), n: visible.length }),
     });
 
@@ -834,9 +864,25 @@
   function mainTipHtml(p) {
     const cat = categoryText(CATEGORY_BY_ID[state.category]);
     const selected = state.selected === p.id;
+    if (isMediaCat(cat)) {
+      const m = p.model.media;
+      const ci = m.ci != null ? ' ±' + m.ci : '';
+      const rankRow = m.aaRank != null
+        ? `<div class="tip-row"><span>${esc(t('mediaTipAaRank'))}</span><b>#${m.aaRank}</b></div>`
+        : '';
+      return `
+        <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(p.name)}</strong>${p.open ? `<span class="tip-chip">${esc(t('tipOpen'))}</span>` : ''}</div>
+        <div class="tip-row"><span>${esc(t(`mediaCfg.${cat.kind}.arenaShort`))} Elo</span><b>${m.elo}${ci}</b></div>
+        ${rankRow}
+        <div class="tip-row"><span>${esc(t('mediaTipListPrice'))}</span><b>${formatMediaPackPrice(p.model)}</b></div>
+        <div class="tip-row"><span>${cat.kind === 'image' ? esc(t('mediaTipPerImage')) : esc(t('mediaTipPerMinute'))}</span><b>${mediaUnitPriceText(p.model)}</b></div>
+        ${m.ci != null ? `<div class="tip-foot">${esc(t('mediaCiHint'))}</div>` : ''}
+        <div class="tip-foot">${selected ? esc(t('tipUnpin')) : esc(t('tipPin'))}</div>
+      `;
+    }
     return `
       <div class="tip-head"><span class="pd" style="background:${p.color}"></span><strong>${esc(p.name)}</strong>${p.open ? `<span class="tip-chip">${esc(t('tipOpen'))}</span>` : ''}</div>
-      <div class="tip-row"><span>${cat.id === 'overall' ? esc(t('tipOverallScore')) : esc(t('tipCatScore', { cat: cat.label }))}</span><b>${formatScore(p.score)} / 100</b></div>
+      <div class="tip-row"><span>${esc(t('tipCatScore', { cat: cat.label }))}</span><b>${formatScore(p.score)} / 100</b></div>
       <div class="tip-row"><span>${esc(t('tipCostSuccess'))}</span><b>${formatCostPrecise(p.cost)}</b></div>
       <div class="tip-row"><span>${esc(t('tipCostTask'))}</span><b>${formatCostPrecise(p.taskCost)}</b></div>
       <div class="tip-foot">${selected ? esc(t('tipUnpin')) : esc(t('tipPin'))}</div>
@@ -844,10 +890,12 @@
   }
 
   function renderCostRows(visible) {
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
+    const media = isMediaCat(cat);
     const ctx = scatterCtx.main;
     const sorted = [...visible].sort((a, b) => a.cost - b.cost || b.score - a.score || a.name.localeCompare(b.name));
     if (!sorted.length) {
-      els.costRows.innerHTML = `<div class="rows-empty">${esc(t('rowsEmpty'))}</div>`;
+      els.costRows.innerHTML = `<div class="rows-empty">${esc(media ? t('mediaRowsEmpty') : t('rowsEmpty'))}</div>`;
       return;
     }
     const min = sorted[0].cost;
@@ -856,13 +904,24 @@
       .map((p) => {
         const sel = state.selected === p.id;
         const w = barWidth(p.cost, min, max);
-        const title = t('rowTitle', { name: p.name, cost: formatCostShort(p.cost), score: formatScore(p.score) });
+        let title;
+        let price;
+        if (media) {
+          const m = p.model.media;
+          const ci = m.ci != null ? ' ±' + m.ci : '';
+          const rank = m.aaRank != null ? ' · ' + t('aaRankShort', { rank: m.aaRank }) : '';
+          title = t('mediaRowTitleV2', { name: p.name, elo: m.elo, ci, price: formatMediaPackPrice(p.model), rank });
+          price = '$' + p.x.toFixed(2);
+        } else {
+          title = t('rowTitle', { name: p.name, cost: formatCostShort(p.cost), score: formatScore(p.score) });
+          price = formatCostShort(p.cost);
+        }
         return `
           <button type="button" class="row${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(title)}">
             <span class="pd" style="background:${p.color}"></span>
             <span class="name">${esc(p.name)}</span>
             <span class="track" aria-hidden="true"><span class="fill" style="width:${w}%;background:${p.color}"></span></span>
-            <span class="price">${formatCostShort(p.cost)}</span>
+            <span class="price">${price}</span>
           </button>`;
       })
       .join('');
@@ -902,6 +961,7 @@
 
   function renderInsights(points, frontier) {
     const cat = categoryText(CATEGORY_BY_ID[state.category]);
+    const media = isMediaCat(cat);
     const picks = pickInsights(points, frontier);
     const defs = [
       { key: 'top', label: t('insightTop'), icon: 'diamond', cls: 'ico-coral', hint: t('insightTopHint') },
@@ -922,13 +982,16 @@
             </div>`;
         }
         const sel = state.selected === p.id;
+        const em = media
+          ? `${esc(eloText(p.elo, p.ci))} · $${p.x.toFixed(2)} ${esc(t(cat.kind === 'image' ? 'perKImages' : 'perMinute'))}`
+          : `${formatScore(p.score)} ${esc(scoreLabel)} · ${formatCostShort(p.cost)} ${esc(t('perTask'))}`;
         return `
           <button type="button" class="insight${sel ? ' is-selected' : ''}" data-model-id="${esc(p.id)}" aria-pressed="${sel}" title="${esc(d.hint)}">
             <span class="ico ${d.cls}" aria-hidden="true">${ICONS[d.icon]}</span>
             <span class="insight-text">
               <small>${esc(d.label)}</small>
               <b>${esc(p.name)}</b>
-              <em>${formatScore(p.score)} ${esc(scoreLabel)} · ${formatCostShort(p.cost)} ${esc(t('perTask'))}</em>
+              <em>${em}</em>
             </span>
           </button>`;
       })
@@ -936,6 +999,8 @@
   }
 
   function updateMainMeta(allPoints, visible) {
+    const cat = categoryText(CATEGORY_BY_ID[state.category]);
+    const media = isMediaCat(cat);
     const selected = state.selected ? visible.find((p) => p.id === state.selected) : null;
     let dominated = 0;
     if (selected) {
@@ -943,38 +1008,34 @@
     }
     const parts = [];
     if (!allPoints.length) {
-      parts.push(t('metaNoRanked'));
+      parts.push(media ? t('metaNoModels') : t('metaNoRanked'));
     } else if (visible.length === allPoints.length) {
-      parts.push(t('metaRanked', { n: visible.length }));
+      parts.push(media ? t('metaModels', { n: visible.length }) : t('metaRanked', { n: visible.length }));
     } else {
-      parts.push(t('metaShowing', { n: visible.length, total: allPoints.length }));
+      parts.push(media ? t('metaShowingModels', { n: visible.length, total: allPoints.length }) : t('metaShowing', { n: visible.length, total: allPoints.length }));
     }
-    if (meta.counts.pendingLlms) parts.push(t('metaPending', { n: meta.counts.pendingLlms }));
+    if (!media && meta.counts.pendingLlms) parts.push(t('metaPending', { n: meta.counts.pendingLlms }));
     if (selected) parts.push(t('metaSelected', { name: selected.name, n: dominated }));
     els.chartMeta.textContent = parts.join(' · ');
     els.clearBtn.hidden = !selected;
   }
 
   function syncMainControls() {
-    // Category chips
     els.chips.querySelectorAll('[data-cat]').forEach((btn) => {
       const active = btn.dataset.cat === state.category;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    // Model type filter
     els.modelFilter.querySelectorAll('[data-filter]').forEach((btn) => {
       const active = btn.dataset.filter === state.modelFilter;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
-    // Provider legend
     els.legend.querySelectorAll('[data-provider]').forEach((btn) => {
       const on = state.activeProviders.has(btn.dataset.provider);
       btn.classList.toggle('is-off', !on);
       btn.setAttribute('aria-pressed', String(on));
     });
-    // Select value (options were rebuilt by renderHighlightSelect)
     if (state.selected && els.select.querySelector(`option[value="${CSS.escape(state.selected)}"]`)) {
       els.select.value = state.selected;
     } else {
@@ -1003,9 +1064,9 @@
   }
 
   function showModelOnChart(model) {
-    if (!model.livebench) return;
-    const hasScore = model.livebench.scores[state.category] != null && model.livebench.costs[state.category];
-    if (!hasScore) state.category = 'overall';
+    const catId = model.kind === 'image' ? 'image_generation' : model.kind === 'video' ? 'video_generation' : 'text_reasoning';
+    if (!CATEGORY_BY_ID[catId]) return;
+    state.category = catId;
     state.activeProviders.add(model.provider);
     if (state.modelFilter === 'open' && !model.open) state.modelFilter = 'all';
     if (state.modelFilter === 'proprietary' && model.open) state.modelFilter = 'all';
@@ -1298,7 +1359,12 @@
      ====================================================================== */
 
   function getChipTags(model) {
-    if (model.kind !== 'llm') return model.tag ? [model.tag] : [];
+    if (model.kind !== 'llm') {
+      const tags = [];
+      if (model.tag && model.tag !== 'OPEN') tags.push(model.tag);
+      if (model.open) tags.push('OPEN');
+      return [...new Set(tags)];
+    }
     const tags = [];
     if (model.tag && model.tag !== 'OPEN') tags.push(model.tag);
     if (model.open && model.tag !== 'OMNI') tags.push('OPEN');
@@ -1308,11 +1374,14 @@
 
   function labSummary(pid, fullList) {
     const llms = fullList.filter((m) => m.kind === 'llm').length;
-    const media = fullList.filter((m) => m.kind !== 'llm').length;
+    const images = fullList.filter((m) => m.kind === 'image').length;
+    const videos = fullList.filter((m) => m.kind === 'video').length;
     const total = fullList.length;
-    if (llms && media) return t('labSummaryBoth', { total, llms, media });
-    if (media) return t('labSummaryMedia', { total });
-    return t('labSummaryLlm', { total });
+    const parts = [];
+    if (llms) parts.push(`${llms} ${t('kindLlm')}`);
+    if (images) parts.push(`${images} ${t('kindImage')}`);
+    if (videos) parts.push(`${videos} ${t('kindVideo')}`);
+    return `${total} ${t('modelsWord')} · ${parts.join(' + ')}`;
   }
 
   function tagLabel(tag) {
@@ -1322,9 +1391,12 @@
   }
 
   function matchesDirType(model) {
-    if (state.dirFilter === 'llm') return model.kind === 'llm';
-    if (state.dirFilter === 'media') return model.kind !== 'llm';
-    if (state.dirFilter === 'open') return model.kind === 'llm' && Boolean(model.open);
+    if (state.dirFilter === 'open') return Boolean(model.open);
+    if (state.dirFilter === 'text_reasoning' || state.dirFilter === 'coding_agents') {
+      return model.kind === 'llm' && Boolean(model.livebench);
+    }
+    if (state.dirFilter === 'image_generation') return model.kind === 'image';
+    if (state.dirFilter === 'video_generation') return model.kind === 'video';
     return true;
   }
 
@@ -1333,7 +1405,7 @@
     prop: 'proprietary propriétaire ملكية خاصة',
     ranked: 'ranked مصنف',
     pending: 'pending en attente قيد الانتظار',
-    media: 'media média وسائط',
+    media: 'media média وسائط image tool tools outil vidéo video',
     llm: 'llm لغوي',
   };
 
@@ -1456,6 +1528,8 @@
     return [...new Set(tags)];
   }
 
+  const LIVEBENCH_SUITES = ['long_agentic', 'reasoning', 'coding', 'browser', 'data_analysis', 'research', 'design'];
+
   function llmMetaBoxes(model) {
     const lb = model.livebench;
     const priceMain =
@@ -1467,9 +1541,14 @@
     const accessSub = model.open ? t('dlgAccessSubOpen') : t('dlgAccessSubProp');
     let scoreMain = t('dlgPendingEval');
     let scoreSub = t('dlgNotScored');
-    if (lb) {
-      scoreMain = t('dlgOverall', { score: formatScore(lb.scores.overall) });
-      scoreSub = t('dlgPerSuccess', { cost: formatCostShort(lb.costs.overall.success) });
+    if (lb && model.categoryStats) {
+      const llmCats = categories.filter((c) => c.kind === 'llm');
+      const parts = llmCats.map((c) => {
+        const st = model.categoryStats[c.id];
+        return st ? `${categoryText(c).label} ${formatScore(st.quality)}` : '';
+      }).filter(Boolean);
+      scoreMain = parts.join(' · ') || t('dlgPendingEval');
+      scoreSub = t('dlgLivebench');
     }
     return `
       <div class="meta-box"><small>${esc(t('dlgPriceLabel'))}</small><b>${esc(priceMain)}</b><span>${esc(priceSub)}</span></div>
@@ -1502,18 +1581,43 @@
     `;
   }
 
+  function categoryRowsHtml(model) {
+    if (!model.categoryStats) return '';
+    const llmCats = categories.filter((c) => c.kind === 'llm');
+    const rows = [];
+    for (const raw of llmCats) {
+      const cat = categoryText(raw);
+      const st = model.categoryStats[cat.id];
+      if (!st) continue;
+      const active = state.category === cat.id;
+      rows.push(`
+        <div class="detail-row${active ? ' is-active' : ''}">
+          <span class="d-label">${esc(cat.label)}</span>
+          <span class="d-track" aria-hidden="true"><span class="d-fill" style="width:${Math.max(0, Math.min(100, st.quality))}%"></span></span>
+          <span class="d-score">${formatScore(st.quality)}</span>
+          <span class="d-cost">${esc(t('dlgCostPerTask', { cost: formatCostShort(st.cost.success) }))}</span>
+        </div>`);
+    }
+    if (!rows.length) return '';
+    return `
+      <div class="modal-section-head">
+        <span class="modal-section-title">${esc(t('dlgCategoriesTitle'))}</span>
+        <span class="modal-section-hint">100</span>
+      </div>
+      <div class="detail-bars">${rows.join('')}</div>`;
+  }
+
   function llmDetailBars(model) {
     const lb = model.livebench;
     const rows = [];
-    const scopes = ['overall', ...LB_CATEGORIES.map((c) => c.id)];
-    for (const scope of scopes) {
-      const label = scope === 'overall' ? t('catAll') : categoryText(CATEGORY_BY_ID[scope]).label;
+    for (const scope of LIVEBENCH_SUITES) {
+      const rawCat = categories.find((c) => c.id === scope);
+      const label = rawCat ? categoryText(rawCat).label : t(`lbSuite.${scope}`);
       const score = lb.scores[scope];
       const cost = lb.costs[scope];
       const costText = cost ? formatCostShort(cost.success) : '—';
-      const active = state.category === scope;
       rows.push(`
-        <div class="detail-row${active ? ' is-active' : ''}">
+        <div class="detail-row">
           <span class="d-label">${esc(label)}</span>
           <span class="d-track" aria-hidden="true"><span class="d-fill" style="width:${score == null ? 0 : Math.max(0, Math.min(100, score))}%"></span></span>
           <span class="d-score">${score == null ? '—' : formatScore(score)}</span>
@@ -1522,13 +1626,26 @@
     }
     const note = modelNote(model);
     return `
+      ${categoryRowsHtml(model)}
       <div class="modal-section-head">
-        <span class="modal-section-title">${esc(t('dlgSuiteTitle'))}</span>
+        <span class="modal-section-title">${esc(t('dlgSuiteDetailTitle'))}</span>
         <span class="modal-section-hint">${esc(t('dlgSuiteHint'))}</span>
       </div>
       <div class="detail-bars">${rows.join('')}</div>
       <p class="modal-note">${t('dlgSuiteNote', { release: esc(formatRelease(meta.livebenchRelease)) })}${note ? ' ' + esc(note) : ''}</p>
     `;
+  }
+
+  function sourcesLineHtml(model) {
+    const ids = model.sourceIds || [];
+    if (!ids.length) return '';
+    const list = (DATA.sources || []);
+    const links = ids.map((sid) => {
+      const src = list.find((x) => x.id === sid);
+      if (!src) return esc(sid);
+      return `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.id)} · ${esc(src.publisher)}</a>`;
+    }).join(' · ');
+    return `<p class="modal-sources"><b>${esc(t('dlgSourcesTitle'))}:</b> ${links}</p>`;
   }
 
   function modelDialogHtml(model) {
@@ -1572,8 +1689,7 @@
         <div class="modal-section-head"><span class="modal-section-title">${esc(t('dlgFrontierTitle'))}</span><span class="modal-section-hint">${esc(t('dlgMediaTrack'))}</span></div>
         <p class="modal-note" style="margin-top:0">${mediaNote}${note ? ' ' + esc(note) : ''}</p>`;
       actions.push(`<a class="btn" href="${esc(model.pricingUrl || mediaArcUrl(model.kind))}" target="_blank" rel="noopener noreferrer">${esc(t('dlgArenaLeaderboard'))}</a>`);
-      actions.push(`<a class="btn" href="${esc(meta.urls.livebench)}" target="_blank" rel="noopener noreferrer">${esc(t('dlgAboutLivebench'))}</a>`);
-      actions.push(`<button type="button" class="btn btn-primary" data-action="show-media" data-id="${esc(model.id)}">${esc(t('dlgShowMedia'))}</button>`);
+      actions.push(`<button type="button" class="btn btn-primary" data-action="show-chart" data-id="${esc(model.id)}">${esc(t('dlgShowChart'))}</button>`);
     }
 
     const footerNote = t('dlgFooterNote', {
@@ -1594,6 +1710,7 @@
         </div>
         <div class="modal-meta">${metaHtml}</div>
         ${bodyHtml}
+        ${sourcesLineHtml(model)}
         <p class="modal-note">${footerNote}</p>
       </div>
       <div class="modal-actions"><span class="btn-spacer"></span>${actions.join('')}</div>
@@ -1637,25 +1754,29 @@
     els.navUpdated.textContent = t('updated', { date });
     els.mobileUpdated.textContent = t('mobileUpdated', { date, version: meta.version });
     els.statTotal.textContent = String(meta.counts.total);
-    els.statLabs.textContent = String(Object.keys(providers).length);
-    els.statDomains.textContent = String(categories.length - 1);
+    if (els.statCategories) els.statCategories.textContent = String(categories.length);
+    if (els.statImages) els.statImages.textContent = String(meta.counts.images);
+    if (els.statVideos) els.statVideos.textContent = String(meta.counts.videos);
     if (els.heroSub) {
       els.heroSub.innerHTML = t('heroSubHtml', {
         total: meta.counts.total,
-        labs: Object.keys(providers).length,
         ranked: meta.counts.rankedLlms,
-        media: meta.counts.media,
         pending: meta.counts.pendingLlms,
+        images: meta.counts.images,
+        videos: meta.counts.videos,
+        sources: (DATA.sources || []).length,
+        categories: categories.length,
       });
     }
 
     els.buildStamp.textContent = t('buildStamp', { date, time: formatTimeUTC(built) });
     els.buildDetail.textContent = t('buildDetail', {
       release: formatRelease(meta.livebenchRelease),
-      verified: formatVerified(meta.pricingVerified),
+      verified: formatVerified(meta.sourcesVerified || meta.pricingVerified),
     });
 
     const lb = meta.attribution.livebench;
+    const srcCount = (DATA.sources || []).length;
     els.sourceRows.innerHTML = `
       <a class="source-row" href="${esc(lb.url)}" target="_blank" rel="noopener noreferrer">
         <span class="left"><span class="pd" style="background:#2A4BD7"></span><span>${esc(t('sourceLb', { name: lb.name, license: lb.license }))}</span></span>
@@ -1669,10 +1790,10 @@
         <span class="left"><span class="pd" style="background:#2F9E6B"></span><span>${esc(t('sourceVideoArena'))}</span></span>
         <span class="status">${esc(t('sourceCountModels', { n: meta.counts.videos }))}</span>
       </a>
-      <div class="source-row">
+      <a class="source-row" href="#sources">
         <span class="left"><span class="pd" style="background:#22C55E"></span><span>${esc(t('sourcePricing'))}</span></span>
-        <span class="status neutral">${esc(t('sourceVerified', { date: formatVerified(meta.pricingVerified) }))}</span>
-      </div>
+        <span class="status">${esc(t('sourceCountSources', { n: srcCount }))}</span>
+      </a>
       <div class="source-row">
         <span class="left"><span class="pd" style="background:#94A3B8"></span><span>${esc(t('sourcePending'))}</span></span>
         <span class="status neutral">${esc(t('sourcePendingCount', { n: meta.counts.pendingLlms }))}</span>
@@ -1684,13 +1805,20 @@
       name: esc(lb.name),
       license: esc(lb.license),
       version: esc(meta.version),
+      sources: srcCount,
     });
   }
 
   function renderLegend() {
-    els.legend.innerHTML = PROVIDER_IDS.map((pid) => {
+    if (!els.legend) return;
+    const cat = CATEGORY_BY_ID[state.category];
+    if (!cat) return;
+    const inCat = models.filter((m) => (cat.kind === 'llm' ? m.kind === 'llm' && m.livebench : m.kind === cat.kind));
+    const ids = PROVIDER_IDS.filter((pid) => inCat.some((m) => m.provider === pid));
+    els.legend.innerHTML = ids.map((pid) => {
       const title = t('legendItemTitle', { name: providers[pid].name });
-      return `<button type="button" class="legend-item" data-provider="${esc(pid)}" aria-pressed="true" title="${esc(title)}"><span class="pd" style="background:${providers[pid].color}"></span>${esc(providers[pid].name)}</button>`;
+      const on = state.activeProviders.has(pid);
+      return `<button type="button" class="legend-item${on ? '' : ' is-off'}" data-provider="${esc(pid)}" aria-pressed="${on}" title="${esc(title)}"><span class="pd" style="background:${providers[pid].color}"></span>${esc(providers[pid].name)}</button>`;
     }).join('');
   }
 
@@ -1701,29 +1829,40 @@
         return `<button type="button" class="chip${c.id === state.category ? ' is-active' : ''}" data-cat="${esc(c.id)}" aria-pressed="${c.id === state.category}" title="${esc(c.description)}">${esc(c.label)}</button>`;
       })
       .join('');
-    els.chips.innerHTML = html + `<a class="chip chip-media" href="#media">${esc(t('mediaChip'))} <span aria-hidden="true">↓</span></a>`;
+    els.chips.innerHTML = html;
   }
 
   function renderWeights() {
-    const max = Math.max(...LB_CATEGORIES.map((c) => c.weightPct));
-    els.weights.innerHTML = LB_CATEGORIES.map((raw) => {
+    if (!els.weights) return;
+    const counts = categories.map((raw) => {
       const c = categoryText(raw);
-      return `<div class="w-row"><span>${esc(c.label)}</span><span class="w-track" aria-hidden="true"><span class="w-fill" style="width:${Math.round((c.weightPct / max) * 100)}%"></span></span><span class="w-val">${c.weightPct}%</span></div>`;
-    }).join('');
+      const n = models.filter((m) => (c.kind === 'llm' ? m.kind === 'llm' && m.livebench : m.kind === c.kind)).length;
+      return { c, n };
+    });
+    const max = Math.max(1, ...counts.map((x) => x.n));
+    els.weights.innerHTML = counts
+      .map(({ c, n }) => `<div class="w-row" title="${esc(c.description)}"><span>${esc(c.label)}</span><span class="w-track" aria-hidden="true"><span class="w-fill" style="width:${Math.round((n / max) * 100)}%"></span></span><span class="w-val">${n}</span></div>`)
+      .join('');
   }
 
   function renderStaticSources() {
-    const lb = meta.attribution.livebench;
-    els.chartSource.innerHTML = t('sourceBar', {
-      url: esc(lb.url),
-      name: esc(lb.name),
-      license: esc(lb.license),
-      release: esc(formatRelease(meta.livebenchRelease)),
-      ranked: meta.counts.rankedLlms,
-      llms: meta.counts.llms,
-      pending: meta.counts.pendingLlms,
-    });
-    els.pendingNote.innerHTML = meta.counts.pendingLlms
+    const cat = CATEGORY_BY_ID[state.category];
+    if (isMediaCat(cat)) {
+      const url = cat.kind === 'image' ? meta.urls.aa_image : meta.urls.aa_video;
+      els.chartSource.innerHTML = t(`mediaCfg.${cat.kind}.sourceHtml`, { url: esc(url) });
+    } else {
+      const lb = meta.attribution.livebench;
+      els.chartSource.innerHTML = t('sourceBar', {
+        url: esc(lb.url),
+        name: esc(lb.name),
+        license: esc(lb.license),
+        release: esc(formatRelease(meta.livebenchRelease)),
+        ranked: meta.counts.rankedLlms,
+        llms: meta.counts.llms,
+        pending: meta.counts.pendingLlms,
+      });
+    }
+    els.pendingNote.innerHTML = meta.counts.pendingLlms && !isMediaCat(cat)
       ? t('pendingNote', {
           names: models
             .filter((m) => m.kind === 'llm' && !m.livebench)
@@ -1731,6 +1870,35 @@
             .join(' · '),
         })
       : '';
+  }
+
+  function renderSources() {
+    if (!els.sourcesGrid) return;
+    const list = DATA.sources || [];
+    const lang = currentLang;
+    els.sourcesGrid.innerHTML = list
+      .map((s) => {
+        const use = (s.use && (s.use[lang] || s.use.en)) || '';
+        const date = formatVerified(s.verifiedOn || '');
+        return `
+          <article class="source-card" id="source-${esc(s.id)}">
+            <div class="source-card-top">
+              <span class="source-num">${esc(s.id)}</span>
+              <span class="source-type">${esc(t(`srcType.${s.type}`))}</span>
+              <span class="source-ok">✓ ${esc(t('srcCertified'))} · HTTP ${esc(s.status)}</span>
+            </div>
+            <h3 class="source-name"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a></h3>
+            <div class="source-pub">${esc(s.publisher)} · ${esc(date)}</div>
+            <p class="source-use">${esc(use)}</p>
+          </article>`;
+      })
+      .join('');
+    if (els.sourcesVerified) {
+      els.sourcesVerified.textContent = t('sourcesVerified', {
+        n: list.length,
+        date: formatVerified(meta.sourcesVerified || meta.pricingVerified),
+      });
+    }
   }
 
   /* ======================================================================
@@ -1979,7 +2147,7 @@
         llmValue: 'Pour « {need}{ctx} », <b>{name}</b> est le point d’équilibre de la frontière qualité/prix : <b>{q}</b> pour {c}.',
         mediaQuality: 'Pour « {need}{ctx} », <b>{name}</b> arrive en tête de {leader} avec <b>{q}</b>, à {c}. C’est le meilleur choix si le rendu final compte plus que le coût par {unit}.',
         mediaBudget: 'Pour « {need}{ctx} », <b>{name}</b> est l’option la moins chère tout en restant sur la frontière qualité/prix : <b>{q}</b> à {c}.',
-        mediaOpen: 'Pour « {need}{ctx} », <b>{name}</b> est l’unique modèle {kindWord} open weights de notre sélection : <b>{q}</b> à {c}.',
+        mediaOpen: 'Pour « {need}{ctx} », <b>{name}</b> est le meilleur modèle {kindWord} open weights de notre sélection : <b>{q}</b> à {c}.',
         mediaValue: 'Pour « {need}{ctx} », <b>{name}</b> est le meilleur rapport qualité/prix : <b>{q}</b> à {c}.{savings}',
         savings: ' Soit environ {pct} % de moins que <b>{alt}</b> ({altElo}).',
         leaders: { video: 'notre sélection vidéo', image: 'notre sélection image' },
@@ -2071,7 +2239,7 @@
         llmValue: 'For “{need}{ctx}”, <b>{name}</b> is the sweet spot on the value frontier: <b>{q}</b> for {c}.',
         mediaQuality: 'For “{need}{ctx}”, <b>{name}</b> tops {leader} with <b>{q}</b>, at {c}. The best choice when the final output matters more than cost per {unit}.',
         mediaBudget: 'For “{need}{ctx}”, <b>{name}</b> is the cheapest option that still sits on the value frontier: <b>{q}</b> at {c}.',
-        mediaOpen: 'For “{need}{ctx}”, <b>{name}</b> is the only open-weight {kindWord} model in our selection: <b>{q}</b> at {c}.',
+        mediaOpen: 'For “{need}{ctx}”, <b>{name}</b> is the best open-weight {kindWord} model in our selection: <b>{q}</b> at {c}.',
         mediaValue: 'For “{need}{ctx}”, <b>{name}</b> is the best value: <b>{q}</b> at {c}.{savings}',
         savings: ' That is about {pct}% less than <b>{alt}</b> ({altElo}).',
         leaders: { video: 'our video selection', image: 'our image selection' },
@@ -2163,7 +2331,7 @@
         llmValue: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو نقطة التوازن على حدّ الجودة/السعر: <b>{q}</b> مقابل {c}.',
         mediaQuality: 'بالنسبة إلى «{need}{ctx}»، يتصدّر <b>{name}</b> {leader} بـ<b>{q}</b> بتكلفة {c}. الخيار الأفضل إذا كانت النتيجة النهائية أهم من تكلفة كل {unit}.',
         mediaBudget: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو الخيار الأرخص مع البقاء على حدّ الجودة/السعر: <b>{q}</b> بتكلفة {c}.',
-        mediaOpen: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو النموذج الوحيد مفتوح الأوزان {kindWord} في مجموعتنا: <b>{q}</b> بتكلفة {c}.',
+        mediaOpen: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو أفضل نموذج {kindWord} مفتوح الأوزان في مجموعتنا: <b>{q}</b> بتكلفة {c}.',
         mediaValue: 'بالنسبة إلى «{need}{ctx}»، <b>{name}</b> هو أفضل قيمة مقابل السعر: <b>{q}</b> بتكلفة {c}.{savings}',
         savings: ' أي أقل بنحو {pct}% من <b>{alt}</b> ({altElo}).',
         leaders: { video: 'ضمن اختيارنا للفيديو', image: 'ضمن اختيارنا للصور' },
@@ -2883,8 +3051,7 @@
     } else if (act === 'show') {
       const model = MODEL_BY_ID.get(btn.dataset.id);
       if (!model) return;
-      if (model.kind === 'llm') showModelOnChart(model);
-      else showModelInMedia(model);
+      showModelOnChart(model);
     }
   }
 
@@ -2982,10 +3149,12 @@
   function refreshLanguage() {
     const heroVars = {
       total: meta.counts.total,
-      labs: Object.keys(providers).length,
+      categories: categories.length,
       ranked: meta.counts.rankedLlms,
-      media: meta.counts.media,
       pending: meta.counts.pendingLlms,
+      images: meta.counts.images,
+      videos: meta.counts.videos,
+      sources: (DATA.sources || []).length,
     };
     document.title = t('metaTitle');
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -2997,16 +3166,17 @@
 
     applyStaticI18n();
     syncLangButtons();
+    const dirSubEl = document.querySelector('[data-i18n="dirSub"]');
+    if (dirSubEl) dirSubEl.textContent = t('dirSub', { images: meta.counts.images, videos: meta.counts.videos });
 
     renderHeaderMeta();
-    renderLegend();
     renderCategoryChips();
     renderWeights();
-    renderStaticSources();
     syncDirControls();
     renderDirectory();
     renderMain();
-    renderMedia();
+    renderStaticSources();
+    renderSources();
     if (els.advisorBody) renderAdvisor();
     els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
     if (els.dialog && els.dialog.open && els.modalCard.dataset.modelId) {
@@ -3036,11 +3206,11 @@
   function renderControlCounts() {
     const pairs = [
       ['dir-count-all', meta.counts.total],
-      ['dir-count-llm', meta.counts.llms],
-      ['dir-count-media', meta.counts.media],
-      ['dir-count-open', meta.counts.openLlms],
-      ['media-count-image', meta.counts.images],
-      ['media-count-video', meta.counts.videos],
+      ['dir-count-text', meta.counts.rankedLlms],
+      ['dir-count-code', meta.counts.rankedLlms],
+      ['dir-count-image', meta.counts.images],
+      ['dir-count-video', meta.counts.videos],
+      ['dir-count-open', meta.counts.openModels != null ? meta.counts.openModels : meta.counts.openLlms],
     ];
     for (const [id, value] of pairs) {
       const el = $(id);
@@ -3088,10 +3258,9 @@
     setData(nextData);
 
     // Keep filter state valid for the new dataset.
-    if (!CATEGORY_BY_ID[state.category]) state.category = 'overall';
-    if (state.mediaMode !== 'image' && state.mediaMode !== 'video') state.mediaMode = 'image';
+    if (!CATEGORY_BY_ID[state.category]) state.category = categories[0] ? categories[0].id : 'text_reasoning';
     if (!['all', 'open', 'proprietary'].includes(state.modelFilter)) state.modelFilter = 'all';
-    if (!['all', 'llm', 'media', 'open'].includes(state.dirFilter)) state.dirFilter = 'all';
+    if (!['all', 'text_reasoning', 'coding_agents', 'image_generation', 'video_generation', 'open'].includes(state.dirFilter)) state.dirFilter = 'all';
 
     // Keep hidden labs hidden; any newly introduced lab starts visible.
     const nextActive = new Set();
@@ -3101,19 +3270,17 @@
     state.activeProviders = nextActive;
 
     if (state.selected && !MODEL_BY_ID.has(state.selected)) state.selected = null;
-    if (state.mediaSelected && !MODEL_BY_ID.has(state.mediaSelected)) state.mediaSelected = null;
 
     // Rebuild every data-driven part of the page.
     renderControlCounts();
     renderHeaderMeta();
-    renderLegend();
     renderCategoryChips();
     renderWeights();
-    renderStaticSources();
     syncDirControls();
     renderDirectory();
     renderMain();
-    renderMedia();
+    renderStaticSources();
+    renderSources();
     if (els.advisorBody) renderAdvisor();
     els.insights.setAttribute('aria-label', t('insightsAria', { cat: categoryLabel(state.category) }));
 
@@ -3243,20 +3410,6 @@
       toggleMainSelection(card.dataset.modelId);
     });
 
-    // Media tabs
-    els.mediaTabs.addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-media]');
-      if (!btn) return;
-      setMediaMode(btn.dataset.media);
-    });
-
-    // Media rows
-    els.mediaRows.addEventListener('click', (event) => {
-      const row = event.target.closest('[data-model-id]');
-      if (!row) return;
-      toggleMediaSelection(row.dataset.modelId);
-    });
-
     // Directory search
     els.dirSearch.addEventListener('input', () => {
       state.dirQuery = els.dirSearch.value;
@@ -3292,8 +3445,6 @@
         closeDialog();
       } else if (action === 'show-chart' && model) {
         showModelOnChart(model);
-      } else if (action === 'show-media' && model) {
-        showModelInMedia(model);
       } else if (action === 'show-directory' && model) {
         closeDialog();
         renderDirectory();
@@ -3345,9 +3496,7 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         if (scatterCtx.main && scatterCtx.main.hideTip) scatterCtx.main.hideTip();
-        if (scatterCtx.media && scatterCtx.media.hideTip) scatterCtx.media.hideTip();
         renderMain();
-        renderMedia();
       }, 120);
     });
   }
@@ -3361,7 +3510,7 @@
   }
 
   function setupNavHighlight() {
-    const ids = ['insights', 'advisor', 'media', 'models', 'methodology'];
+    const ids = ['insights', 'advisor', 'models', 'sources', 'methodology'];
     const links = [...document.querySelectorAll('.nav-links a[data-nav]')];
     let current = 'insights';
     let ticking = false;
@@ -3414,21 +3563,7 @@
     els.insights = $('insights-grid');
     els.pendingNote = $('pending-note');
 
-    els.mediaTabs = $('media-tabs');
-    els.mediaMetric = $('media-metric');
-    els.mediaChartTitle = $('media-chart-title');
-    els.mediaChartSub = $('media-chart-sub');
-    els.mediaChartWrap = $('media-chart-wrap');
-    els.mediaHost = $('media-host');
-    els.mediaTip = $('media-tip');
-    els.mediaRankTitle = $('media-rank-title');
-    els.mediaRankSub = $('media-rank-sub');
-    els.mediaColLabel = $('media-col-label');
-    els.mediaRows = $('media-rows');
-    els.mediaPick = $('media-pick');
-    els.mediaLegend = $('media-legend');
-    els.mediaSource = $('media-source');
-
+    els.costColLabel = $('cost-col-label');
     els.dirSearch = $('dir-search');
     els.dirFilter = $('dir-filter');
     els.dirRows = $('dir-rows');
@@ -3443,14 +3578,17 @@
     els.navUpdated = $('nav-updated');
     els.mobileUpdated = $('mobile-updated');
     els.statTotal = $('stat-total');
-    els.statLabs = $('stat-labs');
-    els.statDomains = $('stat-domains');
+    els.statCategories = $('stat-categories');
+    els.statImages = $('stat-images');
+    els.statVideos = $('stat-videos');
     els.buildStamp = $('build-stamp');
     els.buildDetail = $('build-detail');
     els.sourceRows = $('source-rows');
     els.footerSources = $('footer-sources');
     els.weights = $('weights-list');
     els.pendingNote = $('pending-note');
+    els.sourcesGrid = $('sources-grid');
+    els.sourcesVerified = $('sources-verified');
 
     els.burger = $('nav-burger');
     els.mobileMenu = $('mobile-menu');
@@ -3470,18 +3608,7 @@
       onToggle: (id) => toggleMainSelection(id, true),
       hideTip: null,
     };
-    scatterCtx.media = {
-      host: els.mediaHost,
-      wrap: els.mediaChartWrap,
-      tip: els.mediaTip,
-      pointsById: new Map(),
-      cfg: mediaConfig('image'),
-      tipHtml: mediaTipHtml,
-      onToggle: (id) => toggleMediaSelection(id, true),
-      hideTip: null,
-    };
     wireScatter(scatterCtx.main);
-    wireScatter(scatterCtx.media);
 
     bindEvents();
     setupNavHighlight();
