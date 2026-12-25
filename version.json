@@ -1,7 +1,7 @@
 {
-  "dataHash": "7a555afc810ed693",
-  "generatedAt": "2026-12-25T15:36:59Z",
-  "version": "2.0.0",
+  "dataHash": "7283c350beec34d5",
+  "generatedAt": "2026-12-25T16:09:52Z",
+  "version": "2.1.0",
   "livebenchRelease": "20261216",
   "pricingVerified": "2026-12-25",
   "sourcesVerified": "2026-12-25",
@@ -17,6 +17,9 @@
     "openModels": 14,
     "categories": 4,
     "sources": 20,
+    "apps": 12,
+    "profiles": 7,
+    "examples": 7,
     "perProvider": {
       "anthropic": 4,
       "openai": 6,

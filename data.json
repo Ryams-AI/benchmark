@@ -1,13 +1,13 @@
 {
   "meta": {
     "name": "BENCHMARK",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "pricingVerified": "2026-12-25",
     "sourcesVerified": "2026-12-25",
     "tagline": "Four categories. One page. All the signal.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-25T15:36:59Z",
-    "dataHash": "7a555afc810ed693",
+    "generatedAt": "2026-12-25T16:09:52Z",
+    "dataHash": "7283c350beec34d5",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 49,
@@ -21,6 +21,9 @@
       "openModels": 14,
       "categories": 4,
       "sources": 20,
+      "apps": 12,
+      "profiles": 7,
+      "examples": 7,
       "perProvider": {
         "anthropic": 4,
         "openai": 6,
@@ -2138,7 +2141,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "GPT Image 2.6 Sunburst (max)",
-        "setting": "quality “max”"
+        "setting": "quality “max”",
+        "releasedAt": "2026-11-04"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2171,7 +2175,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "GPT Image 2.6 Flare (max)",
-        "setting": "quality “max”"
+        "setting": "quality “max”",
+        "releasedAt": "2026-11-04"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2204,7 +2209,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Nano Banana 3",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-08"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2236,7 +2242,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "MAI-Image-2.7",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-11-17"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2268,7 +2275,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Muse Image 2",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-16"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2300,7 +2308,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "FLUX 3.1 Image (Fast)",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-03"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2332,7 +2341,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "FLUX 3.1 Image (Quality)",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-03"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2364,7 +2374,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Kling Image 4.0",
-        "setting": "2048×2048"
+        "setting": "2048×2048",
+        "releasedAt": "2026-11-17"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2396,7 +2407,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Seedream 5.5",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-11-09"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2429,7 +2441,8 @@
         "release": "Oct 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Nano Banana 2.1",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-10-06"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2461,7 +2474,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Ming-Image-0.2-Design",
-        "setting": "2048×2048 · thinking on"
+        "setting": "2048×2048 · thinking on",
+        "releasedAt": "2026-11-25"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2493,7 +2507,8 @@
         "release": "Jul 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Qwen-Image-3.0-Pro",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-07-21"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2525,7 +2540,8 @@
         "release": "Sep 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Ideogram 4.5 (High)",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-09-30"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2557,7 +2573,8 @@
         "release": "May 2026",
         "sourceUrl": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "aaName": "Cosmos3-Super-Text2Image",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-05-31"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2590,7 +2607,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Kling 4.5 Preview",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-14"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2622,7 +2640,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Muse Video 2 (720p)",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-16"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2654,7 +2673,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Dreamina Seedance 2.6",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-16"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2686,7 +2706,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "PixVerse V7",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-15"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2719,7 +2740,8 @@
         "release": "Dec 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "HappyWan",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-12-07"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2751,7 +2773,8 @@
         "release": "Aug 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Wan 3.0",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-08-19"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2783,7 +2806,8 @@
         "release": "Jul 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "MiniMax H3 (768p)",
-        "setting": "768p"
+        "setting": "768p",
+        "releasedAt": "2026-07-30"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2815,7 +2839,8 @@
         "release": "Oct 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "FLUX 3 Max",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-10-19"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2849,7 +2874,8 @@
         "release": "Nov 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Gemini Omni Flash 1.2",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-11-05"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2881,7 +2907,8 @@
         "release": "Dec 2025",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Runway Gen-4.5 (720p)",
-        "setting": "720p · prompts ≤ 1,000 chars"
+        "setting": "720p · prompts ≤ 1,000 chars",
+        "releasedAt": "2025-12-01"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2913,7 +2940,8 @@
         "release": "Oct 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Pika H3 Flex",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-10-29"
       },
       "livebench": null,
       "categoryStats": {}
@@ -2946,10 +2974,1715 @@
         "release": "Jan 2026",
         "sourceUrl": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
         "aaName": "Veo 3.1",
-        "setting": null
+        "setting": null,
+        "releasedAt": "2026-01-30"
       },
       "livebench": null,
       "categoryStats": {}
     }
-  ]
+  ],
+  "apps": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "OpenAI",
+      "category": "assistant",
+      "url": "https://chatgpt.com/pricing",
+      "free": {
+        "en": "Free $0: unlimited text chats with GPT-6; limited uploads, image creation, voice, deep research and Codex.",
+        "fr": "Gratuit 0 $ : chats texte illimités avec GPT-6 ; envois, création d’images, voix, deep research et Codex limités.",
+        "ar": "مجاني 0 $: محادثات نصية غير محدودة مع GPT-6؛ رفع الملفات وتوليد الصور والصوت والبحث العميق وCodex بحدود."
+      },
+      "paid": {
+        "en": "Go $5/mo · Plus $20/mo · Pro from $100/mo",
+        "fr": "Go 5 $/mois · Plus 20 $/mois · Pro dès 100 $/mois",
+        "ar": "Go 5 $/شهر · Plus 20 $/شهر · Pro ابتداءً من 100 $/شهر"
+      },
+      "models": [
+        "GPT-6.3 Astra",
+        "GPT-6.2 Sol",
+        "GPT Image 2.6 Sunburst",
+        "GPT Image 2.6 Flare"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "No video generation in ChatGPT; pair it with a video tool for video ads.",
+        "fr": "Pas de génération vidéo dans ChatGPT ; associez-le à un outil vidéo pour les publicités.",
+        "ar": "لا يولّد ChatGPT الفيديو؛ استخدم معه أداة فيديو للإعلانات."
+      },
+      "sourceUrl": "https://chatgpt.com/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "Anthropic",
+      "category": "assistant",
+      "url": "https://claude.com/pricing",
+      "free": {
+        "en": "Free $0: limited usage every 5 hours and every week; Sonnet & Haiku models (no Opus/Fable, no Claude Code).",
+        "fr": "Gratuit 0 $ : usage limité toutes les 5 h et chaque semaine ; modèles Sonnet et Haiku (pas d’Opus/Fable, pas de Claude Code).",
+        "ar": "مجاني 0 $: استخدام محدود كل 5 ساعات وكل أسبوع؛ نماذج Sonnet وHaiku (بدون Opus/Fable وبدون Claude Code)."
+      },
+      "paid": {
+        "en": "Pro $20/mo ($17 annual) · Max $100/mo · Ultra $200/mo",
+        "fr": "Pro 20 $/mois (17 $ en annuel) · Max 100 $/mois · Ultra 200 $/mois",
+        "ar": "Pro 20 $/شهر (17 $ سنويًا) · Max 100 $/شهر · Ultra 200 $/شهر"
+      },
+      "models": [
+        "Claude Opus 5.5 (LiveBench)",
+        "Claude Sonnet 5.5 (LiveBench)",
+        "Claude Haiku 5.5",
+        "Claude Fable 5.2"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "Opus 5.5 and Sonnet 5.5 are the LiveBench-tested versions; Anthropic now also lists 5.6.",
+        "fr": "Opus 5.5 et Sonnet 5.5 sont les versions évaluées par LiveBench ; Anthropic propose aussi 5.6 désormais.",
+        "ar": "Opus 5.5 وSonnet 5.5 هما الإصداران المقيّمان في LiveBench؛ وAnthropic تعرض الآن 5.6 أيضًا."
+      },
+      "sourceUrl": "https://claude.com/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "google_ai",
+      "name": "Google AI (Gemini)",
+      "vendor": "Google",
+      "category": "assistant",
+      "url": "https://one.google.com/about/google-ai-plans/?hl=en",
+      "free": {
+        "en": "Free $0: standard Gemini access and Gemini Notebook (NotebookLM) with up to 50 sources per notebook.",
+        "fr": "Gratuit 0 $ : accès standard à Gemini et Gemini Notebook (NotebookLM) jusqu’à 50 sources par carnet.",
+        "ar": "مجاني 0 $: وصول قياسي إلى Gemini وGemini Notebook (NotebookLM) حتى 50 مصدرًا لكل دفتر."
+      },
+      "paid": {
+        "en": "AI Plus ≈ $5/mo (DZD 675) · AI Pro ≈ $20/mo (DZD 2,700) · Ultra ≈ $100/mo (DZD 13,500); local price varies by country.",
+        "fr": "AI Plus ≈ 5 $/mois (675 DZD) · AI Pro ≈ 20 $/mois (2 700 DZD) · Ultra ≈ 100 $/mois (13 500 DZD) ; prix local variable selon le pays.",
+        "ar": "AI Plus ≈ 5 $/شهر (675 DZD) · AI Pro ≈ 20 $/شهر (2700 DZD) · Ultra ≈ 100 $/شهر (13500 DZD)؛ السعر المحلي يختلف حسب البلد."
+      },
+      "models": [
+        "Gemini 4 Neon",
+        "Gemini Helium",
+        "Nano Banana 3",
+        "Veo 3.1",
+        "Gemini Omni 1.2 Flash",
+        "Gemini Notebook"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex",
+        "google_play"
+      ],
+      "paymentNote": {
+        "en": "Card via Google Payments or Google Play; currency and taxes vary by country.",
+        "fr": "Carte via Google Payments ou Google Play ; devise et taxes varient selon le pays.",
+        "ar": "بطاقة عبر Google Payments أو Google Play؛ العملة والضرائب تختلف حسب البلد."
+      },
+      "watch": {
+        "en": "Video (Veo) limits depend on plan and country; Gemini Notebook free tier is limited to 50 sources per notebook.",
+        "fr": "Les limites vidéo (Veo) dépendent de l’offre et du pays ; Gemini Notebook gratuit est limité à 50 sources par carnet.",
+        "ar": "حدود الفيديو (Veo) تعتمد على الخطة والبلد؛ وGemini Notebook المجاني محدود بـ 50 مصدرًا لكل دفتر."
+      },
+      "sourceUrl": "https://one.google.com/about/google-ai-plans/",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ],
+      "localPricing": {
+        "DZ": {
+          "en": "Plus DZD 675/mo · Pro DZD 2,700/mo · Ultra from DZD 13,500/mo (local price)",
+          "fr": "Plus 675 DZD/mois · Pro 2 700 DZD/mois · Ultra dès 13 500 DZD/mois (prix local)",
+          "ar": "Plus 675 DZD/شهر · Pro 2700 DZD/شهر · Ultra ابتداءً من 13500 DZD/شهر (السعر المحلي)"
+        }
+      }
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "vendor": "Canva",
+      "category": "design",
+      "url": "https://www.canva.com/pricing/",
+      "free": {
+        "en": "Free $0: 1,000+ design types, 1.6M+ templates, 5 GB storage, limited AI quota.",
+        "fr": "Gratuit 0 $ : plus de 1 000 types de designs, 1,6 M de modèles, 5 Go de stockage, quota IA limité.",
+        "ar": "مجاني 0 $: أكثر من 1000 نوع تصميم، و8فة قالب، و5 جيجابايت تخزين، وحصة ذكاء محدودة."
+      },
+      "paid": {
+        "en": "Pro from $6.50/mo billed annually · Pro+ from $9.50/mo per person billed annually.",
+        "fr": "Pro à partir de 6,50 $/mois en annuel · Pro+ à partir de 9,50 $/mois par personne en annuel.",
+        "ar": "Pro ابتداءً من 6.50 $/شهر بالدفع السنوي · Pro+ ابتداءً من 9.50 $ لكل شخص شهريًا."
+      },
+      "models": [
+        "Canva AI",
+        "Magic Media",
+        "Background Remover",
+        "Brand Kit",
+        "Social scheduler"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex",
+        "paypal",
+        "klarna",
+        "link"
+      ],
+      "localPayments": {
+        "EG": [
+          "fawry"
+        ],
+        "DE": [
+          "sofort"
+        ],
+        "FR": [
+          "klarna"
+        ],
+        "ES": [
+          "klarna"
+        ]
+      },
+      "paymentNote": {
+        "en": "Global: card, PayPal, Stripe Link, Klarna; local options (e.g. Fawry in Egypt, Sofort in Germany, iDEAL in the Netherlands).",
+        "fr": "Global : carte, PayPal, Stripe Link, Klarna ; options locales (ex. Fawry en Égypte, Sofort en Allemagne, iDEAL aux Pays-Bas).",
+        "ar": "عالميًا: بطاقة أو PayPal أو Stripe Link أو Klarna؛ وخيارات محلية (مثل Fawry في مصر وSofort في ألمانيا)."
+      },
+      "watch": {
+        "en": "AI credits are metered and largely separate from the Pro subscription.",
+        "fr": "Les crédits IA sont comptés à part et largement distincts de l’abonnement Pro.",
+        "ar": "رصيد الذكاء الاصطناعي محاسب بشكل منفصل ومستقل إلى حد كبير عن اشتراك Pro."
+      },
+      "sourceUrl": "https://www.canva.com/pricing/",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "capcut",
+      "name": "CapCut",
+      "vendor": "ByteDance",
+      "category": "video",
+      "url": "https://www.capcut.com/pricing",
+      "free": {
+        "en": "Free $0: basic editing tools, free templates and basic AI features.",
+        "fr": "Gratuit 0 $ : outils de montage de base, modèles gratuits et fonctions IA de base.",
+        "ar": "مجاني 0 $: أدوات مونتاج أساسية وقوالب مجانية وميزات ذكاء أساسية."
+      },
+      "paid": {
+        "en": "Pro $11/mo (1,200 AI credits) · Ultra $79/mo (8,645 credits) · Team $28/seat/mo.",
+        "fr": "Pro 11 $/mois (1 200 crédits IA) · Ultra 79 $/mois (8 645 crédits) · Team 28 $/siège/mois.",
+        "ar": "Pro 11 $/شهر (1200 رصيد ذكاء) · Ultra 79 $/شهر (8645 رصيدًا) · Team 28 $ للمقعد شهريًا."
+      },
+      "models": [
+        "Seedance 2.6",
+        "Seedance 2.0 Mini",
+        "Auto captions",
+        "Background remover",
+        "Templates"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex",
+        "paypal",
+        "app_store",
+        "google_play"
+      ],
+      "paymentNote": {
+        "en": "Via CapCut web or app stores; card/PayPal availability varies by country.",
+        "fr": "Via CapCut web ou les boutiques d’applications ; la disponibilité carte/PayPal varie selon le pays.",
+        "ar": "عبر ويب CapCut أو متاجر التطبيقات؛ توفر البطاقة/PayPal يختلف حسب البلد."
+      },
+      "watch": {
+        "en": "AI credits reset monthly and do not roll over.",
+        "fr": "Les crédits IA sont mensuels et ne se reportent pas.",
+        "ar": "رصيد الذكاء الاصطناعي شهري ولا يُرحّل للشهر التالي."
+      },
+      "sourceUrl": "https://www.capcut.com/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "pika",
+      "name": "Pika",
+      "vendor": "Pika Art",
+      "category": "video",
+      "url": "https://pika.art/pricing",
+      "free": {
+        "en": "Free $0: limited trial credits, all models, 2 video + 2 image generations in parallel, no watermark; no commercial license.",
+        "fr": "Gratuit 0 $ : crédits d’essai limités, tous les modèles, 2 vidéos + 2 images en parallèle, sans filigrane ; licence commerciale non incluse.",
+        "ar": "مجاني 0 $: رصيد تجريبي محدود، جميع النماذج، وليدة فيديو + ليدتا صورتين متوازيتين، بدون علامة مائية؛ بدون ترخيص تجاري."
+      },
+      "paid": {
+        "en": "Starter $10/mo (600 credits) · Creator $35/mo (2,600 credits, 19% off) · Fancy $95/mo (8,550 credits, 33% off).",
+        "fr": "Starter 10 $/mois (600 crédits) · Creator 35 $/mois (2 600 crédits, −19 %) · Fancy 95 $/mois (8 550 crédits, −33 %).",
+        "ar": "Starter 10 $/شهر (600 رصيد) · Creator 35 $/شهر (2600 رصيد، خصم 19%) · Fancy 95 $/شهر (8550 رصيدًا، خصم 33%)."
+      },
+      "models": [
+        "Pika H3 Flex",
+        "Seedance 2.5/2.6",
+        "Nano Banana 2.1",
+        "HappyWan",
+        "Wan 3.0",
+        "Kling"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "Free plan is not licensed for commercial use; verify local taxes at checkout.",
+        "fr": "L’offre gratuite n’est pas sous licence commerciale ; vérifiez les taxes locales au paiement.",
+        "ar": "الخطة المجانية غير مرخّصة للاستخدام التجاري؛ تحقق من الضرائب المحلية عند الدفع."
+      },
+      "sourceUrl": "https://pika.art/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "notebooklm",
+      "name": "Gemini Notebook (NotebookLM)",
+      "vendor": "Google",
+      "category": "notes",
+      "url": "https://notebooklm.google/plans",
+      "free": {
+        "en": "Free $0: standard limits, up to 50 sources per notebook, summaries, slides, mind maps, audio & video overviews.",
+        "fr": "Gratuit 0 $ : limites standard, jusqu’à 50 sources par carnet, résumés, diapositives, cartes mentales, aperçus audio et vidéo.",
+        "ar": "مجاني 0 $: حدود قياسية، حتى 50 مصدرًا لكل دفتر، ملخصات وشرائح وخرائط ذهنية وملخصات صوتية ومرئية."
+      },
+      "paid": {
+        "en": "Upgraded via Google AI Plus/Pro/Ultra: up to 100 / 300 / 600 sources per notebook and higher limits.",
+        "fr": "Renforcé via Google AI Plus/Pro/Ultra : jusqu’à 100 / 300 / 600 sources par carnet et limites plus élevées.",
+        "ar": "معزز عبر Google AI Plus/Pro/Ultra: حتى 100 / 300 / 600 مصدر لكل دفتر وحدود أعلى."
+      },
+      "models": [
+        "Gemini Notebook (NotebookLM)",
+        "Gemini models",
+        "Audio Overviews",
+        "Video Overviews",
+        "Mind Maps"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex",
+        "google_play"
+      ],
+      "paymentNote": {
+        "en": "Free with a Google account; paid upgrades are billed through Google AI plans.",
+        "fr": "Gratuit avec un compte Google ; les améliorations payantes passent par les offres Google AI.",
+        "ar": "مجاني بحساب Google؛ والترقيات المدفوعة تُحسب عبر خطط Google AI."
+      },
+      "watch": {
+        "en": "Answers stay grounded in the files you upload; it is not a general image or video generator.",
+        "fr": "Les réponses restent fondées sur les fichiers fournis ; ce n’est pas un générateur général d’images ou de vidéos.",
+        "ar": "تبقى الإجابات مستندة إلى الملفات التي ترفعها؛ وليس مولّد صور أو فيديو عامًا."
+      },
+      "sourceUrl": "https://notebooklm.google/plans",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "vendor": "DeepL",
+      "category": "translation",
+      "url": "https://www.deepl.com/pro",
+      "free": {
+        "en": "Free web translator: text translation with limits (no document translation, glossaries or DeepL Voice).",
+        "fr": "Traducteur web gratuit : traduction de texte avec limites (pas de traduction de documents, glossaires ni DeepL Voice).",
+        "ar": "مترجم ويب مجاني: ترجمة نصوص بحدود (بدون ترجمة مستندات أو قواميس مصطلحات أو DeepL Voice)."
+      },
+      "paid": {
+        "en": "Individual €7.49/mo billed annually (300k chars + 3 files/mo) · Team €24.99 · Business €49.99.",
+        "fr": "Individual 7,49 €/mois en annuel (300k caractères + 3 fichiers/mois) · Team 24,99 € · Business 49,99 €.",
+        "ar": "Individual 7.49 €/شهر سنويًا (300 ألف حرف + 3 ملفات شهريًا) · Team 24.99 € · Business 49.99 €."
+      },
+      "models": [
+        "DeepL Translator",
+        "DeepL Write add-on",
+        "DeepL Voice (30 min/mo)",
+        "Glossaries"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex",
+        "sepa"
+      ],
+      "paymentNote": {
+        "en": "Credit/debit card via Stripe; SEPA in the eurozone; invoices available for teams.",
+        "fr": "Carte de crédit/débit via Stripe ; SEPA en zone euro ; facturation disponible pour les équipes.",
+        "ar": "بطاقة ائتمان/خصم عبر Stripe؛ SEPA في منطقة اليورو؛ وفواتير متاحة للفرق."
+      },
+      "watch": {
+        "en": "Arabic (standard) and French are supported; Moroccan Darija is not a listed translator language.",
+        "fr": "L’arabe standard et le français sont pris en charge ; la darija marocaine n’est pas une langue listée du traducteur.",
+        "ar": "العربية الفصحى والفرنسية مدعومتان؛ أما الدارجة المغربية فليست لغة مدرجة في المترجم."
+      },
+      "sourceUrl": "https://www.deepl.com/pro",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ],
+      "localPayments": {
+        "FR": [
+          "sepa"
+        ],
+        "DE": [
+          "sepa"
+        ],
+        "ES": [
+          "sepa"
+        ]
+      }
+    },
+    {
+      "id": "ideogram",
+      "name": "Ideogram",
+      "vendor": "Ideogram",
+      "category": "image",
+      "url": "https://ideogram.ai/pricing",
+      "free": {
+        "en": "No free tier shown: pay-as-you-go credits from $10 (1¢ per credit); unused credits last one year.",
+        "fr": "Pas d’offre gratuite affichée : crédits à l’acte dès 10 $ (1 ¢ par crédit) ; crédits valables un an.",
+        "ar": "لا تعرض خطة مجانية: رصيد دفع عند الاستخدام من 10 $ (سنت لكل رصيد)؛ والرصيد صالح لسنة."
+      },
+      "paid": {
+        "en": "Pay-as-you-go $10–$1,000 · Plus plan $24 in credits/mo.",
+        "fr": "À l’acte 10–1 000 $ · Offre Plus : 24 $ de crédits/mois.",
+        "ar": "دفع عند الاستخدام 10–1000 $ · خطة Plus: 24 $ رصيدًا شهريًا."
+      },
+      "models": [
+        "Ideogram 4.6",
+        "Ideogram 4.5",
+        "Ideogram Vector",
+        "GPT Image 2.6",
+        "Nano Banana 2.1",
+        "Seedance 2.5"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "No free tier; credits are consumed per generation.",
+        "fr": "Pas d’offre gratuite ; les crédits sont consommés à chaque génération.",
+        "ar": "لا توجد خطة مجانية؛ ويُستهلك الرصيد مع كل توليد."
+      },
+      "sourceUrl": "https://ideogram.ai/pricing",
+      "hasFree": false,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "runway",
+      "name": "Runway",
+      "vendor": "Runway",
+      "category": "video",
+      "url": "https://runwayml.com/pricing",
+      "free": {
+        "en": "Free $0: 125 one-time credits, a selection of generative models and 5 GB storage.",
+        "fr": "Gratuit 0 $ : 125 crédits uniques, une sélection de modèles génératifs et 5 Go de stockage.",
+        "ar": "مجاني 0 $: 125 رصيدًا لمرة واحدة، ومجموعة مختارة من النماذج، و5 جيجابايت تخزين."
+      },
+      "paid": {
+        "en": "Standard $12/mo annual ($15 monthly, 625 credits) · Pro $28/$35 (2,250 credits) · Max $76/$95 (9,500 credits).",
+        "fr": "Standard 12 $/mois en annuel (15 $ mensuel, 625 crédits) · Pro 28/35 $ (2 250 crédits) · Max 76/95 $ (9 500 crédits).",
+        "ar": "Standard 12 $/شهر سنويًا (15 $ شهريًا، 625 رصيدًا) · Pro 28/35 $ (2250 رصيدًا) · Max 76/95 $ (9500 رصيد)."
+      },
+      "models": [
+        "Gen-4.5",
+        "HappyWan",
+        "Kling 4.5",
+        "Seedance 2.6",
+        "Nano Banana Pro",
+        "Runway Agent"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "Free credits are one-time only; they do not refresh monthly.",
+        "fr": "Les crédits gratuits sont uniques ; ils ne se renouvellent pas chaque mois.",
+        "ar": "رصيد الخطة المجانية لمرة واحدة فقط ولا يتجدد شهريًا."
+      },
+      "sourceUrl": "https://runwayml.com/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney",
+      "vendor": "Midjourney",
+      "category": "image",
+      "url": "https://www.midjourney.com/plans",
+      "free": {
+        "en": "No free plan: paid subscription required.",
+        "fr": "Pas d’offre gratuite : abonnement payant requis.",
+        "ar": "لا توجد خطة مجانية: يلزم اشتراك مدفوع."
+      },
+      "paid": {
+        "en": "Basic $10/mo · Standard $30/mo · Pro $60/mo · Mega $120/mo (annual −20%).",
+        "fr": "Basic 10 $/mois · Standard 30 $/mois · Pro 60 $/mois · Mega 120 $/mois (annuel −20 %).",
+        "ar": "Basic 10 $/شهر · Standard 30 $/شهر · Pro 60 $/شهر · Mega 120 $/شهر (سنويًا −20%)."
+      },
+      "models": [
+        "Midjourney images",
+        "Midjourney video (Pro/Mega)",
+        "Stealth Mode",
+        "Style & character references"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "No free tier; images and videos are public unless you use Stealth Mode (Pro/Mega).",
+        "fr": "Pas d’offre gratuite ; images et vidéos sont publiques sauf en mode furtif (Pro/Mega).",
+        "ar": "لا توجد خطة مجانية؛ والصور والفيديوهات عامة إلا في وضع التخفي (Pro/Mega)."
+      },
+      "sourceUrl": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans",
+      "hasFree": false,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "vendor": "ElevenLabs",
+      "category": "audio",
+      "url": "https://elevenlabs.io/pricing",
+      "free": {
+        "en": "Free $0: 10,000 credits/month, 3 Studio projects, voice design & SFX; non-commercial use.",
+        "fr": "Gratuit 0 $ : 10 000 crédits/mois, 3 projets Studio, design de voix et SFX ; usage non commercial.",
+        "ar": "مجاني 0 $: 10000 رصيد شهريًا، 3 مشاريع Studio، تصميم أصوات ومؤثرات؛ استخدام غير تجاري."
+      },
+      "paid": {
+        "en": "Starter $5/mo annual ($6 monthly, 30k credits) · Creator $18.33/$22 (121k credits) · Pro $82.50/$99.",
+        "fr": "Starter 5 $/mois en annuel (6 $ mensuel, 30k crédits) · Creator 18,33/22 $ (121k crédits) · Pro 82,50/99 $.",
+        "ar": "Starter 5 $/شهر سنويًا (6 $ شهريًا، 30 ألف رصيد) · Creator 18.33/22 $ (121 ألف رصيد) · Pro 82.50/99 $."
+      },
+      "models": [
+        "Eleven v4",
+        "Speech to Text",
+        "Voice Cloning",
+        "Dubbing Studio",
+        "Music & SFX"
+      ],
+      "payments": [
+        "visa",
+        "mastercard",
+        "amex"
+      ],
+      "paymentNote": {
+        "en": "International credit/debit card issued in a supported country; 3-D Secure may be requested.",
+        "fr": "Carte de crédit/débit internationale émise dans un pays supporté ; 3-D Secure peut être demandé.",
+        "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
+      },
+      "watch": {
+        "en": "Free credits are non-commercial; voice cloning requires explicit consent.",
+        "fr": "Les crédits gratuits sont non commerciaux ; le clonage de voix exige un consentement explicite.",
+        "ar": "رصيد الخطة المجانية غير تجاري؛ واستنساخ الصوت يتطلب موافقة صريحة."
+      },
+      "sourceUrl": "https://elevenlabs.io/pricing",
+      "hasFree": true,
+      "countries": [
+        "FR",
+        "MA",
+        "DZ",
+        "TN",
+        "US",
+        "CA",
+        "GB",
+        "DE",
+        "ES",
+        "SA",
+        "AE",
+        "EG"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "ecommerce",
+      "label": {
+        "en": "E-commerce",
+        "fr": "E-commerce",
+        "ar": "التجارة الإلكترونية"
+      },
+      "icon": "🛒",
+      "needs": [
+        {
+          "en": "Product photos",
+          "fr": "Photos produit",
+          "ar": "صور المنتجات"
+        },
+        {
+          "en": "Video ads",
+          "fr": "Publicités vidéo",
+          "ar": "إعلانات فيديو"
+        },
+        {
+          "en": "Product descriptions",
+          "fr": "Descriptions produit",
+          "ar": "أوصاف المنتجات"
+        },
+        {
+          "en": "Customer replies",
+          "fr": "Réponses clients",
+          "ar": "ردود العملاء"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "google_ai",
+          "why": {
+            "en": "Gemini 4 Neon + Nano Banana 3 for product photos, Veo for video ads, Gemini in Gmail for customer replies.",
+            "fr": "Gemini 4 Neon + Nano Banana 3 pour les photos produit, Veo pour les publicités vidéo, Gemini dans Gmail pour les réponses clients.",
+            "ar": "Gemini 4 Neon وNano Banana 3 لصور المنتجات، وVeo للإعلانات، وGemini في Gmail للردود."
+          }
+        },
+        "value": {
+          "app": "canva",
+          "why": {
+            "en": "Cheap all-in-one studio: product photo cleanup, templates, video ads and social posts with limited AI credits.",
+            "fr": "Studio tout-en-un économique : retouche photo produit, modèles, publicités vidéo et posts sociaux avec crédits IA limités.",
+            "ar": "استوديو شامل اقتصادي: تنقيح صور المنتجات وقوالب وإعلانات فيديو ومنشورات برصيد ذكاء محدود."
+          }
+        },
+        "free": {
+          "app": "chatgpt",
+          "why": {
+            "en": "Free GPT-6 chats for product descriptions and customer replies, plus limited image creation.",
+            "fr": "Chats GPT-6 gratuits pour les descriptions produit et réponses clients, plus création d’images limitée.",
+            "ar": "محادثات GPT-6 مجانية لأوصاف المنتجات وردود العملاء، مع توليد صور محدود."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "Premium product photo",
+            "fr": "Photo produit premium",
+            "ar": "صورة منتج احترافية"
+          },
+          "text": {
+            "en": "Create a square 1:1 e-commerce product photo of [PRODUCT] on a light stone podium, soft studio lighting, natural shadow, clean beige background, readable label, high-end commercial photography.",
+            "fr": "Crée une photo produit e-commerce carrée 1:1 de [PRODUIT] sur un podium en pierre claire, lumière studio douce, ombre naturelle, fond beige épuré, étiquette lisible, photographie commerciale haut de gamme.",
+            "ar": "أنشئ صورة منتج تجارة إلكترونية مربعة 1:1 لـ[PRODUIT] على منصة حجرية فاتحة، إضاءة استوديو ناعمة، ظل طبيعي، خلفية بيجة نظيفة، ملصق واضح، تصوير تجاري راقي."
+          }
+        },
+        {
+          "title": {
+            "en": "Product listing + customer reply",
+            "fr": "Fiche produit + réponse client",
+            "ar": "بطاقة منتج + رد على عميل"
+          },
+          "text": {
+            "en": "Write a French e-commerce listing for [PRODUCT]: SEO title (max 60 characters), 5 benefit bullets, a 120-word description and a 3-question FAQ. Then write an empathetic reply to a customer asking where their order is.",
+            "fr": "Rédige une fiche produit e-commerce en français pour [PRODUIT] : titre SEO (60 caractères max), 5 puces bénéfices, description de 120 mots, FAQ de 3 questions. Puis rédige une réponse empathique à un client qui demande où en est sa commande.",
+            "ar": "اكتب بطاقة منتج لمتجر إلكتروني لـ[PRODUIT]: عنوان SEO (حتى 60 حرفًا)، 5 نقاط فائدة، وصف من 120 كلمة، وأسئلة شائعة (3). ثم اكتب ردًا متعاطفًا لعميل يسأل عن طلبيته."
+          }
+        }
+      ],
+      "example": "product"
+    },
+    {
+      "id": "marketing",
+      "label": {
+        "en": "Marketing & creators",
+        "fr": "Marketing & créateurs",
+        "ar": "التسويق وصناع المحتوى"
+      },
+      "icon": "🎬",
+      "needs": [
+        {
+          "en": "Social posts",
+          "fr": "Posts réseaux sociaux",
+          "ar": "منشورات التواصل"
+        },
+        {
+          "en": "Voice-over",
+          "fr": "Voix off",
+          "ar": "تعليق صوتي"
+        },
+        {
+          "en": "Subtitles",
+          "fr": "Sous-titres",
+          "ar": "ترجمة سرية/ملاحق"
+        },
+        {
+          "en": "Editing",
+          "fr": "Montage",
+          "ar": "مونتاج"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "canva",
+          "why": {
+            "en": "One studio for social posts, templates, video editing, background removal and AI voice tools.",
+            "fr": "Un seul studio pour les posts sociaux, modèles, montage vidéo, détourage et voix IA.",
+            "ar": "استوديو واحد لمنشورات التواصل والقوالب ومونتاج الفيديو وإزالة الخلفية والأصوات."
+          }
+        },
+        "value": {
+          "app": "capcut",
+          "why": {
+            "en": "Fast editing, automatic subtitles, templates and Seedance video generation for $11/month.",
+            "fr": "Montage rapide, sous-titres automatiques, modèles et génération vidéo Seedance pour 11 $/mois.",
+            "ar": "مونتاج سريع وترجمة تلقائية وقوالب وتوليد فيديو Seedance بـ 11 $/u0634هر."
+          }
+        },
+        "free": {
+          "app": "pika",
+          "why": {
+            "en": "Free trial credits to test top video and image models with no watermark before upgrading.",
+            "fr": "Crédits d’essai gratuits pour tester les meilleurs modèles vidéo/image sans filigrane avant de payer.",
+            "ar": "رصيد تجريبي مجاني لاختبار أفضل نماذج الفيديو والصور بدون علامة مائية قبل الاشتراك."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "5-post social calendar",
+            "fr": "Calendrier de 5 posts",
+            "ar": "خطة 5 منشورات"
+          },
+          "text": {
+            "en": "Create a 5-post Instagram/TikTok calendar for [BRAND/PRODUCT]: hook, caption, 5 hashtags, visual idea and on-screen text for each post. Keep the tone [TONE].",
+            "fr": "Crée un calendrier de 5 posts Instagram/TikTok pour [MARQUE/PRODUIT] : accroche, légende, 5 hashtags, idée visuelle et texte à l’écran pour chaque post. Ton : [TON].",
+            "ar": "أنشئ خطة 5 منشورات لـInstagram/TikTok لـ[العلامة/المنتج]: جملة جذب، نص، 5 هاشتاغات، فكرة بصرية ونص على الشاشة لكل منشور. النبرة: [النبرة]."
+          }
+        },
+        {
+          "title": {
+            "en": "30-second voice-over + SRT",
+            "fr": "Voix off 30 s + SRT",
+            "ar": "تعليق 30 ثانية + SRT"
+          },
+          "text": {
+            "en": "Write a 30-second video ad script for [PRODUCT] with 3 shots, an energetic voice-over and an on-screen text line per shot. Then output the matching SRT subtitles (max 42 characters per line).",
+            "fr": "Écris un script de pub vidéo de 30 secondes pour [PRODUIT] avec 3 plans, une voix off dynamique et une phrase à l’écran par plan. Puis génère les sous-titres SRT correspondants (42 caractères max par ligne).",
+            "ar": "اكتب سكريبت إعلان فيديو مدته 30 ثانية لـ[PRODUIT] بـ 3 مشاهد وتعليق صوتي نشط ونص على الشاشة لكل مشهد. ثم أنتج ملف الترجمة SRT (42 حرفًا كحد أقصى لكل سطر)."
+          }
+        }
+      ],
+      "example": "social"
+    },
+    {
+      "id": "students",
+      "label": {
+        "en": "Students & teachers",
+        "fr": "Étudiants & enseignants",
+        "ar": "الطلاب والمعلمون"
+      },
+      "icon": "🎓",
+      "needs": [
+        {
+          "en": "Explanations",
+          "fr": "Explications",
+          "ar": "شروحات"
+        },
+        {
+          "en": "Summaries",
+          "fr": "Résumés",
+          "ar": "ملخصات"
+        },
+        {
+          "en": "Exercises",
+          "fr": "Exercices",
+          "ar": "تمارين"
+        },
+        {
+          "en": "Slides",
+          "fr": "Diapositives",
+          "ar": "شرائح"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "chatgpt",
+          "why": {
+            "en": "GPT-6.3 explains step by step, generates exercises with answers and helps turn notes into slides.",
+            "fr": "GPT-6.3 explique pas à pas, génère des exercices corrigés et transforme les notes en diapositives.",
+            "ar": "GPT-6.3 يشرح خطوة بخطوة ويولّد تمارين مع الحلول ويساعد في تحويل الملاحظات إلى شرائح."
+          }
+        },
+        "value": {
+          "app": "google_ai",
+          "why": {
+            "en": "Google AI Plus brings Gemini Helium, Gemini in Docs/Slides and upgraded Gemini Notebook for about $5/month.",
+            "fr": "Google AI Plus apporte Gemini Helium, Gemini dans Docs/Slides et Gemini Notebook renforcé pour environ 5 $/mois.",
+            "ar": "يوفر Google AI Plus نموذج Gemini Helium وGemini في Docs/Slides وGemini Notebook معززًا بنحو 5 $/شهر."
+          }
+        },
+        "free": {
+          "app": "notebooklm",
+          "why": {
+            "en": "Upload your course PDFs: source-grounded summaries, study guides, mind maps and audio overviews, up to 50 sources per notebook.",
+            "fr": "Importez vos PDF de cours : résumés fondés sur vos sources, fiches de révision, cartes mentales et aperçus audio, jusqu’à 50 sources par carnet.",
+            "ar": "ارفع ملفات PDF للدروس: ملخصات مستندة إلى مصادرك، وأدلة مراجعة، وخرائط ذهنية، وملخصات صوتية، حتى 50 مصدرًا لكل دفتر."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "Explain simply",
+            "fr": "Expliquer simplement",
+            "ar": "شرح ببساطة"
+          },
+          "text": {
+            "en": "Explain [CONCEPT] to a 15-year-old: a 2-sentence definition, a concrete analogy, a worked example step by step, then 3 common mistakes and how to avoid them.",
+            "fr": "Explique [CONCEPT] à un élève de 15 ans : définition en 2 phrases, analogie concrète, exemple résolu étape par étape, puis 3 erreurs fréquentes et comment les éviter.",
+            "ar": "اشرح [المفهوم] لطالب عمره 15 سنة: تعريف في جملتين، مقارنة ملموسة، مثال محلول خطوة بخطوة، ثم 3 أخطاء شائعة وطريقة تجنبها."
+          }
+        },
+        {
+          "title": {
+            "en": "Revision sheet + exercises",
+            "fr": "Fiche de révision + exercices",
+            "ar": "بطاقة مراجعة + تمارين"
+          },
+          "text": {
+            "en": "From [DOCUMENT/CHAPTER], create a 10-point revision sheet, 5 comprehension questions, 3 progressive exercises with answers and an 8-slide lesson outline.",
+            "fr": "À partir de [DOCUMENT/CHAPITRE], crée une fiche de révision de 10 points clés, 5 questions de compréhension, 3 exercices progressifs avec corrigés et un plan de 8 diapositives pour la classe.",
+            "ar": "انطلاقًا من [المستند/الفصل]، أنشئ بطاقة مراجعة من 10 نقاط، و5 أسئلة فهم، و3 تمارين متدرجة مع الحلول، وخطة درس من 8 شرائح."
+          }
+        }
+      ],
+      "example": "study"
+    },
+    {
+      "id": "developers",
+      "label": {
+        "en": "Developers",
+        "fr": "Développeurs",
+        "ar": "المطورون"
+      },
+      "icon": "💻",
+      "needs": [
+        {
+          "en": "Websites",
+          "fr": "Sites web",
+          "ar": "مواقع ويب"
+        },
+        {
+          "en": "Debugging",
+          "fr": "Débogage",
+          "ar": "تصحيح الأخطاء"
+        },
+        {
+          "en": "Automation",
+          "fr": "Automatisation",
+          "ar": "أتمتة"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "claude",
+          "why": {
+            "en": "Claude Pro adds Opus 5.5 and Claude Code for long coding sessions, refactors and agentic debugging.",
+            "fr": "Claude Pro ajoute Opus 5.5 et Claude Code pour les longues sessions de code, les refactorings et le débogage agentique.",
+            "ar": "يضيف Claude Pro نموذج Opus 5.5 وClaude Code لجلسات البرمجة الطويلة وإعادة الهيكلة وتصحيح الأخطاء الوكيلي."
+          }
+        },
+        "value": {
+          "app": "chatgpt",
+          "why": {
+            "en": "ChatGPT Go at $5/month: GPT-6 models, more messages and Codex access for everyday coding and automation.",
+            "fr": "ChatGPT Go à 5 $/mois : modèles GPT-6, plus de messages et accès Codex pour le code et l’automatisation au quotidien.",
+            "ar": "ChatGPT Go بـ 5 $/شهر: نماذج GPT-6 ورسائل أكثر ووصول Codex للبرمجة والأتمتة اليومية."
+          }
+        },
+        "free": {
+          "app": "google_ai",
+          "why": {
+            "en": "Free Gemini access for code snippets, error explanations, regex and simple script automation.",
+            "fr": "Accès Gemini gratuit pour les extraits de code, explications d’erreurs, regex et scripts d’automatisation simples.",
+            "ar": "وصول مجاني إلى Gemini لمقاطع الشفرة وشرح الأخطاء والتعبيرات النمطية والأتمتة البسيطة."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "Root-cause debugging",
+            "fr": "Débogage par cause racine",
+            "ar": "تصحيح الخطأ"
+          },
+          "text": {
+            "en": "Act as a senior developer. Here is the error and code: [PASTE]. 1) explain the root cause in 3 sentences, 2) give the minimal fix as a diff, 3) add a test that fails before and passes after.",
+            "fr": "Agis comme un développeur senior. Voici l’erreur et le code : [COLLER]. 1) explique la cause racine en 3 phrases, 2) propose le correctif minimal sous forme de diff, 3) ajoute un test qui échoue avant et passe après.",
+            "ar": "تصرف كمطور برمجة أول: هذا الخطأ والكود [الصق]. 1) اشرح السبب الجذري في 3 جمل، 2) اقترح أصغر إصلاح على شكل diff، 3) أضف اختبارًا يفشل قبل وينجح بعد."
+          }
+        },
+        {
+          "title": {
+            "en": "Landing page + automation",
+            "fr": "Landing page + automatisation",
+            "ar": "صفحة هبوط + أتمتة"
+          },
+          "text": {
+            "en": "Build a responsive HTML/CSS/JS landing page for [PRODUCT] with hero, benefits, testimonials and a signup form. Add a script that sends each signup to [TOOL] and document the environment variables.",
+            "fr": "Crée une landing page responsive HTML/CSS/JS pour [PRODUIT] avec héros, bénéfices, témoignages et formulaire d’inscription. Ajoute un script qui envoie chaque inscription vers [OUTIL] et documente les variables d’environnement.",
+            "ar": "أنشئ صفحة هبوط متجاوبة HTML/CSS/JS لـ[PRODUIT] مع قسم رئيسي وفوائد وشهادات ونموذج تسجيل. أضف سكريبتًا يرسل كل تسجيل إلى [الأداة] ووثّق متغيرات البيئة."
+          }
+        }
+      ],
+      "example": "developers"
+    },
+    {
+      "id": "designers",
+      "label": {
+        "en": "Designers",
+        "fr": "Designers",
+        "ar": "المصممون"
+      },
+      "icon": "🎨",
+      "needs": [
+        {
+          "en": "Logos",
+          "fr": "Logos",
+          "ar": "شعارات"
+        },
+        {
+          "en": "Mockups",
+          "fr": "Mockups",
+          "ar": "نماذج عرض"
+        },
+        {
+          "en": "Text inside images",
+          "fr": "Texte dans les images",
+          "ar": "نصوص داخل الصور"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "chatgpt",
+          "why": {
+            "en": "GPT Image 2.6 Sunburst & Flare top the Arena Elo for image quality; strong at mockups and legible text in images.",
+            "fr": "GPT Image 2.6 Sunburst et Flare dominent l’Elo de l’Arène image ; solides sur les mockups et le texte lisible dans les images.",
+            "ar": "يتصدر GPT Image 2.6 Sunburst وFlare ترتيب Elo للصور؛ وهما قويان في نماذج العرض والنصوص الواضحة داخل الصور."
+          }
+        },
+        "value": {
+          "app": "google_ai",
+          "why": {
+            "en": "Nano Banana 3 is #5 in image Elo at about one-sixth the API price of the leader, bundled in Google AI Plus for ~$5/month.",
+            "fr": "Nano Banana 3 est n° 5 de l’Elo image pour environ un sixième du prix API du leader, inclus dans Google AI Plus pour ~5 $/mois.",
+            "ar": "Nano Banana 3 في المرتبة 5 في Elo الصور بنحو سدس سعر API للمتصدر، ومتاح ضمن Google AI Plus بنحو 5 $/شهر."
+          }
+        },
+        "free": {
+          "app": "canva",
+          "why": {
+            "en": "Free design editor with templates, mockups, logo tools and limited AI credits for quick explorations.",
+            "fr": "Éditeur gratuit avec modèles, mockups, outils logo et crédits IA limités pour explorer rapidement.",
+            "ar": "محرر مجاني بقوالب ونماذج عرض وأدوات شعارات ورصيد ذكاء محدود للاستكشاف السريع."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "Logo + app icon",
+            "fr": "Logo + icône d’app",
+            "ar": "شعار + أيقونة"
+          },
+          "text": {
+            "en": "Design a minimalist logo for [BRAND]: simple geometric symbol + wordmark, 3 black-and-white concepts on transparent background, vector style; then derive a banner and an app icon.",
+            "fr": "Conçois un logo minimaliste pour [MARQUE] : symbole géométrique simple + wordmark, 3 propositions noir et blanc sur fond transparent, style vectoriel ; puis décline en bannière et icône d’application.",
+            "ar": "صمّم شعارًا بسيطًا لـ[العلامة]: رمز هندسي بسيط + اسم، 3 مقترحات أبيض وأسود على خلفية شفافة، بأسلوب متجه، ثم اشتق لافتة وأيقونة تطبيق."
+          }
+        },
+        {
+          "title": {
+            "en": "Mockup with exact text",
+            "fr": "Mockup avec texte exact",
+            "ar": "نموذج عرض بنص دقيق"
+          },
+          "text": {
+            "en": "Generate a realistic mockup of [PRODUCT] on a light wooden desk, natural window light, with the exact text “[TEXT]” perfectly legible on the label, 4:5 framing, advertising photo style.",
+            "fr": "Génère un mockup réaliste de [PRODUIT] sur un bureau en bois clair, lumière naturelle de fenêtre, avec le texte exact « [TEXTE] » parfaitement lisible sur l’étiquette, cadrage 4:5, style photo publicitaire.",
+            "ar": "ولّد نموذج عرض واقعيًا لـ[PRODUIT] على مكتب خشبي فاتح، بإضاءة نافذة طبيعية، مع النص الدقيق «[TEXT]» واضحًا تمامًا على الملصق، إطار 4:5، أسلوب تصوير إعلاني."
+          }
+        }
+      ],
+      "example": "design"
+    },
+    {
+      "id": "office",
+      "label": {
+        "en": "Office & accounting",
+        "fr": "Bureaux & comptabilité",
+        "ar": "المكتب والمحاسبة"
+      },
+      "icon": "📊",
+      "needs": [
+        {
+          "en": "Spreadsheets",
+          "fr": "Tableurs",
+          "ar": "جداول"
+        },
+        {
+          "en": "Reports",
+          "fr": "Rapports",
+          "ar": "تقارير"
+        },
+        {
+          "en": "Document reading",
+          "fr": "Lecture de documents",
+          "ar": "قراءة المستندات"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "google_ai",
+          "why": {
+            "en": "Google AI Pro adds Gemini 4 Neon and Gemini inside Sheets, Docs, Drive and Gmail for reports and spreadsheets.",
+            "fr": "Google AI Pro ajoute Gemini 4 Neon et Gemini dans Sheets, Docs, Drive et Gmail pour les rapports et tableurs.",
+            "ar": "يضيف Google AI Pro نموذج Gemini 4 Neon وGemini داخل Sheets وDocs وDrive وGmail للتقارير والجداول."
+          }
+        },
+        "value": {
+          "app": "chatgpt",
+          "why": {
+            "en": "ChatGPT Go at $5/month gives GPT-6, more uploads/messages and file analysis for everyday office tasks.",
+            "fr": "ChatGPT Go à 5 $/mois donne GPT-6, plus d’envois/messages et l’analyse de fichiers pour le bureau au quotidien.",
+            "ar": "يوفر ChatGPT Go بـ 5 $/شهر نموذج GPT-6 ومزيدًا من الرفع والرسائل وتحليل الملفات للعمل اليومي."
+          }
+        },
+        "free": {
+          "app": "notebooklm",
+          "why": {
+            "en": "Free document reading grounded in your files: summaries, key figures, tables and study/meeting notes, up to 50 sources per notebook.",
+            "fr": "Lecture gratuite de documents fondée sur vos fichiers : résumés, chiffres clés, tableaux et notes, jusqu’à 50 sources par carnet.",
+            "ar": "قراءة مجانية للمستندات مستندة إلى ملفاتك: ملخصات وأرقام رئيسية وجداول وملاحظات، حتى 50 مصدرًا لكل دفتر."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "Spreadsheet analysis",
+            "fr": "Analyse de tableur",
+            "ar": "تحليل جدول"
+          },
+          "text": {
+            "en": "Here is a spreadsheet extract: [PASTE]. 1) identify columns, missing values and anomalies, 2) propose 5 KPIs, 3) write a 150-word summary and an Excel formula to compute [KPI].",
+            "fr": "Voici un extrait de tableur : [COLLER]. 1) identifie les colonnes, valeurs manquantes et anomalies, 2) propose 5 indicateurs clés, 3) rédige une synthèse de 150 mots et une formule Excel pour calculer [INDICATEUR].",
+            "ar": "هذا مقتطف من جدول بيانات: [الصق]. 1) حدد الأعمدة والقيم الناقصة والشذوذ، 2) اقترح 5 مؤشرات رئيسية، 3) اكتب ملخصًا من 150 كلمة ومعادلة Excel لحساب [المؤشر]."
+          }
+        },
+        {
+          "title": {
+            "en": "Document summary + report",
+            "fr": "Résumé + rapport",
+            "ar": "ملخص + تقرير"
+          },
+          "text": {
+            "en": "Summarize this document in 10 points, list key figures, risks and important dates, then draft a one-page report with recommendations and next steps.",
+            "fr": "Résume ce document en 10 points, liste les chiffres clés, les risques et les dates importantes, puis rédige un rapport d’une page avec recommandations et prochaines étapes.",
+            "ar": "لخّص هذا المستند في 10 نقاط، واذكر الأرقام الرئيسية والمخاطر والتواريخ المهمة، ثم اكتب تقريرًا من صفحة مع توصيات وخطوات تالية."
+          }
+        }
+      ],
+      "example": "office"
+    },
+    {
+      "id": "translators",
+      "label": {
+        "en": "Translators",
+        "fr": "Traducteurs",
+        "ar": "المترجمون"
+      },
+      "icon": "🌐",
+      "needs": [
+        {
+          "en": "French",
+          "fr": "Français",
+          "ar": "الفرنسية"
+        },
+        {
+          "en": "Arabic",
+          "fr": "Arabe",
+          "ar": "العربية"
+        },
+        {
+          "en": "Darija",
+          "fr": "Darija",
+          "ar": "الدارجة"
+        },
+        {
+          "en": "Transcription",
+          "fr": "Transcription",
+          "ar": "تفريغ صوتي"
+        }
+      ],
+      "picks": {
+        "best": {
+          "app": "chatgpt",
+          "why": {
+            "en": "GPT-6.3 handles French, Modern Standard Arabic and Moroccan Darija, transcription, subtitle timing and terminology notes.",
+            "fr": "GPT-6.3 gère le français, l’arabe standard et la darija marocaine, la transcription, le calage des sous-titres et les notes terminologiques.",
+            "ar": "يتعامل GPT-6.3 مع الفرنسية والعربية الفصحى والدارجة المغربية، مع التفريغ الصوتي وضبط الترجمة وملاحظات المصطلحات."
+          }
+        },
+        "value": {
+          "app": "deepl",
+          "why": {
+            "en": "DeepL Individual: €7.49/month annual for 300k characters, document translation and glossaries; Arabic standard and French supported.",
+            "fr": "DeepL Individual : 7,49 €/mois en annuel pour 300k caractères, traduction de documents et glossaires ; arabe standard et français pris en charge.",
+            "ar": "DeepL Individual: 7.49 €/شهر سنويًا لـ 300 ألف حرف وترجمة مستندات وقواميس؛ يدعم العربية الفصحى والفرنسية."
+          }
+        },
+        "free": {
+          "app": "google_ai",
+          "why": {
+            "en": "Free Gemini access for French, Arabic and Darija drafts, plus voice typing/transcription on mobile.",
+            "fr": "Accès Gemini gratuit pour les brouillons en français, arabe et darija, plus la dictée/transcription vocale sur mobile.",
+            "ar": "وصول مجاني إلى Gemini لمسودات الفرنسية والعربية والدارجة، مع الإملاء الصوتي/التفريغ على الهاتف."
+          }
+        }
+      },
+      "prompts": [
+        {
+          "title": {
+            "en": "FR → AR + Darija",
+            "fr": "FR → AR + Darija",
+            "ar": "FR → AR + دارجة"
+          },
+          "text": {
+            "en": "Translate this text from French into Modern Standard Arabic, then provide a Moroccan Darija version in Arabic script and a Latin transliteration. Keep the tone, and explain 3 vocabulary choices. Text: [TEXT].",
+            "fr": "Traduis ce texte du français vers l’arabe standard moderne, puis propose une version en darija marocaine en caractères arabes et une translittération latine. Conserve le ton et explique 3 choix de vocabulaire. Texte : [TEXTE].",
+            "ar": "ترجم هذا النص من الفرنسية إلى العربية الفصحى، ثم قدم نسخة بالدارجة المغربية بالحروف العربية وأخرى بحروف لاتينية. حافظ على النبرة واشرح 3 اختيارات لفظية. النص: [النص]."
+          }
+        },
+        {
+          "title": {
+            "en": "Transcribe + subtitle",
+            "fr": "Transcrire + sous-titrer",
+            "ar": "تفريغ + ترجمة"
+          },
+          "text": {
+            "en": "Transcribe this audio faithfully in [LANGUAGE], fix punctuation, split it into SRT subtitles (max 42 characters per line), then translate the subtitles into French.",
+            "fr": "Transcris fidèlement cet audio en [LANGUE], corrige la ponctuation, segmente-le en sous-titres SRT (42 caractères max par ligne), puis traduis les sous-titres en français.",
+            "ar": "فرّغ هذا الصوت بأمانة باللغة [اللغة] مع تصحيح علامات الترقيم، وقسّمه إلى ترجمات SRT (42 حرفًا كحد أقصى لكل سطر)، ثم ترجم الترجمات إلى الفرنسية."
+          }
+        }
+      ],
+      "example": "translation"
+    }
+  ],
+  "countries": [
+    {
+      "code": "FR",
+      "flag": "🇫🇷",
+      "label": {
+        "en": "France",
+        "fr": "France",
+        "ar": "فرنسا"
+      }
+    },
+    {
+      "code": "MA",
+      "flag": "🇲🇦",
+      "label": {
+        "en": "Morocco",
+        "fr": "Maroc",
+        "ar": "المغرب"
+      }
+    },
+    {
+      "code": "DZ",
+      "flag": "🇩🇿",
+      "label": {
+        "en": "Algeria",
+        "fr": "Algérie",
+        "ar": "الجزائر"
+      }
+    },
+    {
+      "code": "TN",
+      "flag": "🇹🇳",
+      "label": {
+        "en": "Tunisia",
+        "fr": "Tunisie",
+        "ar": "تونس"
+      }
+    },
+    {
+      "code": "US",
+      "flag": "🇺🇸",
+      "label": {
+        "en": "United States",
+        "fr": "États-Unis",
+        "ar": "الولايات المتحدة"
+      }
+    },
+    {
+      "code": "CA",
+      "flag": "🇨🇦",
+      "label": {
+        "en": "Canada",
+        "fr": "Canada",
+        "ar": "كندا"
+      }
+    },
+    {
+      "code": "GB",
+      "flag": "🇬🇧",
+      "label": {
+        "en": "United Kingdom",
+        "fr": "Royaume-Uni",
+        "ar": "المملكة المتحدة"
+      }
+    },
+    {
+      "code": "DE",
+      "flag": "🇩🇪",
+      "label": {
+        "en": "Germany",
+        "fr": "Allemagne",
+        "ar": "ألمانيا"
+      }
+    },
+    {
+      "code": "ES",
+      "flag": "🇪🇸",
+      "label": {
+        "en": "Spain",
+        "fr": "Espagne",
+        "ar": "إسبانيا"
+      }
+    },
+    {
+      "code": "SA",
+      "flag": "🇸🇦",
+      "label": {
+        "en": "Saudi Arabia",
+        "fr": "Arabie saoudite",
+        "ar": "السعودية"
+      }
+    },
+    {
+      "code": "AE",
+      "flag": "🇦🇪",
+      "label": {
+        "en": "United Arab Emirates",
+        "fr": "Émirats arabes unis",
+        "ar": "الإمارات"
+      }
+    },
+    {
+      "code": "EG",
+      "flag": "🇪🇬",
+      "label": {
+        "en": "Egypt",
+        "fr": "Égypte",
+        "ar": "مصر"
+      }
+    }
+  ],
+  "payments": {
+    "visa": "Visa",
+    "mastercard": "Mastercard",
+    "amex": "American Express",
+    "paypal": "PayPal",
+    "klarna": "Klarna",
+    "link": "Stripe Link",
+    "google_play": "Google Play",
+    "app_store": "App Store",
+    "sepa": "SEPA",
+    "ideal": "iDEAL",
+    "sofort": "Sofort",
+    "fawry": "Fawry",
+    "mpesa": "M-Pesa"
+  },
+  "examples": {
+    "meta": {
+      "asOf": "2026-12-25",
+      "note": {
+        "en": "Same prompt, real output generated for this page with Sana (free demo via Pollinations). Seed 42, 1:1, resized to 960 px WebP.",
+        "fr": "Même prompt, sortie réelle générée pour cette page avec Sana (démo gratuite via Pollinations). Seed 42, 1:1, redimensionnée en WebP 960 px.",
+        "ar": "نفس الـprompt، مخرج حقيقي مولّد لهذه الصفحة بـSana (تجربة مجانية عبر Pollinations). Seed 42، 1:1، WebP 960 px."
+      }
+    },
+    "items": {
+      "product": {
+        "prompt": {
+          "en": "Create a square 1:1 e-commerce product photo of a premium amber skincare serum bottle on a light stone podium, soft studio lighting, clean beige background, legible label.",
+          "fr": "Crée une photo produit e-commerce carrée 1:1 d’un flacon de sérum premium en verre ambré sur un podium en pierre claire, lumière studio douce, fond beige épuré, étiquette lisible.",
+          "ar": "أنشئ صورة منتج مربعة 1:1 لزجاجة سيروم عناية كهماني فاخر على منصة حجرية فاتحة، إضاءة استوديو ناعمة، خلفية بيجة نظيفة، ملصق واضح."
+        },
+        "tools": [
+          "nano-banana-3",
+          "muse-image-2",
+          "gpt-image-2-6-sunburst"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/product-sana.webp"
+          }
+        ]
+      },
+      "social": {
+        "prompt": {
+          "en": "Social media post 4:5 for a specialty coffee shop: iced latte on a terracotta table, warm morning light, bold headline “SUMMER LATTE” and a small price badge.",
+          "fr": "Post réseaux sociaux 4:5 pour un coffee shop : latte glacé sur table en terre cuite, lumière chaude du matin, titre « SUMMER LATTE » et petit badge prix.",
+          "ar": "منشور 4:5 لمقهى قهوة خاص: لاتيه مثلج على طاولة فخارية، ضوء صباحي دافئ، عنوان «SUMMER LATTE» وشارة سعر صغيرة."
+        },
+        "tools": [
+          "flux-3-1-image-quality",
+          "nano-banana-3",
+          "gpt-image-2-6-flare"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/social-sana.webp"
+          }
+        ]
+      },
+      "study": {
+        "prompt": {
+          "en": "Classroom slide 16:9 explaining photosynthesis: clean diagram with sun, leaf, CO2/O2 arrows, 3 short bullet points in simple language.",
+          "fr": "Diapositive de cours 16:9 expliquant la photosynthèse : schéma clair avec soleil, feuille, flèches CO2/O2, 3 puces courtes en langage simple.",
+          "ar": "شريحة درس 16:9 تشرح البناء الضوئي: مخطط واضح مع شمس وورقة وأسهم CO2/O2 و8 نقاط قصيرة بلغة بسيطة."
+        },
+        "tools": [
+          "nano-banana-3",
+          "gpt-image-2-6-sunburst",
+          "seedream-5-5"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/study-sana.webp"
+          }
+        ]
+      },
+      "developers": {
+        "prompt": {
+          "en": "Landing page hero mockup for a developer tool: dark UI card, code snippet panel, clean typography, green accent, product name “BenchKit”.",
+          "fr": "Maquette de héros de landing page pour un outil développeur : carte UI sombre, panneau d’extrait de code, typographie nette, accent vert, nom « BenchKit ».",
+          "ar": "نموذج واجهة رئيسية لصفحة هبوط لأداة مطورين: بطاقة واجهة داكنة، لوحة مقطع كود، خط نظيف، لمسة خضراء، اسم «BenchKit»."
+        },
+        "tools": [
+          "gpt-image-2-6-sunburst",
+          "nano-banana-3",
+          "flux-3-1-image-fast"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/developers-sana.webp"
+          }
+        ]
+      },
+      "design": {
+        "prompt": {
+          "en": "Minimal logo sheet for a specialty coffee brand “NOIR”: 3 geometric marks, dark brown on cream, flat vector style, generous white space.",
+          "fr": "Planche de logos minimaliste pour une marque de café « NOIR » : 3 symboles géométriques, brun foncé sur crème, style vectoriel plat, beaucoup d’espace blanc.",
+          "ar": "لوحة شعارات بسيطة لعلامة قهوة «NOIR»: 3 رموز هندسية، بني داكن على كريمي، بأسلوب متجه مسطح، ومساحة بيضاء واسعة."
+        },
+        "tools": [
+          "gpt-image-2-6-sunburst",
+          "ideogram-4-5-high",
+          "flux-3-1-image-quality"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/design-sana.webp"
+          }
+        ]
+      },
+      "office": {
+        "prompt": {
+          "en": "Monthly sales dashboard visual: clean table, 3 KPI cards, bar chart, calm blue-grey palette, readable numbers for a finance report.",
+          "fr": "Visuel de tableau de bord commercial mensuel : tableau propre, 3 cartes KPI, graphique en barres, palette bleu-gris calme, chiffres lisibles pour un rapport financier.",
+          "ar": "مرئية لوحة مبيعات شهرية: جدول نظيف، 3 بطاقات مؤشرات، مخطط أعمدة، ألوان أزرق رمادية هادئة، أرقام واضحة لتقرير مالي."
+        },
+        "tools": [
+          "gpt-image-2-6-sunburst",
+          "mai-image-2-7",
+          "nano-banana-3"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/office-sana.webp"
+          }
+        ]
+      },
+      "translation": {
+        "prompt": {
+          "en": "Bilingual menu card design: French and Arabic lines side by side, elegant serif titles, warm sand background, dish names aligned cleanly.",
+          "fr": "Carte de menu bilingue : lignes françaises et arabes côte à côte, titres élégants en serif, fond sable chaud, noms de plats alignés proprement.",
+          "ar": "تصميم قائمة ثنائية اللغة: سطور فرنسية وعربية جنبًا إلى جنب، عناوين أنيقة، خلفية رملية دافئة، وأسماء أطباق مرتبة."
+        },
+        "tools": [
+          "nano-banana-3",
+          "muse-image-2",
+          "qwen-image-3-0-pro"
+        ],
+        "engines": [
+          {
+            "id": "sana",
+            "name": "Sana",
+            "vendor": "NVIDIA / Pollinations",
+            "kind": "image",
+            "demo": "Pollinations (free demo)",
+            "demoUrl": "https://pollinations.ai",
+            "file": "examples/translation-sana.webp"
+          }
+        ]
+      }
+    }
+  },
+  "weekly": {
+    "asOf": "2026-12-25",
+    "since": "2026-12-11",
+    "newModels": [
+      {
+        "id": "muse-video-2-720p",
+        "name": "Muse Video 2 (720p)",
+        "kind": "video",
+        "provider": "meta",
+        "releasedAt": "2026-12-16",
+        "elo": 1262
+      },
+      {
+        "id": "muse-image-2",
+        "name": "Muse Image 2",
+        "kind": "image",
+        "provider": "meta",
+        "releasedAt": "2026-12-16",
+        "elo": 1186
+      },
+      {
+        "id": "dreamina-seedance-2-6",
+        "name": "Dreamina Seedance 2.6",
+        "kind": "video",
+        "provider": "bytedance",
+        "releasedAt": "2026-12-16",
+        "elo": 1238
+      },
+      {
+        "id": "pixverse-v7",
+        "name": "PixVerse V7",
+        "kind": "video",
+        "provider": "pixverse",
+        "releasedAt": "2026-12-15",
+        "elo": 1208
+      },
+      {
+        "id": "kling-4-5-preview",
+        "name": "Kling 4.5 Preview",
+        "kind": "video",
+        "provider": "kling",
+        "releasedAt": "2026-12-14",
+        "elo": 1269
+      }
+    ],
+    "changes": [
+      {
+        "app": null,
+        "kind": "benchmark",
+        "date": "2026-12-16",
+        "title": {
+          "en": "LiveBench 2.0 release 20261216",
+          "fr": "LiveBench 2.0 : version 20261216",
+          "ar": "LiveBench 2.0: إصدار 20261216"
+        },
+        "text": {
+          "en": "New LiveBench scores and task costs pulled; LLM category scores and cost per successful task recomputed.",
+          "fr": "Nouveaux scores et coûts par tâche LiveBench récupérés ; scores des catégories LLM et coût par tâche réussie recalculés.",
+          "ar": "تم سحب نتائج LiveBench وتكاليف المهام الجديدة؛ وأُعيد حساب درجات فئات LLM وتكلفة المهمة الناجحة."
+        },
+        "url": "https://livebench.ai"
+      },
+      {
+        "app": "pika",
+        "kind": "promo",
+        "date": "2026-12-25",
+        "title": {
+          "en": "Pika plans discounted",
+          "fr": "Offres Pika en baisse",
+          "ar": "خصومات Pika"
+        },
+        "text": {
+          "en": "Creator $35/mo (−19%) and Fancy $95/mo (−33%) vs Starter credit rate.",
+          "fr": "Creator 35 $/mois (−19 %) et Fancy 95 $/mois (−33 %) par rapport au tarif Starter.",
+          "ar": "Creator 35 $/شهر (−19%) وFancy 95 $/شهر (−33%) مقارنة بسعر Starter."
+        },
+        "url": "https://pika.art/pricing"
+      },
+      {
+        "app": "elevenlabs",
+        "kind": "promo",
+        "date": "2026-12-25",
+        "title": {
+          "en": "ElevenLabs first month $1",
+          "fr": "ElevenLabs : premier mois à 1 $",
+          "ar": "ElevenLabs: الشهر الأول بـ 1 $"
+        },
+        "text": {
+          "en": "First month for $1 on paid plans; offer ends January 12.",
+          "fr": "Premier mois à 1 $ sur les offres payantes ; offre jusqu’au 12 janvier.",
+          "ar": "الشهر الأول بـ 1 $ على الخطط المدفوعة؛ العرض حتى 12 يناير."
+        },
+        "url": "https://elevenlabs.io/pricing"
+      },
+      {
+        "app": "canva",
+        "kind": "promo",
+        "date": "2026-12-25",
+        "title": {
+          "en": "Canva annual billing −16%",
+          "fr": "Canva annuel : −16 %",
+          "ar": "Canva سنويًا: −16%"
+        },
+        "text": {
+          "en": "Pro $6.50/mo and Pro+ $9.50/mo when billed annually.",
+          "fr": "Pro 6,50 $/mois et Pro+ 9,50 $/mois en facturation annuelle.",
+          "ar": "Pro 6.50 $/شهر وPro+ 9.50 $/شهر عند الدفع السنوي."
+        },
+        "url": "https://www.canva.com/pricing/"
+      },
+      {
+        "app": "runway",
+        "kind": "promo",
+        "date": "2026-12-25",
+        "title": {
+          "en": "Runway annual plans −20%",
+          "fr": "Runway annuel : −20 %",
+          "ar": "Runway سنويًا: −20%"
+        },
+        "text": {
+          "en": "Standard $12/mo instead of $15, Pro $28 instead of $35, Max $76 instead of $95.",
+          "fr": "Standard 12 $/mois au lieu de 15 $, Pro 28 $ au lieu de 35 $, Max 76 $ au lieu de 95 $.",
+          "ar": "Standard 12 $/شهر بدلاً من 15 $ وPro 28 $ بدلاً من 35 $ وMax 76 $ بدلاً من 95 $."
+        },
+        "url": "https://runwayml.com/pricing"
+      }
+    ]
+  }
 }
