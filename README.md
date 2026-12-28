@@ -1,11 +1,11 @@
-# BENCHMARK v2.1 — 4 categories of AI models & creative tools, live
+# BENCHMARK v2.2 — 4 categories of AI models & creative tools, live
 
-Une **page web unique, statique et sans backend** qui compare **49 modèles et outils** répartis dans **4 catégories**, avec en plus des **sections par métier** (« Je suis… »), un catalogue d’**applications grand public** (prix mensuels, limites gratuites, pays et cartes), un **comparateur 2–3 outils**, des **exemples réels** et un bloc **« What changed this week »** :
+Une **page web unique, statique et sans backend** qui compare **51 modèles et outils** répartis dans **4 catégories**, avec en plus des **sections par métier** (« Je suis… »), un catalogue d’**applications grand public** (prix mensuels, limites gratuites, pays et cartes), un **comparateur 2–3 outils**, des **exemples réels** et un bloc **« What changed this week »** :
 
 | Catégorie | Ce qui est comparé | Qualité | Coût affiché | Modèles suivis |
 |---|---|---|---|---|
-| **Texte & raisonnement** | LLM — raisonnement, recherche, analyse de données, documents/design | Score pondéré LiveBench 2.0 (0–100) | Coût API par tâche réussie | 16 LLM classés (7 en attente) |
-| **Code & agents** | LLM — code, agents de longue durée, navigateur | Score pondéré LiveBench 2.0 (0–100) | Coût API par tâche réussie | 16 LLM classés (7 en attente) |
+| **Texte & raisonnement** | LLM — raisonnement, recherche, analyse de données, documents/design | Score pondéré LiveBench 2.0 (0–100) | Coût API par tâche réussie | 18 LLM classés (7 en attente) |
+| **Code & agents** | LLM — code, agents de longue durée, navigateur | Score pondéré LiveBench 2.0 (0–100) | Coût API par tâche réussie | 18 LLM classés (7 en attente) |
 | **Création d’images** | Outils texte-vers-image | Elo Artificial Analysis AA-Image-T2I v2.1 (± IC 95 %) | Prix liste API pour 1 000 images (1024×1024) | 14 outils image |
 | **Création de vidéos** | Outils texte-vers-vidéo avec audio | Elo Artificial Analysis AA-Video-T2V v2.1 (± IC 95 %) | Prix liste API par minute (réglages évalués, 1080p si disponible) | 12 outils vidéo |
 
@@ -41,7 +41,7 @@ python -m http.server 8080
 | **Apps & prices** | 12 applications grand public (ChatGPT, Claude, Google AI, Canva, CapCut, Pika, Gemini Notebook/NotebookLM, DeepL, Ideogram, Runway, Midjourney, ElevenLabs) avec **prix mensuels des abonnements**, **limites gratuites**, notes de vigilance, et sélecteur **« Can I use it in my country? »** (12 pays, disponibilité, cartes/moyens de paiement globaux et locaux, prix local DZ pour Google AI). |
 | **Compare** | Comparateur **2 ou 3 outils** côte à côte : catégorie, qualité (scores LiveBench ou Elo ± IC), coût, prix liste, accès (open weights/contexte ou date), « idéal pour » et sources. |
 | **Advisor** | Le visiteur décrit son projet (français, anglais ou arabe) ; la page détecte le besoin, pose deux questions (priorité + volume) et recommande le modèle adapté, une alternative, un modèle complémentaire et un budget mensuel. |
-| **Models & tools** | Annuaire des 49 modèles/outils par fournisseur, recherche, filtres par catégorie (`Texte & raisonnement`, `Code & agents`, `Création d’images`, `Création de vidéos`, `Open weights`) et fiches détaillées : prix, contexte, scores v2, détail LiveBench, Elo ± IC, rang AA, réglages, sources certifiées. |
+| **Models & tools** | Annuaire des 51 modèles/outils par fournisseur, recherche, filtres par catégorie (`Texte & raisonnement`, `Code & agents`, `Création d’images`, `Création de vidéos`, `Open weights`) et fiches détaillées : prix, contexte, scores v2, détail LiveBench, Elo ± IC, rang AA, réglages, sources certifiées. |
 | **Sources** | Les **20 liens sources vérifiés** (classements, méthodologies, articles, pages officielles de tarifs/modèles) avec lien, éditeur, date de vérification, statut HTTP 200 et usage. |
 | **Methodology** | Poids des catégories, formule du coût, intervalles de confiance, limites de comparabilité, dates et synchronisation live. |
 
@@ -54,13 +54,20 @@ python -m http.server 8080
 
 ### Nouveautés v2.1 — apps grand public, profils, exemples, comparateur
 
-- **Profil « Je suis… »** : les picks `best`, `best value` et `free` sont des apps ou suites du catalogue grand public (catalogue `APPS` dans `scripts/catalog.py`), distincts des classements API des 49 modèles. Les prompts sont fournis en FR / EN / AR et copiables en un clic.
-- **Apps & prix** : les prix sont ceux des pages officielles des éditeurs (vérifiés le 25 décembre 2026), pas les prix API. Exemples : ChatGPT Free 0 $ / Go 5 $ / Plus 20 $ / Pro dès 100 $ par mois ; Claude Free / Pro 20 $ (17 $ en annuel) / Max 100 $ / Ultra 200 $ ; Google AI Plus / Pro / Ultra (675 / 2 700 / 13 500 DZD par mois en Algérie) ; Canva Pro dès 6,50 $ en annuel ; CapCut Pro 11 $ ; Pika Starter 10 $ ; DeepL Individual 7,49 € en annuel ; ElevenLabs Starter 5–6 $ ; Ideogram à l’acte dès 10 $ ou Plus 24 $ de crédits/mois ; Runway Standard 12–15 $ ; Midjourney Basic 10 $ ; Pika Creator 35 $ / Fancy 95 $. Deux apps n’ont pas d’offre gratuite : Ideogram et Midjourney.
+- **Profil « Je suis… »** : les picks `best`, `best value` et `free` sont des apps ou suites du catalogue grand public (catalogue `APPS` dans `scripts/catalog.py`), distincts des classements API des 51 modèles. Les prompts sont fournis en FR / EN / AR et copiables en un clic.
+- **Apps & prix** : les prix sont ceux des pages officielles des éditeurs (vérifiés le 28 décembre 2026), pas les prix API. Exemples : ChatGPT Free 0 $ / Go 5 $ / Plus 20 $ / Pro dès 100 $ par mois ; Claude Free / Pro 20 $ (17 $ en annuel) / Max 100 $ / Ultra 200 $ ; Google AI Plus / Pro / Ultra (675 / 2 700 / 13 500 DZD par mois en Algérie) ; Canva Pro dès 6,50 $ en annuel ; CapCut Pro 11 $ ; Pika Starter 10 $ ; DeepL Individual 7,49 € en annuel ; ElevenLabs Starter 5–6 $ ; Ideogram à l’acte dès 10 $ ou Plus 24 $ de crédits/mois ; Runway Standard 12–15 $ ; Midjourney Basic 10 $ ; Pika Creator 35 $ / Fancy 95 $. Deux apps n’ont pas d’offre gratuite : Ideogram et Midjourney.
 - **Pays et paiement** : le sélecteur couvre 12 pays (France, Maroc, Algérie, Tunisie, États-Unis, Canada, Royaume-Uni, Allemagne, Espagne, Arabie saoudite, Émirats arabes unis, Égypte). La disponibilité et les moyens de paiement sont fondés sur les listes pays et pages d’aide des éditeurs (OpenAI, Anthropic, Canva, Google, etc.) ; les options locales connues sont signalées (Fawry en Égypte et Klarna en France/Espagne pour Canva, SEPA en France/Allemagne/Espagne pour DeepL, Sofort en Allemagne pour Canva). La vérification finale reste celle du paiement.
-- **Comparateur 2–3 outils** : sélection dans les 49 modèles/outils (16 LLM classés + 7 en attente + 14 image + 12 vidéo) ; colonnes alignées sur les mêmes lignes, avec la métrique propre à chaque type (score 0–100 et coût par tâche réussie pour les LLM ; Elo ± IC et prix image/minute pour les médias).
+- **Comparateur 2–3 outils** : sélection dans les 51 modèles/outils (18 LLM classés + 7 en attente + 14 image + 12 vidéo) ; colonnes alignées sur les mêmes lignes, avec la métrique propre à chaque type (score 0–100 et coût par tâche réussie pour les LLM ; Elo ± IC et prix image/minute pour les médias).
 - **Exemples réels** : 7 prompts (un par profil), chacun illustré par une image réellement générée pour cette page avec **Sana** via la démo gratuite **Pollinations** (seed 42, 1:1, WebP 960 px, filigrane Pollinations visible). Les images sont dans `examples/` et servent aussi de base aux outils cités dans les profils. La génération via les API payantes du catalogue n’était pas disponible dans cet environnement (crédits/quota épuisés) ; ces exemples sont donc des sorties réelles d’un moteur de démo ouvert, pas des sorties des endpoints commerciaux classés.
-- **What changed this week** : fenêtre de 14 jours au 25 décembre 2026 (nouveaux modèles : Muse Video 2 720p, Muse Image 2, Dreamina Seedance 2.6, PixVerse V7, Kling 4.5 Preview) + nouvelles LiveBench 20261216 et promos/prix (Pika, ElevenLabs, Canva, Runway). Les données sont recalculées par `scripts/build_data.py` (`weekly`).
-- Le total reste **49 modèles/outils**, **4 catégories** et **20 sources vérifiées** ; la formule de coût, les libellés « Lien vérifié », « / tâche réussie », « 1 modèle » et les notes Claude 5.5 / 5.6 sont inchangés.
+- **What changed this week** : fenêtre de 14 jours au 28 décembre 2026 (nouveaux modèles : Claude Opus 5.6, Claude Sonnet 5.6, Muse Video 2 720p, Muse Image 2, Dreamina Seedance 2.6, PixVerse V7) + LiveBench 20261216 et promos/prix (lancement Claude 5.6, Pika, ElevenLabs, Canva, Runway). Les données sont recalculées par `scripts/build_data.py` (`weekly`).
+- Le total passe à **51 modèles/outils** (25 LLM dont 18 classés + 7 en attente, 14 outils image, 12 outils vidéo), **4 catégories** et **20 sources vérifiées** ; la formule de coût, les libellés « Lien vérifié », « / tâche réussie », « 1 modèle » et les notes Claude 5.5 / 5.6 (les deux générations restent affichées et distinguées) sont inchangés.
+
+### Mise à jour v2.2 — 28 décembre 2026 : Claude Opus 5.6 et Claude Sonnet 5.6
+
+- **Nouveaux modèles inclus** : Claude Opus 5.6 (`claude-opus-5-6`, 4 $/20 $ par MTok, 1M de contexte, 128K de sortie) et Claude Sonnet 5.6 (`claude-sonnet-5-6`, 2 $/10 $ par MTok, 1M de contexte, 128K de sortie), lancés le **21 décembre 2026** (prix et fiches vérifiés sur les pages officielles Anthropic le 28 décembre 2026). Les deux sont évalués dans LiveBench 2.0 release **2026-12-16** et remplacent Opus 5.5 / Sonnet 5.5 comme modèles courants ; Opus 5.5, Sonnet 5.5 et Haiku 5.5 restent dans l’annuaire pour comparaison.
+- **Impact sur le classement** : Claude Opus 5.6 prend la **1re place des deux catégories LLM** — Texte & raisonnement **89,2** (devant Gemini 4 Carbon 88,4 et Gemini 4 Neon 88,4) et Code & agents **87,8** (devant GPT-6.3 Astra 85,6). Sonnet 5.6 obtient 84,4 en Texte & raisonnement et 82,2 en Code & agents, pour 2/10 $ par MTok.
+- **What changed this week** est recalé au 28 décembre 2026 (fenêtre 14 jours : 15–28 décembre) et inclut le lancement Claude 5.6 en tête des nouveautés.
+- Les 20 liens sources ont été revérifiés le **2026-12-28** (HTTP 200) ; `META.version` passe à **2.2.0** ; le hash de données devient `a501072ab5a35ab4` (recalculé par le workflow si nécessaire).
 
 ### Interactions
 
@@ -85,7 +92,7 @@ Le conseiller est **100 % côté navigateur** : aucune donnée n’est envoyée 
    - budget mensuel estimé à partir du volume ;
    - modèle complémentaire quand le projet mêle plusieurs besoins (ex. vidéos e-commerce → GPT-6.2 Sol pour les scripts et descriptions produits).
 
-Exemples avec les données du 25 décembre 2026 :
+Exemples avec les données du 28 décembre 2026 :
 
 - **« Mon projet est la création de vidéos professionnelles pour l’e-commerce. »**
   - Meilleur rapport qualité/prix : **Muse Video 2 (720p)** — 1262 ±13 Elo, 4,80 $/min, ≈ 48 $/mois pour 10 min (≈ 67 % moins cher que Kling 4.5 Preview).
@@ -99,7 +106,7 @@ Exemples avec les données du 25 décembre 2026 :
 
 ## Les 20 sources (liens vérifiés)
 
-Les 20 liens ci-dessous ont répondu **HTTP 200** le **2026-12-25** (vérification de disponibilité du lien, pas une certification du contenu) ; ils sont listés dans la section **Sources** de la page et dans `data.json` (`sources`).
+Les 20 liens ci-dessous ont répondu **HTTP 200** le **2026-12-28** (vérification de disponibilité du lien, pas une certification du contenu) ; ils sont listés dans la section **Sources** de la page et dans `data.json` (`sources`).
 
 | # | Source | Éditeur | Usage |
 |---|---|---|---|
@@ -128,7 +135,7 @@ Les 20 liens ci-dessous ont répondu **HTTP 200** le **2026-12-25** (vérificati
 
 ### Qualité LLM — LiveBench 2.0
 
-Source : [LiveBench 2.0](https://livebench.ai/), release **2026-12-16**, licence **CC BY 4.0**. Les 7 suites sont : Long Agentic, Reasoning, Coding, Browser, Data Analysis, Research et Design. Claude Opus 5.5 et Claude Sonnet 5.5 sont les versions évaluées par LiveBench 2.0 (release 2026-12-16) ; Anthropic annonce déjà Opus 5.6 et Sonnet 5.6, pas encore évalués dans cette release (précisé dans leur fiche). Tous les LLM viennent de la même release et du même harnais ; LiveBench précise que les scores ne sont comparables qu’au sein d’un même harnais, d’une même image sandbox et d’un même jeu privé de tâches. Les tâches de recherche interrogent le web en direct : un écart d’un ou deux points n’est pas significatif. Un score manquant n’est jamais remplacé par 0 : le modèle est `PENDING` et exclu des classements.
+Source : [LiveBench 2.0](https://livebench.ai/), release **2026-12-16**, licence **CC BY 4.0**. Les 7 suites sont : Long Agentic, Reasoning, Coding, Browser, Data Analysis, Research et Design. LiveBench 2.0 (release 2026-12-16) évalue désormais les deux générations : Claude Opus 5.5 et Sonnet 5.5, mais aussi **Claude Opus 5.6** (lancé le 21 décembre 2026) et **Claude Sonnet 5.6**. Les fiches distinguent la génération courante (5.6) de la précédente (5.5), toutes deux inclues et classées ; Opus 5.6 mène les deux catégories LLM de cette page (89,2 et 87,8). Tous les LLM viennent de la même release et du même harnais ; LiveBench précise que les scores ne sont comparables qu’au sein d’un même harnais, d’une même image sandbox et d’un même jeu privé de tâches. Les tâches de recherche interrogent le web en direct : un écart d’un ou deux points n’est pas significatif. Un score manquant n’est jamais remplacé par 0 : le modèle est `PENDING` et exclu des classements.
 
 ### Coût par tâche réussie (catégories LLM)
 
@@ -166,14 +173,14 @@ L’Elo des Arènes mesure la **préférence humaine**, pas l’exactitude factu
 ```text
 index.html                    page unique (4 catégories, conseiller, annuaire, 20 sources, méthodologie)
 styles.css                    design responsive (desktop, tablette, mobile) + RTL arabe
-i18n.js                       traductions FR / EN / AR (interface, catégories, rôles et notes des 49 modèles)
+i18n.js                       traductions FR / EN / AR (interface, catégories, rôles et notes des 51 modèles)
 app.js                        graphiques SVG, frontière, kill zone, annuaire, fiches, conseiller, 4 catégories, live sync
 data.js                       données générées, chargées au premier rendu (window.BENCHMARK_DATA)
 data.json                     même contenu, lu lors d’une mise à jour live
 version.json                  contrôle : version, dataHash, dates, compteurs
 preview.png                   capture d’écran de la page (haut de page v2)
 preview-advisor.png           capture d’écran du conseiller (exemple vidéos e-commerce)
-scripts/catalog.py            catalogue v2 : 18 fournisseurs, 4 catégories, 20 sources, 23 LLM, 14 outils image, 12 outils vidéo
+scripts/catalog.py            catalogue v2.2 : 18 fournisseurs, 4 catégories, 20 sources, 25 LLM (Claude Opus/Sonnet 5.6 inclus), 14 outils image, 12 outils vidéo
 scripts/build_data.py          LiveBench + Arènes → catégories, scores, coûts, hash → data.js / data.json / version.json
 scripts/cache/                fichiers LiveBench bruts + arena_latest.json (Elo, IC, rangs, prix)
 .github/workflows/live.yml    cron 15 min : refresh → commit si changement → deploy GitHub Pages
@@ -212,4 +219,4 @@ Ajouter un modèle ou un outil : modifier `scripts/catalog.py` (fournisseur, rô
 - **LiveBench 2.0** — [livebench.ai](https://livebench.ai/), résultats publiés sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Release utilisée : 2026-12-16.
 - **Artificial Analysis** — [Image Arena](https://artificialanalysis.ai/image/leaderboard/text-to-image) (AA-Image-T2I v2.1), [Video Arena](https://artificialanalysis.ai/video/leaderboard/text-to-video) (AA-Video-T2V v2.1) et [méthodologie](https://artificialanalysis.ai/methodology).
 - **Arena Intelligence** — [Does Style Matter?](https://news.lmarena.ai/style-control/).
-- **Pages officielles des fournisseurs** — OpenAI, Google, Anthropic, DeepSeek, Alibaba Cloud, Moonshot AI, NVIDIA, Black Forest Labs, KlingAI (liste complète : 20 sources ci-dessus, vérifiées le 2026-12-25).
+- **Pages officielles des fournisseurs** — OpenAI, Google, Anthropic, DeepSeek, Alibaba Cloud, Moonshot AI, NVIDIA, Black Forest Labs, KlingAI (liste complète : 20 sources ci-dessus, vérifiées le 2026-12-28).

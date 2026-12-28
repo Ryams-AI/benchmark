@@ -6,8 +6,8 @@
 window.BENCHMARK_I18N = {
   ui: {
     en: {
-      metaTitle: "BENCHMARK v2.1 — AI models by speciality, apps & prices, side-by-side comparison.",
-      metaDescription: "Version 2.1: 4 categories, 49 models and tools, 20 verified source links, 7 job profiles with best / best value / free picks, 12 consumer apps with monthly prices and free limits, country & card checks, a 2–3 tool comparator and weekly changes.",
+      metaTitle: "BENCHMARK v2.2 — AI models by speciality, apps & prices, side-by-side comparison.",
+      metaDescription: "Version 2.2: 4 categories, 51 models and tools, 20 verified source links, 7 job profiles with best / best value / free picks, 12 consumer apps with monthly prices and free limits, country & card checks, a 2–3 tool comparator and weekly changes.",
       skip: 'Skip to content',
       brandTop: 'BENCHMARK — back to top',
       live: 'LIVE',
@@ -414,15 +414,12 @@ window.BENCHMARK_I18N = {
       comparePending: "Pending LiveBench evaluation",
       comparePendingShort: "pending",
       compareViewCard: "Full card ↗",
-      metaTitle: "BENCHMARK v2.1 — AI models by speciality, apps & prices, side-by-side comparison.",
-      metaDescription: "Version 2.1: 4 categories, 49 models and tools, 20 verified source links, 7 job profiles with best / best value / free picks, 12 consumer apps with monthly prices and free limits, country & card checks, a 2–3 tool comparator and weekly changes.",
-      heroSubHtml: "Version 2, four categories. {total} models — <b>{ranked}</b> ranked LLMs ({pending} pending), <b>{images}</b> image tools and <b>{videos}</b> video tools — built from <b>{sources}</b> verified source links. New: <b>{profiles}</b> job profiles (best, best value, free), <b>{apps}</b> consumer apps with monthly prices &amp; free limits, country checks, side-by-side comparison and weekly changes.",
       noscript: 'BENCHMARK is an interactive page and needs JavaScript to draw the charts. Please enable JavaScript and reload.',
     },
 
     fr: {
-      metaTitle: "BENCHMARK v2.1 — Modèles IA par métier, apps et prix, comparaison côte à côte.",
-      metaDescription: "Version 2.1 : 4 catégories, 49 modèles et outils, 20 liens sources vérifiés, 7 profils métier avec picks best / best value / free, 12 applications grand public avec prix mensuels et limites gratuites, disponibilité pays et cartes, comparateur 2–3 outils et nouveautés de la semaine.",
+      metaTitle: "BENCHMARK v2.2 — Modèles IA par métier, apps et prix, comparaison côte à côte.",
+      metaDescription: "Version 2.2 : 4 catégories, 51 modèles et outils, 20 liens sources vérifiés, 7 profils métier avec picks best / best value / free, 12 applications grand public avec prix mensuels et limites gratuites, disponibilité pays et cartes, comparateur 2–3 outils et nouveautés de la semaine.",
       skip: 'Aller au contenu',
       brandTop: 'BENCHMARK — retour en haut',
       live: 'EN DIRECT',
@@ -747,9 +744,6 @@ window.BENCHMARK_I18N = {
       dlgFooterNote: 'Prix vérifiés le {verified}. Instantané construit le {date}. Les liens sources s’ouvrent dans un nouvel onglet.',
       dlgCostPerTask: '{cost} / tâche',
       toastLive: 'Mise à jour live appliquée · {n} LLM classés · LiveBench {release}',
-      metaTitle: "BENCHMARK v2.1 — Modèles IA par métier, apps et prix, comparaison côte à côte.",
-      metaDescription: "Version 2.1 : 4 catégories, 49 modèles et outils, 20 liens sources vérifiés, 7 profils métier avec picks best / best value / free, 12 applications grand public avec prix mensuels et limites gratuites, disponibilité pays et cartes, comparateur 2–3 outils et nouveautés de la semaine.",
-      heroSubHtml: "Version 2, quatre catégories. {total} modèles — <b>{ranked}</b> LLM classés ({pending} en attente), <b>{images}</b> outils image et <b>{videos}</b> outils vidéo — construits à partir de <b>{sources}</b> liens sources vérifiés. Nouveau : <b>{profiles}</b> profils métier (best, best value, gratuit), <b>{apps}</b> applications grand public avec prix mensuels et limites gratuites, vérification pays et cartes, comparaison côte à côte et nouveautés de la semaine.",
       navProfiles: "Pour vous",
       navApps: "Apps & prix",
       navCompare: "Comparer",
@@ -836,8 +830,8 @@ window.BENCHMARK_I18N = {
     },
 
     ar: {
-      metaTitle: "BENCHMARK v2.1 — نماذج الذكاء الاصطناعي حسب التخصص، التطبيقات والأسعار، ومقارنة جنبًا إلى جنب.",
-      metaDescription: "الإصدار 2.1: 4 فئات، و49 نموذجًا وأداة، و20 رابط مصدر موثّقًا، و7 ملفات مهنية مع اختيارات best / best value / free، و12 تطبيقًا للمستخدمين بأسعار شهرية وحدود مجانية، وتوفّر حسب البلد والبطاقات، وأداة مقارنة بين 2–3 أدوات، وجديد الأسبوع.",
+      metaTitle: "BENCHMARK v2.2 — نماذج الذكاء الاصطناعي حسب التخصص، التطبيقات والأسعار، ومقارنة جنبًا إلى جنب.",
+      metaDescription: "الإصدار 2.2: 4 فئات، و51 نموذجًا وأداة، و20 رابط مصدر موثّقًا، و7 ملفات مهنية مع اختيارات best / best value / free، و12 تطبيقًا للمستخدمين بأسعار شهرية وحدود مجانية، وتوفّر حسب البلد والبطاقات، وأداة مقارنة بين 2–3 أدوات، وجديد الأسبوع.",
       skip: 'تخطَّ إلى المحتوى',
       brandTop: 'BENCHMARK — العودة إلى الأعلى',
       live: 'مباشر',
@@ -1162,9 +1156,6 @@ window.BENCHMARK_I18N = {
       dlgFooterNote: 'الأسعار مُتحقَّق منها في {verified}. بُنيت لقطة البيانات في {date}. تُفتح روابط المصادر في علامة تبويب جديدة.',
       dlgCostPerTask: '{cost} / مهمة',
       toastLive: 'طُبّق التحديث المباشر · {n} نموذجًا لغويًا مصنّفًا · LiveBench {release}',
-      metaTitle: "BENCHMARK v2.1 — نماذج الذكاء الاصطناعي حسب التخصص، التطبيقات والأسعار، ومقارنة جنبًا إلى جنب.",
-      metaDescription: "الإصدار 2.1: 4 فئات، و49 نموذجًا وأداة، و20 رابط مصدر موثّقًا، و7 ملفات مهنية مع اختيارات best / best value / free، و12 تطبيقًا للمستخدمين بأسعار شهرية وحدود مجانية، وتوفّر حسب البلد والبطاقات، وأداة مقارنة بين 2–3 أدوات، وجديد الأسبوع.",
-      heroSubHtml: "الإصدار 2، أربع فئات. {total} نموذجًا — <b>{ranked}</b> نموذجًا لغويًا مصنّفًا ({pending} قيد الانتظار)، <b>{images}</b> أداة صور و<b>{videos}</b> أداة فيديو — مبنية من <b>{sources}</b> رابط مصدر موثّق. الجديد: <b>{profiles}</b> ملفات مهنية (best، best value، مجاني)، و<b>{apps}</b> تطبيقًا للمستخدمين بأسعار شهرية وحدود مجانية، وتحقق من البلد والبطاقات، ومقارنة جنبًا إلى جنب، وجديد الأسبوع.",
       navProfiles: "لك",
       navApps: "التطبيقات والأسعار",
       navCompare: "قارن",
@@ -1312,13 +1303,21 @@ window.BENCHMARK_I18N = {
         role: 'Raisonnement de pointe et travail d’agents de longue durée',
         note: 'LiveBench évalue Fable 5.2 en effort xhigh (son exécution à effort maximal avait obtenu un score global inférieur lors de la version précédente).',
       },
+      'claude-opus-5-6': {
+        role: 'Modèle quotidien pour le code complexe et le travail en entreprise',
+        note: 'Sorti le 21 décembre 2026 à 4/20 $ par MTok (même prix liste qu’Opus 5.5), avec 1M de contexte et 128K de sortie. Évalué dans LiveBench 2.0 version 2026-12-16.',
+      },
       'claude-opus-5-5': {
-        role: 'Modèle phare recommandé pour le code agentique et le travail intellectuel',
-        note: 'LiveBench 2.0 (release 2026-12-16) a évalué Claude Opus 5.5. Anthropic propose désormais Claude Opus 5.6, pas encore évalué dans cette release LiveBench.',
+        role: 'Génération précédente : code agentique et travail intellectuel',
+        note: 'Génération précédente, remplacée le 21 décembre 2026 par Claude Opus 5.6. Opus 5.5 et Opus 5.6 sont tous deux évalués dans LiveBench 2.0 version 2026-12-16.',
+      },
+      'claude-sonnet-5-6': {
+        role: 'Modèle haute performance pour le code et le travail intellectuel au quotidien',
+        note: 'Sorti le 21 décembre 2026 à 2/10 $ par MTok, avec 1M de contexte et 128K de sortie. Évalué dans LiveBench 2.0 version 2026-12-16.',
       },
       'claude-sonnet-5-5': {
-        role: 'Équilibre entre vitesse et intelligence',
-        note: 'LiveBench 2.0 (release 2026-12-16) a évalué Claude Sonnet 5.5. Anthropic propose désormais Claude Sonnet 5.6, pas encore évalué dans cette release LiveBench.',
+        role: 'Génération précédente : équilibre entre vitesse et intelligence',
+        note: 'Génération précédente, remplacée le 21 décembre 2026 par Claude Sonnet 5.6. Sonnet 5.5 et Sonnet 5.6 sont tous deux évalués dans LiveBench 2.0 version 2026-12-16.',
       },
       'claude-haiku-5-5': { role: 'Travail rapide et économique à grand volume' },
       'gpt-6-3-astra': { role: 'Modèle phare pour le raisonnement complexe et le code' },
@@ -1417,13 +1416,21 @@ window.BENCHMARK_I18N = {
         role: 'استدلال متقدّم ومهام وكلاء طويلة المدى',
         note: 'يقيّم LiveBench نموذج Fable 5.2 بمستوى جهد xhigh (سجّل تشغيله بأقصى جهد نتيجة إجمالية أدنى في الإصدار السابق).',
       },
+      'claude-opus-5-6': {
+        role: 'النموذج اليومي للبرمجة المعقّدة والعمل المؤسسي',
+        note: 'صدر في 21 ديسمبر 2026 بسعر 4/20 $ لكل مليون رمز (نفس سعر Opus 5.5)، بسياق 1M ومخرجات 128K. قُيّم في LiveBench 2.0 إصدار 2026-12-16.',
+      },
       'claude-opus-5-5': {
-        role: 'النموذج الرائد الموصى به للبرمجة الوكيلية والعمل المعرفي',
-        note: 'قيّم LiveBench 2.0 (الإصدار 2026-12-16) نموذج Claude Opus 5.5. يعرض Anthropic الآن Claude Opus 5.6، ولم يُقيّم بعد في هذا الإصدار.',
+        role: 'الجيل السابق: البرمجة الوكيلية والعمل المعرفي',
+        note: 'الجيل السابق، استُبدل في 21 ديسمبر 2026 بـClaude Opus 5.6. كلا النموذجين Opus 5.5 وOpus 5.6 مُقيَّمان في LiveBench 2.0 إصدار 2026-12-16.',
+      },
+      'claude-sonnet-5-6': {
+        role: 'نموذج عالي الأداء للبرمجة والعمل المعرفي اليومي',
+        note: 'صدر في 21 ديسمبر 2026 بسعر 2/10 $ لكل مليون رمز، بسياق 1M ومخرجات 128K. قُيّم في LiveBench 2.0 إصدار 2026-12-16.',
       },
       'claude-sonnet-5-5': {
-        role: 'توازن بين السرعة والذكاء',
-        note: 'قيّم LiveBench 2.0 (الإصدار 2026-12-16) نموذج Claude Sonnet 5.5. يعرض Anthropic الآن Claude Sonnet 5.6، ولم يُقيّم بعد في هذا الإصدار.',
+        role: 'الجيل السابق: توازن بين السرعة والذكاء',
+        note: 'الجيل السابق، استُبدل في 21 ديسمبر 2026 بـClaude Sonnet 5.6. كلا النموذجين Sonnet 5.5 وSonnet 5.6 مُقيَّمان في LiveBench 2.0 إصدار 2026-12-16.',
       },
       'claude-haiku-5-5': { role: 'عمل سريع منخفض التكلفة بكميات كبيرة' },
       'gpt-6-3-astra': { role: 'النموذج الرائد للاستدلال المعقّد والبرمجة' },

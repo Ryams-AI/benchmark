@@ -3179,11 +3179,16 @@
     modelsEl.innerHTML = newModels.length
       ? newModels.map((m) => {
           const prov = providers[m.provider] ? providers[m.provider].name : m.provider;
+          const metric = m.elo
+            ? ' · ' + m.elo + ' Elo'
+            : m.kind === 'llm' && m.ranked !== false
+              ? ' · LiveBench ' + formatRelease(meta.livebenchRelease)
+              : '';
           return `<button type="button" class="weekly-item" data-open-model="${esc(m.id)}">
             <span class="weekly-kind">${esc(t('weeklyKindModel'))}</span>
             <span class="weekly-item-body">
               <span class="weekly-item-title">${esc(m.name)}</span>
-              <span class="weekly-item-meta">${esc(prov)} · ${esc(t('weeklyReleased', { date: formatVerified(m.releasedAt) }))}${m.elo ? ' · ' + esc(String(m.elo)) + ' Elo' : ''}</span>
+              <span class="weekly-item-meta">${esc(prov)} · ${esc(t('weeklyReleased', { date: formatVerified(m.releasedAt) }))}${esc(metric)}</span>
             </span>
           </button>`;
         }).join('')
