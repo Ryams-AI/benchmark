@@ -1,18 +1,18 @@
 {
   "meta": {
     "name": "BENCHMARK",
-    "version": "2.1.0",
-    "pricingVerified": "2026-12-25",
-    "sourcesVerified": "2026-12-25",
+    "version": "2.2.0",
+    "pricingVerified": "2026-12-28",
+    "sourcesVerified": "2026-12-28",
     "tagline": "Four categories. One page. All the signal.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-25T16:09:52Z",
-    "dataHash": "7283c350beec34d5",
+    "generatedAt": "2026-12-28T11:30:46Z",
+    "dataHash": "a501072ab5a35ab4",
     "livebenchRelease": "20261216",
     "counts": {
-      "total": 49,
-      "llms": 23,
-      "rankedLlms": 16,
+      "total": 51,
+      "llms": 25,
+      "rankedLlms": 18,
       "pendingLlms": 7,
       "media": 26,
       "images": 14,
@@ -25,7 +25,7 @@
       "profiles": 7,
       "examples": 7,
       "perProvider": {
-        "anthropic": 4,
+        "anthropic": 6,
         "openai": 6,
         "google": 7,
         "deepseek": 2,
@@ -93,7 +93,7 @@
       "publisher": "LiveBench",
       "url": "https://livebench.ai/",
       "type": "leaderboard",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "LiveBench 2.0 task scores and measured task costs for LLMs.",
@@ -107,7 +107,7 @@
       "publisher": "LiveBench",
       "url": "https://github.com/LiveBench/LiveBench",
       "type": "methodology",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Harness, categories, private task sets and score comparability rules.",
@@ -121,7 +121,7 @@
       "publisher": "arXiv / LiveBench authors",
       "url": "https://arxiv.org/abs/2406.19314",
       "type": "paper",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Benchmark design: contamination-limited, diverse verifiable task categories.",
@@ -135,7 +135,7 @@
       "publisher": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/methodology",
       "type": "methodology",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Cost-per-task weighting, price rules, Elo, confidence intervals and open-weights definitions.",
@@ -149,7 +149,7 @@
       "publisher": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
       "type": "leaderboard",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Image Elo, 95% CI, ranks, release dates and API prices per 1,000 images.",
@@ -163,7 +163,7 @@
       "publisher": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
       "type": "leaderboard",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Video-with-audio Elo, 95% CI, ranks, release dates and API prices per minute.",
@@ -177,7 +177,7 @@
       "publisher": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/video/leaderboard/image-to-video",
       "type": "leaderboard",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Image-to-video Elo cross-check for video tools and benchmark settings.",
@@ -191,7 +191,7 @@
       "publisher": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/leaderboards/models",
       "type": "leaderboard",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Independent cross-check of LLM prices, context windows and intelligence rankings.",
@@ -205,7 +205,7 @@
       "publisher": "Arena Intelligence (LMArena)",
       "url": "https://news.lmarena.ai/style-control/",
       "type": "research",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Shows length/markdown bias in pairwise human votes: Elo measures preference, not factual accuracy.",
@@ -219,7 +219,7 @@
       "publisher": "OpenAI",
       "url": "https://platform.openai.com/docs/pricing",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official GPT-6.x token prices and GPT Image 2.6 input/output prices.",
@@ -233,7 +233,7 @@
       "publisher": "OpenAI",
       "url": "https://platform.openai.com/docs/models",
       "type": "models",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official GPT-6 and GPT Image model families, context and capabilities.",
@@ -247,7 +247,7 @@
       "publisher": "Google AI Studio",
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Gemini 4, Nano Banana 3 / 2.1 and Gemini Omni 1.2 Flash prices.",
@@ -261,7 +261,7 @@
       "publisher": "Google AI Studio",
       "url": "https://ai.google.dev/gemini-api/docs/models",
       "type": "models",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Gemini 4, Nano Banana and Gemini Omni model cards.",
@@ -275,7 +275,7 @@
       "publisher": "Anthropic",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Claude Fable, Opus, Sonnet and Haiku token prices.",
@@ -289,7 +289,7 @@
       "publisher": "DeepSeek",
       "url": "https://api-docs.deepseek.com/quick_start/pricing",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official DeepSeek V4.1 Flash 1214 and V4 Pro peak / off-peak prices.",
@@ -303,7 +303,7 @@
       "publisher": "Alibaba Cloud",
       "url": "https://www.alibabacloud.com/help/en/model-studio/models",
       "type": "models",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Qwen4, Qwen-Image 3.0 Pro, HappyWan and Wan model catalogue.",
@@ -317,7 +317,7 @@
       "publisher": "Moonshot AI",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Kimi K3.1 Pro and K3 pricing, context and batch rules.",
@@ -331,7 +331,7 @@
       "publisher": "NVIDIA",
       "url": "https://build.nvidia.com/models",
       "type": "models",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Nemotron and Cosmos model catalogue and hosted endpoints.",
@@ -345,7 +345,7 @@
       "publisher": "Black Forest Labs",
       "url": "https://bfl.ai/pricing",
       "type": "pricing",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official FLUX 3.1 Image, FLUX 3 / 3 Max video and FLUX 3 Image Klein pricing.",
@@ -359,7 +359,7 @@
       "publisher": "KlingAI",
       "url": "https://klingai.com/",
       "type": "models",
-      "verifiedOn": "2026-12-25",
+      "verifiedOn": "2026-12-28",
       "status": 200,
       "use": {
         "en": "Official Kling 4.5 Preview video and Kling Image 4.0 model pages.",
@@ -630,6 +630,93 @@
       }
     },
     {
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "provider": "anthropic",
+      "kind": "llm",
+      "open": false,
+      "price": {
+        "in": 4,
+        "out": 20,
+        "note": null
+      },
+      "context": "1M",
+      "role": "Daily driver for complex coding and enterprise work",
+      "tag": "LATEST",
+      "livebenchId": "claude-opus-5.6",
+      "variant": null,
+      "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "note": "Launched December 21, 2026 at $4/$20 per MTok (same list price as Opus 5.5), with 1M context and 128K output. Scored in LiveBench 2.0 release 2026-12-16.",
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S04",
+        "S08",
+        "S14"
+      ],
+      "releasedAt": "2026-12-21",
+      "livebench": {
+        "id": "claude-opus-5.6",
+        "release": "20261216",
+        "scores": {
+          "long_agentic": 80.0,
+          "reasoning": 92.1,
+          "coding": 88.5,
+          "browser": 97.4,
+          "data_analysis": 84.9,
+          "research": 93.4,
+          "design": 83.8,
+          "overall": 87.4
+        },
+        "costs": {
+          "long_agentic": {
+            "task": 58.4032,
+            "success": 73.004
+          },
+          "reasoning": {
+            "task": 0.0952,
+            "success": 0.1033
+          },
+          "coding": {
+            "task": 21.2754,
+            "success": 24.04
+          },
+          "browser": {
+            "task": 11.9968,
+            "success": 12.3171
+          },
+          "data_analysis": {
+            "task": 0.216,
+            "success": 0.2544
+          },
+          "research": {
+            "task": 14.1131,
+            "success": 15.1104
+          },
+          "design": {
+            "task": 6.0338,
+            "success": 7.2002
+          }
+        }
+      },
+      "categoryStats": {
+        "text_reasoning": {
+          "quality": 89.2,
+          "cost": {
+            "task": 4.6196,
+            "success": 5.1766
+          }
+        },
+        "coding_agents": {
+          "quality": 87.8,
+          "cost": {
+            "task": 32.2459,
+            "success": 36.7113
+          }
+        }
+      }
+    },
+    {
       "id": "claude-opus-5-5",
       "name": "Claude Opus 5.5",
       "provider": "anthropic",
@@ -641,12 +728,12 @@
         "note": null
       },
       "context": "1M",
-      "role": "Recommended flagship for agentic coding and knowledge work",
+      "role": "Previous generation: agentic coding and knowledge work",
       "tag": null,
       "livebenchId": "claude-opus-5.5",
       "variant": null,
       "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "LiveBench 2.0 release 2026-12-16 scored Claude Opus 5.5. Anthropic now lists Claude Opus 5.6, which is not yet scored in this LiveBench release.",
+      "note": "Previous generation, superseded on December 21, 2026 by Claude Opus 5.6. Both Opus 5.5 and Opus 5.6 are scored in LiveBench 2.0 release 2026-12-16.",
       "sourceIds": [
         "S01",
         "S02",
@@ -716,6 +803,93 @@
       }
     },
     {
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "provider": "anthropic",
+      "kind": "llm",
+      "open": false,
+      "price": {
+        "in": 2,
+        "out": 10,
+        "note": null
+      },
+      "context": "1M",
+      "role": "High-performance model for everyday coding and knowledge work",
+      "tag": "LATEST",
+      "livebenchId": "claude-sonnet-5.6",
+      "variant": null,
+      "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "note": "Launched December 21, 2026 at $2/$10 per MTok, with 1M context and 128K output. Scored in LiveBench 2.0 release 2026-12-16.",
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S04",
+        "S08",
+        "S14"
+      ],
+      "releasedAt": "2026-12-21",
+      "livebench": {
+        "id": "claude-sonnet-5.6",
+        "release": "20261216",
+        "scores": {
+          "long_agentic": 75.5,
+          "reasoning": 89.2,
+          "coding": 88.1,
+          "browser": 83.3,
+          "data_analysis": 75.7,
+          "research": 86.3,
+          "design": 84.9,
+          "overall": 82.8
+        },
+        "costs": {
+          "long_agentic": {
+            "task": 31.758,
+            "success": 42.0636
+          },
+          "reasoning": {
+            "task": 0.0782,
+            "success": 0.0876
+          },
+          "coding": {
+            "task": 8.2615,
+            "success": 9.3774
+          },
+          "browser": {
+            "task": 6.4878,
+            "success": 7.7885
+          },
+          "data_analysis": {
+            "task": 0.1623,
+            "success": 0.2144
+          },
+          "research": {
+            "task": 9.3763,
+            "success": 10.8647
+          },
+          "design": {
+            "task": 2.2038,
+            "success": 2.5958
+          }
+        }
+      },
+      "categoryStats": {
+        "text_reasoning": {
+          "quality": 84.4,
+          "cost": {
+            "task": 2.778,
+            "success": 3.2921
+          }
+        },
+        "coding_agents": {
+          "quality": 82.2,
+          "cost": {
+            "task": 16.3219,
+            "success": 19.8542
+          }
+        }
+      }
+    },
+    {
       "id": "claude-sonnet-5-5",
       "name": "Claude Sonnet 5.5",
       "provider": "anthropic",
@@ -727,12 +901,12 @@
         "note": null
       },
       "context": "1M",
-      "role": "Balanced speed and intelligence",
+      "role": "Previous generation: balanced speed and intelligence",
       "tag": null,
       "livebenchId": "claude-sonnet-5.5",
       "variant": null,
       "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "note": "LiveBench 2.0 release 2026-12-16 scored Claude Sonnet 5.5. Anthropic now lists Claude Sonnet 5.6, which is not yet scored in this LiveBench release.",
+      "note": "Previous generation, superseded on December 21, 2026 by Claude Sonnet 5.6. Both Sonnet 5.5 and Sonnet 5.6 are scored in LiveBench 2.0 release 2026-12-16.",
       "sourceIds": [
         "S01",
         "S02",
@@ -3053,6 +3227,8 @@
         "ar": "Pro 20 $/شهر (17 $ سنويًا) · Max 100 $/شهر · Ultra 200 $/شهر"
       },
       "models": [
+        "Claude Opus 5.6 (LiveBench)",
+        "Claude Sonnet 5.6 (LiveBench)",
         "Claude Opus 5.5 (LiveBench)",
         "Claude Sonnet 5.5 (LiveBench)",
         "Claude Haiku 5.5",
@@ -3069,9 +3245,9 @@
         "ar": "بطاقة ائتمان/خصم دولية صادرة في بلد مدعوم؛ قد يُطلب 3-D Secure."
       },
       "watch": {
-        "en": "Opus 5.5 and Sonnet 5.5 are the LiveBench-tested versions; Anthropic now also lists 5.6.",
-        "fr": "Opus 5.5 et Sonnet 5.5 sont les versions évaluées par LiveBench ; Anthropic propose aussi 5.6 désormais.",
-        "ar": "Opus 5.5 وSonnet 5.5 هما الإصداران المقيّمان في LiveBench؛ وAnthropic تعرض الآن 5.6 أيضًا."
+        "en": "Opus 5.6 and Sonnet 5.6 (launched December 21, 2026) are the current models; 5.5 stays in the directory for comparison. Fable 5.2 is paid with usage credits on Pro and included up to half the weekly limit on Max/Ultra.",
+        "fr": "Opus 5.6 et Sonnet 5.6 (sortis le 21 décembre 2026) sont les modèles actuels ; 5.5 reste dans l’annuaire pour comparaison. Fable 5.2 se paie en crédits d’usage sur Pro et est inclus jusqu’à la moitié de la limite hebdomadaire sur Max/Ultra.",
+        "ar": "Opus 5.6 وSonnet 5.6 (صدرا في 21 ديسمبر 2026) هما النموذجان الحاليان؛ ويبقى 5.5 في الدليل للمقارنة. يُدفع لـFable 5.2 برصيد استخدام على Pro ويُدرج حتى نصف الحد الأسبوعي على Max/Ultra."
       },
       "sourceUrl": "https://claude.com/pricing",
       "hasFree": true,
@@ -3966,9 +4142,9 @@
         "best": {
           "app": "claude",
           "why": {
-            "en": "Claude Pro adds Opus 5.5 and Claude Code for long coding sessions, refactors and agentic debugging.",
-            "fr": "Claude Pro ajoute Opus 5.5 et Claude Code pour les longues sessions de code, les refactorings et le débogage agentique.",
-            "ar": "يضيف Claude Pro نموذج Opus 5.5 وClaude Code لجلسات البرمجة الطويلة وإعادة الهيكلة وتصحيح الأخطاء الوكيلي."
+            "en": "Claude Pro adds Opus 5.6 and Claude Code for long coding sessions, refactors and agentic debugging.",
+            "fr": "Claude Pro ajoute Opus 5.6 et Claude Code pour les longues sessions de code, les refactorings et le débogage agentique.",
+            "ar": "يضيف Claude Pro نموذج Opus 5.6 وClaude Code لجلسات البرمجة الطويلة وإعادة الهيكلة وتصحيح الأخطاء الوكيلي."
           }
         },
         "value": {
@@ -4558,24 +4734,26 @@
     }
   },
   "weekly": {
-    "asOf": "2026-12-25",
-    "since": "2026-12-11",
+    "asOf": "2026-12-28",
+    "since": "2026-12-14",
     "newModels": [
       {
-        "id": "muse-video-2-720p",
-        "name": "Muse Video 2 (720p)",
-        "kind": "video",
-        "provider": "meta",
-        "releasedAt": "2026-12-16",
-        "elo": 1262
+        "id": "claude-opus-5-6",
+        "name": "Claude Opus 5.6",
+        "kind": "llm",
+        "provider": "anthropic",
+        "releasedAt": "2026-12-21",
+        "elo": null,
+        "ranked": true
       },
       {
-        "id": "muse-image-2",
-        "name": "Muse Image 2",
-        "kind": "image",
-        "provider": "meta",
-        "releasedAt": "2026-12-16",
-        "elo": 1186
+        "id": "claude-sonnet-5-6",
+        "name": "Claude Sonnet 5.6",
+        "kind": "llm",
+        "provider": "anthropic",
+        "releasedAt": "2026-12-21",
+        "elo": null,
+        "ranked": true
       },
       {
         "id": "dreamina-seedance-2-6",
@@ -4583,7 +4761,26 @@
         "kind": "video",
         "provider": "bytedance",
         "releasedAt": "2026-12-16",
-        "elo": 1238
+        "elo": 1238,
+        "ranked": true
+      },
+      {
+        "id": "muse-image-2",
+        "name": "Muse Image 2",
+        "kind": "image",
+        "provider": "meta",
+        "releasedAt": "2026-12-16",
+        "elo": 1186,
+        "ranked": true
+      },
+      {
+        "id": "muse-video-2-720p",
+        "name": "Muse Video 2 (720p)",
+        "kind": "video",
+        "provider": "meta",
+        "releasedAt": "2026-12-16",
+        "elo": 1262,
+        "ranked": true
       },
       {
         "id": "pixverse-v7",
@@ -4591,18 +4788,27 @@
         "kind": "video",
         "provider": "pixverse",
         "releasedAt": "2026-12-15",
-        "elo": 1208
-      },
-      {
-        "id": "kling-4-5-preview",
-        "name": "Kling 4.5 Preview",
-        "kind": "video",
-        "provider": "kling",
-        "releasedAt": "2026-12-14",
-        "elo": 1269
+        "elo": 1208,
+        "ranked": true
       }
     ],
     "changes": [
+      {
+        "app": null,
+        "kind": "model",
+        "date": "2026-12-21",
+        "title": {
+          "en": "Claude Opus 5.6 & Claude Sonnet 5.6 launch",
+          "fr": "Lancement de Claude Opus 5.6 et Claude Sonnet 5.6",
+          "ar": "إطلاق Claude Opus 5.6 وClaude Sonnet 5.6"
+        },
+        "text": {
+          "en": "Opus 5.6 ($4/$20 per MTok) and Sonnet 5.6 ($2/$10), both with 1M context. Scored in LiveBench 2.0 release 20261216; Opus 5.6 leads both LLM categories here.",
+          "fr": "Opus 5.6 (4/20 $ par MTok) et Sonnet 5.6 (2/10 $), tous deux avec 1M de contexte. Évalués dans LiveBench 2.0 version 20261216 ; Opus 5.6 mène les deux catégories LLM ici.",
+          "ar": "Opus 5.6 (4/20 $ لكل مليون رمز) وSonnet 5.6 (2/10 $)، وكلاهما بسياق 1M. قُيّما في LiveBench 2.0 إصدار 20261216؛ وOpus 5.6 يتصدّر فئتي النماذج اللغوية هنا."
+        },
+        "url": "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6"
+      },
       {
         "app": null,
         "kind": "benchmark",
