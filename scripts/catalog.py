@@ -6,8 +6,8 @@ Arena snapshot for image and video tools. LiveBench scores/task costs and fresh
 Arena values are merged in by build_data.py.
 """
 
-PRICING_VERIFIED = "2026-12-25"
-SOURCES_VERIFIED = "2026-12-25"
+PRICING_VERIFIED = "2026-12-28"
+SOURCES_VERIFIED = "2026-12-28"
 
 PROVIDERS = {
     "anthropic": {"name": "Anthropic", "color": "#D97757"},
@@ -381,16 +381,28 @@ MODELS = [
         source_ids=["S01", "S02", "S03", "S04", "S08", "S14"],
     ),
     llm(
+        "claude-opus-5-6", "Claude Opus 5.6", "anthropic", 4, 20, "1M",
+        "Daily driver for complex coding and enterprise work", "claude-opus-5.6",
+        tag="LATEST", pricing_url=URLS["anthropic_pricing"], source_ids=["S01", "S02", "S04", "S08", "S14"],
+        note="Launched December 21, 2026 at $4/$20 per MTok (same list price as Opus 5.5), with 1M context and 128K output. Scored in LiveBench 2.0 release 2026-12-16.",
+    ),
+    llm(
         "claude-opus-5-5", "Claude Opus 5.5", "anthropic", 4, 20, "1M",
-        "Recommended flagship for agentic coding and knowledge work", "claude-opus-5.5",
+        "Previous generation: agentic coding and knowledge work", "claude-opus-5.5",
         pricing_url=URLS["anthropic_pricing"], source_ids=["S01", "S02", "S04", "S08", "S14"],
-        note="LiveBench 2.0 release 2026-12-16 scored Claude Opus 5.5. Anthropic now lists Claude Opus 5.6, which is not yet scored in this LiveBench release.",
+        note="Previous generation, superseded on December 21, 2026 by Claude Opus 5.6. Both Opus 5.5 and Opus 5.6 are scored in LiveBench 2.0 release 2026-12-16.",
+    ),
+    llm(
+        "claude-sonnet-5-6", "Claude Sonnet 5.6", "anthropic", 2, 10, "1M",
+        "High-performance model for everyday coding and knowledge work", "claude-sonnet-5.6",
+        tag="LATEST", pricing_url=URLS["anthropic_pricing"], source_ids=["S01", "S02", "S04", "S08", "S14"],
+        note="Launched December 21, 2026 at $2/$10 per MTok, with 1M context and 128K output. Scored in LiveBench 2.0 release 2026-12-16.",
     ),
     llm(
         "claude-sonnet-5-5", "Claude Sonnet 5.5", "anthropic", 2, 10, "1M",
-        "Balanced speed and intelligence", "claude-sonnet-5.5",
+        "Previous generation: balanced speed and intelligence", "claude-sonnet-5.5",
         pricing_url=URLS["anthropic_pricing"], source_ids=["S01", "S02", "S04", "S08", "S14"],
-        note="LiveBench 2.0 release 2026-12-16 scored Claude Sonnet 5.5. Anthropic now lists Claude Sonnet 5.6, which is not yet scored in this LiveBench release.",
+        note="Previous generation, superseded on December 21, 2026 by Claude Sonnet 5.6. Both Sonnet 5.5 and Sonnet 5.6 are scored in LiveBench 2.0 release 2026-12-16.",
     ),
     llm(
         "claude-haiku-5-5", "Claude Haiku 5.5", "anthropic", 0.10, 0.50, "1M",
@@ -742,9 +754,15 @@ RELEASED_AT = {
     "gemini-omni-1-2-flash": "2026-11-05", "runway-gen-4-5-720p": "2025-12-01",
     "pika-h3-flex": "2026-10-29", "veo-3-1": "2026-01-30",
 }
+LLM_RELEASED_AT = {
+    "claude-opus-5-6": "2026-12-21",
+    "claude-sonnet-5-6": "2026-12-21",
+}
 for _m in MODELS:
     if _m["kind"] in ("image", "video"):
         _m["media"]["releasedAt"] = RELEASED_AT.get(_m["id"])
+    elif _m["id"] in LLM_RELEASED_AT:
+        _m["releasedAt"] = LLM_RELEASED_AT[_m["id"]]
 
 # ===========================================================================
 # v2.1 — "Je suis…" profiles, consumer apps, countries, comparison & weekly
@@ -818,12 +836,12 @@ APPS = [
             "Pro 20 $/mois (17 $ en annuel) \u00b7 Max 100 $/mois \u00b7 Ultra 200 $/mois",
             "Pro 20 $/\u0634\u0647\u0631 (17 $ \u0633\u0646\u0648\u064a\u064b\u0627) \u00b7 Max 100 $/\u0634\u0647\u0631 \u00b7 Ultra 200 $/\u0634\u0647\u0631",
         ),
-        "models": ["Claude Opus 5.5 (LiveBench)", "Claude Sonnet 5.5 (LiveBench)", "Claude Haiku 5.5", "Claude Fable 5.2"],
+        "models": ["Claude Opus 5.6 (LiveBench)", "Claude Sonnet 5.6 (LiveBench)", "Claude Opus 5.5 (LiveBench)", "Claude Sonnet 5.5 (LiveBench)", "Claude Haiku 5.5", "Claude Fable 5.2"],
         "payments": ["visa", "mastercard", "amex"], "paymentNote": CARD_NOTE,
         "watch": _loc(
-            "Opus 5.5 and Sonnet 5.5 are the LiveBench-tested versions; Anthropic now also lists 5.6.",
-            "Opus 5.5 et Sonnet 5.5 sont les versions \u00e9valu\u00e9es par LiveBench ; Anthropic propose aussi 5.6 d\u00e9sormais.",
-            "Opus 5.5 \u0648Sonnet 5.5 \u0647\u0645\u0627 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u0646 \u0627\u0644\u0645\u0642\u064a\u0651\u0645\u0627\u0646 \u0641\u064a LiveBench\u061b \u0648Anthropic \u062a\u0639\u0631\u0636 \u0627\u0644\u0622\u0646 5.6 \u0623\u064a\u0636\u064b\u0627.",
+            "Opus 5.6 and Sonnet 5.6 (launched December 21, 2026) are the current models; 5.5 stays in the directory for comparison. Fable 5.2 is paid with usage credits on Pro and included up to half the weekly limit on Max/Ultra.",
+            "Opus 5.6 et Sonnet 5.6 (sortis le 21 décembre 2026) sont les modèles actuels ; 5.5 reste dans l’annuaire pour comparaison. Fable 5.2 se paie en crédits d’usage sur Pro et est inclus jusqu’à la moitié de la limite hebdomadaire sur Max/Ultra.",
+            "Opus 5.6 وSonnet 5.6 (صدرا في 21 ديسمبر 2026) هما النموذجان الحاليان؛ ويبقى 5.5 في الدليل للمقارنة. يُدفع لـFable 5.2 برصيد استخدام على Pro ويُدرج حتى نصف الحد الأسبوعي على Max/Ultra.",
         ),
         "sourceUrl": "https://claude.com/pricing",
     },
@@ -1232,9 +1250,9 @@ PROFILES = [
         ],
         "picks": {
             "best": {"app": "claude", "why": _loc(
-                "Claude Pro adds Opus 5.5 and Claude Code for long coding sessions, refactors and agentic debugging.",
-                "Claude Pro ajoute Opus 5.5 et Claude Code pour les longues sessions de code, les refactorings et le d\u00e9bogage agentique.",
-                "\u064a\u0636\u064a\u0641 Claude Pro \u0646\u0645\u0648\u0630\u062c Opus 5.5 \u0648Claude Code \u0644\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0628\u0631\u0645\u062c\u0629 \u0627\u0644\u0637\u0648\u064a\u0644\u0629 \u0648\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0647\u064a\u0643\u0644\u0629 \u0648\u062a\u0635\u062d\u064a\u062d \u0627\u0644\u0623\u062e\u0637\u0627\u0621 \u0627\u0644\u0648\u0643\u064a\u0644\u064a.",
+                "Claude Pro adds Opus 5.6 and Claude Code for long coding sessions, refactors and agentic debugging.",
+                "Claude Pro ajoute Opus 5.6 et Claude Code pour les longues sessions de code, les refactorings et le débogage agentique.",
+                "يضيف Claude Pro نموذج Opus 5.6 وClaude Code لجلسات البرمجة الطويلة وإعادة الهيكلة وتصحيح الأخطاء الوكيلي.",
             )},
             "value": {"app": "chatgpt", "why": _loc(
                 "ChatGPT Go at $5/month: GPT-6 models, more messages and Codex access for everyday coding and automation.",
@@ -1481,10 +1499,24 @@ for _key, _example in EXAMPLES.items():
         for eid in EXAMPLE_ENGINE_MAP.get(_key, [])
     ]
 
-WEEKLY_AS_OF = "2026-12-25"
+WEEKLY_AS_OF = "2026-12-28"
 WEEKLY_WINDOW_DAYS = 14
 
 WEEKLY_PROMOS = [
+    {
+        "app": None, "kind": "model", "date": "2026-12-21",
+        "title": _loc(
+            "Claude Opus 5.6 & Claude Sonnet 5.6 launch",
+            "Lancement de Claude Opus 5.6 et Claude Sonnet 5.6",
+            "إطلاق Claude Opus 5.6 وClaude Sonnet 5.6",
+        ),
+        "text": _loc(
+            "Opus 5.6 ($4/$20 per MTok) and Sonnet 5.6 ($2/$10), both with 1M context. Scored in LiveBench 2.0 release 20261216; Opus 5.6 leads both LLM categories here.",
+            "Opus 5.6 (4/20 $ par MTok) et Sonnet 5.6 (2/10 $), tous deux avec 1M de contexte. Évalués dans LiveBench 2.0 version 20261216 ; Opus 5.6 mène les deux catégories LLM ici.",
+            "Opus 5.6 (4/20 $ لكل مليون رمز) وSonnet 5.6 (2/10 $)، وكلاهما بسياق 1M. قُيّما في LiveBench 2.0 إصدار 20261216؛ وOpus 5.6 يتصدّر فئتي النماذج اللغوية هنا.",
+        ),
+        "url": "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6",
+    },
     {
         "app": None, "kind": "benchmark", "date": "2026-12-16",
         "title": _loc("LiveBench 2.0 release 20261216", "LiveBench 2.0 : version 20261216", "LiveBench 2.0: \u0625\u0635\u062f\u0627\u0631 20261216"),
@@ -1539,7 +1571,7 @@ WEEKLY_PROMOS = [
 
 META = {
     "name": "BENCHMARK",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "pricingVerified": PRICING_VERIFIED,
     "sourcesVerified": SOURCES_VERIFIED,
     "tagline": "Four categories. One page. All the signal.",

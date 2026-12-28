@@ -269,7 +269,7 @@ def build_weekly(models: list) -> dict:
     start = as_of - dt.timedelta(days=WEEKLY_WINDOW_DAYS)
     new_models = []
     for m in models:
-        released = (m.get("media") or {}).get("releasedAt")
+        released = (m.get("media") or {}).get("releasedAt") or m.get("releasedAt")
         if not released:
             continue
         try:
@@ -284,8 +284,11 @@ def build_weekly(models: list) -> dict:
                 "provider": m["provider"],
                 "releasedAt": released,
                 "elo": (m.get("media") or {}).get("elo"),
+                "ranked": bool(m.get("livebench")) if m["kind"] == "llm" else True,
             })
-    new_models.sort(key=lambda x: (x["releasedAt"], x["name"]), reverse=True)
+    # Newest first; on the same day, LLMs first and names A→Z (Claude Opus before Sonnet).
+    new_models.sort(key=lambda x: x["name"])
+    new_models.sort(key=lambda x: (x["releasedAt"], x["kind"] == "llm"), reverse=True)
     return {
         "asOf": WEEKLY_AS_OF,
         "since": start.isoformat(),
