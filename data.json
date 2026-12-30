@@ -6,8 +6,8 @@
     "sourcesVerified": "2026-12-28",
     "tagline": "Four categories. One page. All the signal.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-30T06:33:32Z",
-    "dataHash": "850c463ae6112860",
+    "generatedAt": "2026-12-30T09:42:34Z",
+    "dataHash": "349f1272e53bafb1",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 51,
@@ -2441,7 +2441,7 @@
       "media": {
         "elo": 1186,
         "ci": 15,
-        "aaRank": 8,
+        "aaRank": 9,
         "cost": 10.0,
         "costUnit": "1k images",
         "unitCost": 0.01,
@@ -2474,7 +2474,7 @@
       "media": {
         "elo": 1185,
         "ci": 12,
-        "aaRank": 9,
+        "aaRank": 10,
         "cost": 15.0,
         "costUnit": "1k images",
         "unitCost": 0.015,
@@ -2507,7 +2507,7 @@
       "media": {
         "elo": 1183,
         "ci": 12,
-        "aaRank": 10,
+        "aaRank": 11,
         "cost": 30.0,
         "costUnit": "1k images",
         "unitCost": 0.03,
@@ -2540,7 +2540,7 @@
       "media": {
         "elo": 1178,
         "ci": 11,
-        "aaRank": 11,
+        "aaRank": 12,
         "cost": 63.0,
         "costUnit": "1k images",
         "unitCost": 0.063,
@@ -2573,7 +2573,7 @@
       "media": {
         "elo": 1134,
         "ci": 11,
-        "aaRank": 18,
+        "aaRank": 19,
         "cost": 20.0,
         "costUnit": "1k images",
         "unitCost": 0.02,
@@ -2607,7 +2607,7 @@
       "media": {
         "elo": 1169,
         "ci": 11,
-        "aaRank": 12,
+        "aaRank": 13,
         "cost": 33.6,
         "costUnit": "1k images",
         "unitCost": 0.0336,
@@ -2640,7 +2640,7 @@
       "media": {
         "elo": 1094,
         "ci": 12,
-        "aaRank": 27,
+        "aaRank": 28,
         "cost": 14.968,
         "costUnit": "1k images",
         "unitCost": 0.014968,
@@ -2673,7 +2673,7 @@
       "media": {
         "elo": 1093,
         "ci": 11,
-        "aaRank": 28,
+        "aaRank": 29,
         "cost": 40.0,
         "costUnit": "1k images",
         "unitCost": 0.04,
@@ -2706,7 +2706,7 @@
       "media": {
         "elo": 1018,
         "ci": 13,
-        "aaRank": 51,
+        "aaRank": 52,
         "cost": 100.0,
         "costUnit": "1k images",
         "unitCost": 0.1,
@@ -2739,7 +2739,7 @@
       "media": {
         "elo": 986,
         "ci": 9,
-        "aaRank": 67,
+        "aaRank": 68,
         "cost": 40.0,
         "costUnit": "1k images",
         "unitCost": 0.04,
