@@ -6,8 +6,8 @@
     "sourcesVerified": "2026-12-28",
     "tagline": "Four categories. One page. All the signal.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-30T03:34:20Z",
-    "dataHash": "c86e78413b3eedea",
+    "generatedAt": "2026-12-30T06:33:32Z",
+    "dataHash": "850c463ae6112860",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 51,
@@ -3003,7 +3003,7 @@
         "S19"
       ],
       "media": {
-        "elo": 1150,
+        "elo": 1151,
         "ci": 12,
         "aaRank": 12,
         "cost": 8.7,
