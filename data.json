@@ -6,8 +6,8 @@
     "sourcesVerified": "2026-12-28",
     "tagline": "Four categories. One page. All the signal.",
     "livebenchHome": "https://livebench.ai/",
-    "generatedAt": "2026-12-28T11:30:46Z",
-    "dataHash": "a501072ab5a35ab4",
+    "generatedAt": "2026-12-30T02:30:19Z",
+    "dataHash": "0394815d5b415894",
     "livebenchRelease": "20261216",
     "counts": {
       "total": 51,
@@ -2771,8 +2771,8 @@
         "S20"
       ],
       "media": {
-        "elo": 1269,
-        "ci": 15,
+        "elo": 1270,
+        "ci": 14,
         "aaRank": 1,
         "cost": 14.76,
         "costUnit": "min",
@@ -2837,7 +2837,7 @@
         "S07"
       ],
       "media": {
-        "elo": 1238,
+        "elo": 1236,
         "ci": 14,
         "aaRank": 3,
         "cost": 37.32,
@@ -2870,7 +2870,7 @@
         "S07"
       ],
       "media": {
-        "elo": 1208,
+        "elo": 1207,
         "ci": 13,
         "aaRank": 4,
         "cost": 8.448,
@@ -2904,7 +2904,7 @@
         "S16"
       ],
       "media": {
-        "elo": 1197,
+        "elo": 1195,
         "ci": 14,
         "aaRank": 5,
         "cost": 12.0,
@@ -2937,7 +2937,7 @@
         "S16"
       ],
       "media": {
-        "elo": 1168,
+        "elo": 1169,
         "ci": 11,
         "aaRank": 8,
         "cost": 12.0,
@@ -2970,7 +2970,7 @@
         "S07"
       ],
       "media": {
-        "elo": 1162,
+        "elo": 1161,
         "ci": 11,
         "aaRank": 9,
         "cost": 4.8,
@@ -3038,9 +3038,9 @@
         "S13"
       ],
       "media": {
-        "elo": 1149,
+        "elo": 1148,
         "ci": 11,
-        "aaRank": 13,
+        "aaRank": 15,
         "cost": 6.26,
         "costUnit": "min",
         "unitCost": 6.26,
@@ -3138,7 +3138,7 @@
         "S13"
       ],
       "media": {
-        "elo": 962,
+        "elo": 960,
         "ci": 12,
         "aaRank": 37,
         "cost": 24.0,
@@ -4761,7 +4761,7 @@
         "kind": "video",
         "provider": "bytedance",
         "releasedAt": "2026-12-16",
-        "elo": 1238,
+        "elo": 1236,
         "ranked": true
       },
       {
@@ -4788,7 +4788,7 @@
         "kind": "video",
         "provider": "pixverse",
         "releasedAt": "2026-12-15",
-        "elo": 1208,
+        "elo": 1207,
         "ranked": true
       }
     ],

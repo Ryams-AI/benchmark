@@ -103,7 +103,7 @@
     "dreamina-seedance-2-6": {
       "aaRank": 3,
       "ci": 14,
-      "elo": 1238,
+      "elo": 1236,
       "price": 37.32,
       "release": "Dec 2026"
     },
@@ -115,30 +115,30 @@
       "release": "Oct 2026"
     },
     "gemini-omni-1-2-flash": {
-      "aaRank": 13,
+      "aaRank": 15,
       "ci": 11,
-      "elo": 1149,
+      "elo": 1148,
       "price": 6.26,
       "release": "Nov 2026"
     },
     "happywan": {
       "aaRank": 5,
       "ci": 14,
-      "elo": 1197,
+      "elo": 1195,
       "price": 12.0,
       "release": "Dec 2026"
     },
     "kling-4-5-preview": {
       "aaRank": 1,
-      "ci": 15,
-      "elo": 1269,
+      "ci": 14,
+      "elo": 1270,
       "price": 14.76,
       "release": "Dec 2026"
     },
     "minimax-h3-768p": {
       "aaRank": 9,
       "ci": 11,
-      "elo": 1162,
+      "elo": 1161,
       "price": 4.8,
       "release": "Jul 2026"
     },
@@ -159,7 +159,7 @@
     "pixverse-v7": {
       "aaRank": 4,
       "ci": 13,
-      "elo": 1208,
+      "elo": 1207,
       "price": 8.448,
       "release": "Dec 2026"
     },
@@ -173,14 +173,14 @@
     "veo-3-1": {
       "aaRank": 37,
       "ci": 12,
-      "elo": 962,
+      "elo": 960,
       "price": 24.0,
       "release": "Jan 2026"
     },
     "wan-3-0": {
       "aaRank": 8,
       "ci": 11,
-      "elo": 1168,
+      "elo": 1169,
       "price": 12.0,
       "release": "Aug 2026"
     }
